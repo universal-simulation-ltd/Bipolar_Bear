@@ -86,11 +86,28 @@ const trMap = lang => {
 };
 
 // ── Stitched iPhone heroes — layout copied from build-anon-hero.mjs ──────────
-const phone = (img, w, extra) => `
-  <div class="phone" style="width:${w}px;${extra}">
-    <div class="scr"><img src="${img}" alt=""></div>
-    <div class="isl"></div>
+// The frame is the store kit's (Docs_UNI_SIM/store-kit/kit.css, checked by
+// check-frames.mjs against Xcode's iPhone 17 Pro Max screen mask, 2026-12-01):
+// the screen's corner is superellipse(1.4) on 18.5% of the SCREEN's width, the
+// outer corner that plus the 18 px bezel (concentric), and the Dynamic Island
+// 28.64% x 8.41% of the screen width, 2.5% down. Until then this was a fixed
+// 74/58 px frame, under half the real rounding, and a smaller island.
+const frame = (w) => {
+  const sw = w - 36, sr = sw * 0.185;
+  return {
+    phone: `border-radius:${(sr + 18).toFixed(1)}px;`,
+    scr: `border-radius:${sr.toFixed(1)}px;`,
+    isl: `top:${(18 + sw * 0.025).toFixed(1)}px; width:${(sw * 0.2864).toFixed(1)}px; height:${(sw * 0.0841).toFixed(1)}px;`,
+  };
+};
+const phone = (img, w, extra) => {
+  const f = frame(w);
+  return `
+  <div class="phone" style="width:${w}px;${f.phone}${extra}">
+    <div class="scr" style="${f.scr}"><img src="${img}" alt=""></div>
+    <div class="isl" style="${f.isl}"></div>
   </div>`;
+};
 const av = (txt, grad, size, pos) => `
   <div class="cav" style="${pos} width:${size}px; height:${size}px;">
     <div class="disc2" style="background:${grad}; font-size:${Math.round(size * 0.42)}px;">${txt}</div>
@@ -120,13 +137,13 @@ const SHELL = (inner, bg, tone) => `<!doctype html><html lang="en"><head>
   .sub{ position:absolute; font-weight:800; letter-spacing:.005em; }
   .on-light  .sub{ color:#8a7d6b; }
   .on-yellow .sub{ color:#5c4500; }
-  .phone{ position:absolute; padding:18px; border-radius:74px; background:#0b0b0d;
+  .phone{ position:absolute; padding:18px; background:#0b0b0d; corner-shape:superellipse(1.4);
     box-shadow: 0 2px 0 2px rgba(255,255,255,.08) inset,
       0 60px 120px -30px rgba(60,40,0,.55), 0 24px 50px -20px rgba(0,0,0,.45); }
-  .phone .scr{ position:relative; width:100%; border-radius:58px; overflow:hidden; background:#FFFBF5; line-height:0; }
+  .phone .scr{ position:relative; width:100%; corner-shape:superellipse(1.4); overflow:hidden; background:#FFFBF5; line-height:0; }
   .phone .scr img{ width:100%; display:block; }
-  .phone .isl{ position:absolute; top:20px; left:50%; transform:translateX(-50%);
-    width:118px; height:34px; border-radius:20px; background:#08080a; z-index:5; }
+  .phone .isl{ position:absolute; left:50%; transform:translateX(-50%);
+    border-radius:999px; background:#08080a; z-index:5; }
   .cav{ position:absolute; }
   .disc2{ width:100%; height:100%; border-radius:50%; display:flex; align-items:center;
     justify-content:center; color:#fff; font-weight:800;
