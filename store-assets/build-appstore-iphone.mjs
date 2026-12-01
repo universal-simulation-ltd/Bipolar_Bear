@@ -101,14 +101,20 @@ const BASE_CSS = (lang) => `
   html,body{ width:${W}px; height:${H}px; overflow:hidden; }
   .canvas{ position:relative; width:${W}px; height:${H}px; overflow:hidden;
     font-family:'Nunito'${zh(lang)},'Segoe UI',system-ui,sans-serif; -webkit-font-smoothing:antialiased; text-rendering:geometricPrecision; }
-  .phone{ position:absolute; padding:18px; border-radius:74px; background:#0b0b0d; }
-  .phone .scr{ position:relative; width:100%; border-radius:58px; overflow:hidden; line-height:0; background:#fff; }
+  .phone{ position:absolute; padding:18px; background:#0b0b0d; corner-shape:superellipse(1.4); }
+  .phone .scr{ position:relative; width:100%; corner-shape:superellipse(1.4); overflow:hidden; line-height:0; background:#fff; }
   .phone .scr img{ width:100%; display:block; }
 `
+// The frame is the store kit's (Docs_UNI_SIM/store-kit/kit.css, checked by
+// check-frames.mjs against Xcode's iPhone 17 Pro Max screen mask, 2026-12-01):
+// the screen's corner is superellipse(1.4) on 18.5% of the SCREEN's width, the
+// outer corner that plus the 18 px bezel (concentric). Until then this was a
+// fixed 74/58 px frame, under half the real rounding (as build-hero.mjs's).
 // The Dynamic Island sits in the screen's own top bar (kit.css: 2.5cqw down,
 // 28.64cqw × 8.41cqw), so it is drawn inside .scr, in screen units.
-const phone = (img, w, style) => `<div class="phone" style="width:${w}px;${style}">
-  <div class="scr" style="container-type:inline-size"><img src="${img}" alt="">
+const radii = (w) => { const sr = (w - 36) * 0.185; return [(sr + 18).toFixed(1), sr.toFixed(1)] }
+const phone = (img, w, style) => `<div class="phone" style="width:${w}px;border-radius:${radii(w)[0]}px;${style}">
+  <div class="scr" style="container-type:inline-size;border-radius:${radii(w)[1]}px"><img src="${img}" alt="">
     <div style="position:absolute;left:50%;transform:translateX(-50%);top:2.5cqw;width:28.64cqw;height:8.41cqw;border-radius:999px;background:#08080a;z-index:5"></div></div></div>`
 
 // Shrink [data-fit] text until no word overflows its box and it takes at most

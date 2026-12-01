@@ -100,12 +100,20 @@ body{
 /* Accent underline swoosh used under a key word */
 .hl{ color:#fff; position:relative; white-space:nowrap; }
 
-/* ── iPhone device frame ────────────────────────────────────── */
+/* ── iPhone device frame: the store kit's shape ───────────────
+   Docs_UNI_SIM/store-kit/kit.css, checked by check-frames.mjs against
+   Xcode's iPhone 17 Pro Max screen mask (2026-12-01). The screen's corner is
+   superellipse(1.4) on 18.5% of the SCREEN's width (--dev-w less the two
+   18 px bezels); the outer corner is that plus the bezel, so the two stay
+   concentric. The Dynamic Island is the real one: 28.64% x 8.41% of the
+   screen width, 2.5% down. Until then this was a fixed 74/58 px frame, under
+   half the real rounding, and a 118 x 34 px island. */
 .device{
   position:absolute;
   width:var(--dev-w,604px);
   /* 19.5:9 screen ratio inside frame */
-  border-radius:74px;
+  border-radius:calc((var(--dev-w,604px) - 36px) * .185 + 18px);
+  corner-shape:superellipse(1.4);
   background:#0b0b0d;
   padding:18px;
   box-shadow:
@@ -115,7 +123,8 @@ body{
 }
 .device .screen{
   position:relative;
-  border-radius:58px;
+  border-radius:calc((var(--dev-w,604px) - 36px) * .185);
+  corner-shape:superellipse(1.4);
   overflow:hidden;
   background:#f4f5f7;
   width:100%;
@@ -123,8 +132,11 @@ body{
   height:calc((var(--dev-w) - 36px) * 2.1679);
 }
 .device .island{
-  position:absolute; top:20px; left:50%; transform:translateX(-50%);
-  width:118px; height:34px; border-radius:20px; background:#08080a; z-index:30;
+  position:absolute; left:50%; transform:translateX(-50%);
+  top:calc((var(--dev-w,604px) - 36px) * .025);
+  width:calc((var(--dev-w,604px) - 36px) * .2864);
+  height:calc((var(--dev-w,604px) - 36px) * .0841);
+  border-radius:999px; background:#08080a; z-index:30;
 }
 
 /* Generic in-app status bar */

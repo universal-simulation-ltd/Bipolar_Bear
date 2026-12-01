@@ -108,25 +108,32 @@ const SHELL = (W, H, css, inner, lang = 'en') => `<!doctype html><html lang="${l
   .head{ position:absolute; font-weight:900; letter-spacing:-.015em; line-height:1.04; color:#26201a; white-space:nowrap; }
   .head .hl{ color:#e0a800; }
   .face img{ width:100%; display:block; filter:drop-shadow(0 30px 34px rgba(110,50,0,.32)); }
-  /* iPhone frame, as the heroes draw it (shared.css .device), scaled by --s */
-  .phone{ position:absolute; padding:calc(18px*var(--s)); border-radius:calc(74px*var(--s)); background:#0b0b0d;
+  /* iPhone frame, the store kit's shape as the heroes draw it; bezel scaled by
+     --s, corners set per phone by phone() */
+  .phone{ position:absolute; padding:calc(18px*var(--s)); background:#0b0b0d; corner-shape:superellipse(1.4);
     box-shadow: 0 2px 0 2px rgba(255,255,255,.08) inset,
       0 80px 160px -40px rgba(60,30,0,.55), 0 30px 60px -24px rgba(0,0,0,.45); }
-  .phone .scr{ position:relative; width:100%; border-radius:calc(58px*var(--s)); overflow:hidden; background:#FFFBF5; line-height:0; }
+  .phone .scr{ position:relative; width:100%; corner-shape:superellipse(1.4); overflow:hidden; background:#FFFBF5; line-height:0; }
   .phone .scr img{ width:100%; display:block; }
-  .phone .isl{ position:absolute; top:calc(20px*var(--s)); left:50%; transform:translateX(-50%);
-    width:calc(118px*var(--s)); height:calc(34px*var(--s)); border-radius:calc(20px*var(--s)); background:#08080a; }
   .av{ position:absolute; border-radius:50%; display:flex; align-items:center; justify-content:center;
     color:#fff; font-weight:800; font-family:'Segoe UI',system-ui,sans-serif;
     box-shadow:0 26px 40px -14px rgba(90,60,0,.45); }
   ${css}
 </style></head><body><div class="canvas">${inner}</div>${FIT}</body></html>`;
 
+// The frame is the store kit's (Docs_UNI_SIM/store-kit/kit.css, checked by
+// check-frames.mjs against Xcode's iPhone 17 Pro Max screen mask, 2026-12-01):
+// the screen's corner is superellipse(1.4) on 18.5% of the SCREEN's width, the
+// outer corner that plus the bezel (concentric). Until then this was a 74/58 px
+// frame scaled by --s, under half the real rounding.
 // The Dynamic Island sits in the screen's own status bar (the store kit's
 // 2.5% down, 28.64% × 8.41% of the screen's width).
-const phone = (img, w, style) => `<div class="phone" style="--s:${w / 1290};width:${w}px;${style}">
-  <div class="scr" style="container-type:inline-size"><img src="${img}" alt="">
+const phone = (img, w, style) => {
+  const bezel = 18 * w / 1290, sr = (w - 2 * bezel) * 0.185;
+  return `<div class="phone" style="--s:${w / 1290};width:${w}px;border-radius:${(sr + bezel).toFixed(1)}px;${style}">
+  <div class="scr" style="container-type:inline-size;border-radius:${sr.toFixed(1)}px"><img src="${img}" alt="">
   <div style="position:absolute;left:50%;transform:translateX(-50%);top:2.5cqw;width:28.64cqw;height:8.41cqw;border-radius:999px;background:#08080a"></div></div></div>`;
+};
 const screen = (app, lang, name) => {
   const f = `out/appstore/screen/${app}/${lang}/${name}.png`;
   if (!existsSync(f)) throw new Error(`no ${f}: run capture-appstore-iphone.mjs + build-appstore-iphone.mjs ${app} ${lang}`);
