@@ -6574,6 +6574,12 @@ function setupFAB() {
       showHint(_bannedMessage());
       return;
     }
+    // Only the admin writes announcements (James, 2026-12-05: "Don't let non
+    // admins propose announcements — just post their messages in chat"). A
+    // member who taps ✏️ on Announcements is taken to the General chat and
+    // writes an ordinary post there. Suggestions already waiting stay in the
+    // admin's queue (listenSuggestions) until they are published or refused.
+    if (currentTab === 'announcements' && !profile.isAdmin) setTab('general');
     // The "wait for a reaction before posting again" gate is about the feed,
     // not the review queue — a suggestion isn't on the board yet.
     const latest = getLatestRealPost(currentTab);
@@ -6621,7 +6627,9 @@ function _keepComposeDraft() {
 }
 
 // 'suggest' when a member composes on the announcements tab — only the admin
-// publishes announcements. Everything else is an ordinary post.
+// publishes announcements. Everything else is an ordinary post. Since
+// 2026-12-05 ✏️ moves a member to General first, so new suggestions are no
+// longer written; the mode stays for the drafts and queue already in flight.
 function composeMode() {
   return (currentTab === 'announcements' && !profile.isAdmin) ? 'suggest' : 'post';
 }

@@ -2219,7 +2219,10 @@
 // v452: Bipolar Anonymous fills a 440pt iPhone Pro Max (the board was capped
 //   at 430px, leaving a bar each side; also why the App Store iPhone shots
 //   looked wrong). css/anonymous.css.
-const CACHE_NAME = 'bipolarbear-v452';
+// v453: Bipolar Anonymous: a member who taps ✏️ on Announcements is taken to
+//   the General chat and writes an ordinary post there; only the admin writes
+//   announcements (James, 2026-12-05). Refresh precached js/anonymous.js.
+const CACHE_NAME = 'bipolarbear-v453';
 
 /**
  * Files that should be available offline. Each entry is precached on `install`.
