@@ -5090,9 +5090,22 @@ function demoData() {
 // The announcements tab, assembled: suggestions awaiting (or refused) review
 // sit above the published announcements. Every announcement render funnels
 // through here so the faded cards can't be dropped by one code path.
+//
+// New announcements at the top (James, 2026-12-05): the admin's announcements
+// come newest first, straight under the review queue, and the built-in cards
+// (the welcome, the Bear store card) follow them. They used to sit above every
+// published announcement, so a new one landed third, below the welcome. Ordered
+// by when each was posted, not by its latest reply, so a reply on an old
+// announcement can't lift it over a newer one; a post the admin pinned stays first.
+// One still being written (server time not back yet) counts as the newest.
+function sortAnnouncements(posts) {
+  const ms = p => p.timestamp == null ? Number.MAX_SAFE_INTEGER
+    : (p.timestamp.toMillis?.() ?? (p.timestamp instanceof Date ? p.timestamp.getTime() : 0));
+  return [...posts].sort((a, b) => (!!b.pinned - !!a.pinned) || (ms(b) - ms(a)));
+}
 function announcementFeed() {
-  const published = localPosts.length ? sortPosts(localPosts) : announcementPosts();
-  return [...visibleSuggestions(), ...builtInAnnouncements(), ...published];
+  const published = localPosts.length ? sortAnnouncements(localPosts) : announcementPosts();
+  return [...visibleSuggestions(), ...published, ...builtInAnnouncements()];
 }
 
 // Built-in announcements that sit at the top of the tab whatever the board

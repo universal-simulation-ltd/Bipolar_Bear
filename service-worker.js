@@ -2222,7 +2222,10 @@
 // v453: Bipolar Anonymous: a member who taps ✏️ on Announcements is taken to
 //   the General chat and writes an ordinary post there; only the admin writes
 //   announcements (James, 2026-12-05). Refresh precached js/anonymous.js.
-const CACHE_NAME = 'bipolarbear-v453';
+// v454: Bipolar Anonymous: new admin announcements show at the top of
+//   Announcements, newest first, above the welcome and Bear cards (James,
+//   2026-12-05). Refresh precached js/anonymous.js.
+const CACHE_NAME = 'bipolarbear-v454';
 
 /**
  * Files that should be available offline. Each entry is precached on `install`.
