@@ -337,6 +337,18 @@
       <input type="url" id="compose-song-url" class="bb-input" maxlength="500" inputmode="url" autocomplete="off" placeholder="Paste a Spotify, Apple Music, YouTube or SoundCloud link" data-i18n-placeholder="anon.ux.audioPlaceholder">
     </div>
     <button type="button" id="compose-song-toggle" class="poll-toggle" style="display:none;" data-i18n="anon.ux.audioAdd">🎵 Add a song</button>
+    <!-- An announcement without 💛 ❤️‍🩹 or 💬 (James, 2026-12-06). Admin, Announcements tab
+         only; both start unticked. Sent with the adminAnonPost callable. -->
+    <div id="compose-quiet" class="compose-quiet" style="display:none;">
+      <label class="agree-row compose-quiet-row">
+        <span class="agree-box"><input type="checkbox" id="compose-no-reactions"></span>
+        <span class="agree-text" data-i18n="anon.ux.noReactions">No reactions</span>
+      </label>
+      <label class="agree-row compose-quiet-row">
+        <span class="agree-box"><input type="checkbox" id="compose-no-comments"></span>
+        <span class="agree-text" data-i18n="anon.ux.noComments">No comments</span>
+      </label>
+    </div>
     <div class="btn-row">
       <button class="btn-secondary" id="compose-cancel" style="flex:1" data-i18n="anon.compose.cancel">Cancel</button>
       <button class="btn-primary"   id="compose-post"   style="flex:2" disabled data-i18n="anon.compose.post">Post 🐻</button>

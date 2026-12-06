@@ -190,6 +190,7 @@ service cloud.firestore {
           && !('poll' in incoming())               // polls: createAnonPoll callable
           && !('image' in incoming())              // pictures: adminAnonPost, announcements only
           && !('audio' in incoming())              // songs: adminAnonPost only (2026-11-26)
+          && !('reactionsOff' in incoming()) && !('commentsOff' in incoming())   // adminAnonPost only (2026-12-06)
           && textSizeOk()
           && incoming().get('timestamp', null) == request.time;
       }
@@ -212,11 +213,15 @@ service cloud.firestore {
             : ownerOnCreate(postPath()) && !authorBanned(incoming().get('name', '')));
 
       // Updates any member may make to any post.
-      function likeOk()   { return changedKeys().hasOnly(['likes']) && stepped('likes'); }
+      // An announcement posted without reactions or replies (2026-12-06).
+      function reactionsOn() { return resource.data.get('reactionsOff', false) != true; }
+      function commentsOn()  { return resource.data.get('commentsOff', false) != true; }
+      function likeOk()   { return changedKeys().hasOnly(['likes']) && stepped('likes') && reactionsOn(); }
       // ❤️‍🩹 Support, beside 💛 (2026-10-30).
-      function supportOk() { return changedKeys().hasOnly(['supports']) && stepped('supports'); }
+      function supportOk() { return changedKeys().hasOnly(['supports']) && stepped('supports') && reactionsOn(); }
       function replyOk()  {
         return changedKeys().hasOnly(['commentCount', 'lastActivity'])
+          && commentsOn()
           && (!changedKeys().hasAny(['commentCount']) || stepped('commentCount'))
           && (!changedKeys().hasAny(['lastActivity']) || incoming().lastActivity == request.time);
       }
@@ -265,7 +270,8 @@ service cloud.firestore {
           && incoming().get('supports', 0) == 0
           && textSizeOk()
           && ownerOnCreate(commentPath())
-          && !authorBanned(incoming().get('name', ''));
+          && !authorBanned(incoming().get('name', ''))
+          && get(/databases/$(database)/documents/bbAnonPosts/$(postId)).data.get('commentsOff', false) != true;
         // 💛 and ❤️‍🩹 on a reply (2026-11-03): one step at a time, nothing else.
         function commentLikeOk()    { return signedIn() && changedKeys().hasOnly(['likes']) && stepped('likes'); }
         function commentSupportOk() { return signedIn() && changedKeys().hasOnly(['supports']) && stepped('supports'); }

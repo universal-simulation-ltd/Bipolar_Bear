@@ -1676,6 +1676,9 @@ exports.adminAnonPost = onCall(
       ...P.adminLabel('post'), text, tab, isAdmin: true, likes: 0, isSystem: false, timestamp: now,
       ...(image ? { image: image.meta, ...(image.alt ? { imageAlt: image.alt } : {}) } : {}),
       ...(audio ? { audio } : {}),
+      // An announcement without 💛 ❤️‍🩹 or replies (2026-12-06); the rules hold it.
+      ...(tab === 'announcements' && d.noReactions === true ? { reactionsOff: true } : {}),
+      ...(tab === 'announcements' && d.noComments === true ? { commentsOff: true } : {}),
     });
     if (image) batch.set(db.collection(POST_IMAGES).doc(ref.id), { data: image.buf, createdAt: now });
     batch.set(P.adminAuthoredRef(ref.path), P.adminAuthoredDoc(ref.path, uid));

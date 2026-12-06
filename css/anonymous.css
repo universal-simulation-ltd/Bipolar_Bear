@@ -1202,6 +1202,11 @@
     }
     .poll-more { border-style: solid; border-color: var(--line); color: var(--muted); }
     .compose-poll .poll-opt-input { margin-bottom: 8px; }
+    /* ✨ New features update: its first line as a heading. */
+    .ann-heading { font-size: 0.9375rem; font-weight: 800; color: var(--dark); margin-bottom: 6px; }
+    /* No reactions / No comments on an announcement (admin only). */
+    .compose-quiet { margin: 0 0 6px; }
+    .compose-quiet-row { margin: 0 2px 10px; align-items: center; }
 
     /* ── Announcement pictures (admin only, announcements tab) ── */
     .compose-photo { margin-bottom: 10px; }

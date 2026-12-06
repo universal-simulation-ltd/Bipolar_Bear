@@ -5134,14 +5134,22 @@ const ANN_IMAGE_LANGS = ['en', 'es', 'fr', 'de', 'it', 'pt', 'nl', 'pl', 'sv', '
 function _isIOSApp() {
   try { return !!(window.isIOS && window.isIOS()); } catch (_) { return false; }
 }
+// ✨ New features update (James, 2026-12-06: "one announcement card that is
+// New features update with some of the key recent features … replace it each
+// time with the new updates"). One card, under the welcome. With each release
+// that adds something members would notice, rewrite `anon.feed.annFeatures` in
+// every language in js/shared/i18n.js (a handful of lines, newest first, one
+// emoji each) and bump ANN_FEATURES_DATE. Don't add a second card.
+const ANN_FEATURES_DATE = '2026-12-06';
 function builtInAnnouncements() {
   const welcome = { id: 'ann1', isAnnouncement: true, text: _wt('anon.feed.annWelcome'), timestamp: null };
+  const features = { id: 'ann-features-' + ANN_FEATURES_DATE, isAnnouncement: true, timestamp: null, text: _wt('anon.feed.annFeatures'), heading: true };
   const inBearApp = !_isAnonymousApp && !!(window.isNative && window.isNative());
   // Inside the Bear app the store card would be pointless, so in its place:
   // who provides the app, free, and the Everyday Apps section of the UNI·SIM
   // home page (James, 2026-11-21). Not /everyday: that is a pricing page, and
   // a store app never links to pricing (Docs_UNI_SIM/store-listings §8).
-  if (inBearApp) return [welcome, {
+  if (inBearApp) return [welcome, features, {
     id: 'ann-unisim', isAnnouncement: true, timestamp: null,
     text: _wt('anon.feed.annUnisim'),
     image: 'images/announcements/unisim-apps.jpg',
@@ -5150,7 +5158,7 @@ function builtInAnnouncements() {
   }];
   const lang = (window.BB && BB.i18n) ? String(BB.i18n.getLang() || 'en').split('-')[0] : 'en';
   const iosApp = _isIOSApp();
-  return [welcome, {
+  return [welcome, features, {
     id: 'ann-bear-stores', isAnnouncement: true, timestamp: null,
     text: _wt(iosApp ? 'anon.feed.annBearStoresIos' : 'anon.feed.annBearStores'),
     image: `images/announcements/bear-stores-${ANN_IMAGE_LANGS.includes(lang) ? lang : 'en'}.jpg`,
@@ -6378,7 +6386,8 @@ function renderAnnouncement(p) {
       <div style="width:32px;height:32px;border-radius:50%;background:linear-gradient(135deg,${YELLOW_LT},${YELLOW_DARK});display:flex;align-items:center;justify-content:center;font-size:1rem;">🐻</div>
       <div style="font-size:0.8125rem;font-weight:700;color:var(--dark);">BipolarBear</div>
     </div>
-    <div class="post-text" data-tt>${esc(tidyText(p.text))}</div>
+    ${p.heading ? (() => { const [h, ...rest] = tidyText(p.text).split('\n'); return `<div class="ann-heading">${esc(h)}</div><div class="post-text" data-tt>${esc(rest.join('\n').replace(/^\n+/, ''))}</div>`; })()
+      : `<div class="post-text" data-tt>${esc(tidyText(p.text))}</div>`}
     ${p.image ? `<img class="ann-image" src="${esc(p.image)}" alt="${esc(p.imageAlt || '')}" width="1024" height="500" loading="lazy" decoding="async">` : ''}
     ${p.storeLinks ? _storeBadgesHtml(p.storeLinks) : ''}
     ${p.link ? `<a class="ann-wiki-link ann-ext-link" href="${esc(p.link.href)}" target="_blank" rel="noopener">${esc(p.link.label)} ↗</a>` : ''}
@@ -6471,11 +6480,11 @@ function renderPost(p) {
     ${_postAudioHtml(p)}
     ${pollHtml(p)}
     <div class="post-actions">
-      <button class="like-btn ${liked ? 'liked' : ''}" data-id="${esc(p.id)}" data-likes="${likes}" data-author="${esc(p.name)}" aria-pressed="${liked}" aria-label="${esc(_wt('a11y.likes', { count: likes }))}"${p.name === profile.monika ? ` data-self="true" aria-disabled="true" style="opacity:0.35;cursor:default;" title="${esc(_wt('anon.modbtn.cannotLikeOwn'))}"` : ''}>
+      ${p.reactionsOff ? '' : `<button class="like-btn ${liked ? 'liked' : ''}" data-id="${esc(p.id)}" data-likes="${likes}" data-author="${esc(p.name)}" aria-pressed="${liked}" aria-label="${esc(_wt('a11y.likes', { count: likes }))}"${p.name === profile.monika ? ` data-self="true" aria-disabled="true" style="opacity:0.35;cursor:default;" title="${esc(_wt('anon.modbtn.cannotLikeOwn'))}"` : ''}>
         💛 <span>${likes}</span>
-      </button>
-      ${supportBtnHtml(p, p.name)}
-      ${commentBtn}
+      </button>`}
+      ${p.reactionsOff ? '' : supportBtnHtml(p, p.name)}
+      ${p.commentsOff ? '' : commentBtn}
       <div style="flex:1"></div>
       ${moreMenuHtml(`${selfDeleteBtn}${pinBtn}${deleteBtn}${banBtn}`
         + (p.name !== profile.monika ? `<button class="icon-btn" data-sos="${esc(p.name)}" title="${esc(_wt('anon.modbtn.sosFlag'))}">🆘</button>`
@@ -6604,6 +6613,7 @@ function setupFAB() {
     setComposeMode();
     resetComposePoll();
     resetComposePhoto();
+    resetComposeQuiet();
     resetComposeSong();
     // A post you started and closed comes back (see _composeDraftKey).
     const draft = _composeDrafts.get(_composeDraftKey()) || '';
@@ -6707,6 +6717,24 @@ function resetComposePhoto(keepUrl) {
   document.getElementById('compose-photo-file').value = '';
   tog.textContent = _wt('anon.ux.photoAdd');
   tog.style.display = _photoAllowed() ? '' : 'none';
+}
+// ── Compose: an announcement without reactions or comments (James, 2026-12-06) ──
+// Two unticked boxes under the sheet, for the admin on Announcements only.
+// The post carries `reactionsOff` / `commentsOff`; renderPost leaves those
+// buttons off and the rules refuse 💛, ❤️‍🩹 and replies on it.
+function resetComposeQuiet() {
+  const box = document.getElementById('compose-quiet');
+  if (!box) return;
+  document.getElementById('compose-no-reactions').checked = false;
+  document.getElementById('compose-no-comments').checked = false;
+  box.style.display = _photoAllowed() ? '' : 'none';
+}
+function _composeQuiet() {
+  if (!_photoAllowed()) return { reactionsOff: false, commentsOff: false };
+  return {
+    reactionsOff: !!document.getElementById('compose-no-reactions')?.checked,
+    commentsOff:  !!document.getElementById('compose-no-comments')?.checked,
+  };
 }
 function _loadImage(file) {
   return new Promise((resolve, reject) => {
@@ -7000,6 +7028,7 @@ function setupCompose() {
     const asAdmin = _postingAsAdmin(currentTab);
     const photo = _photoAllowed() ? _composePhoto : null;
     const photoAlt = photo ? document.getElementById('compose-photo-alt').value.trim() : '';
+    const quiet = asAdmin ? _composeQuiet() : { reactionsOff: false, commentsOff: false };
     const entry = {
       name:     profile.monika,
       streak:   profile.streak,
@@ -7018,6 +7047,8 @@ function setupCompose() {
     };
     if (asAdmin) Object.assign(entry, _adminAuthorFields());
     if (song && asAdmin) entry.audio = { url: song.url };
+    if (quiet.reactionsOff) entry.reactionsOff = true;
+    if (quiet.commentsOff) entry.commentsOff = true;
     if (pollOpts) entry.poll = { options: pollOpts, votes: pollOpts.map(() => 0) };
     if (photo) {
       entry.image = { w: photo.w, h: photo.h };
@@ -7053,7 +7084,10 @@ function setupCompose() {
             kind: 'post', text, tab: currentTab,
             ...(song ? { audio: song.url } : {}),
             ...(photo ? { image: { data: photo.data, w: photo.w, h: photo.h }, imageAlt: photoAlt } : {}),
+            ...(quiet.reactionsOff ? { noReactions: true } : {}),
+            ...(quiet.commentsOff ? { noComments: true } : {}),
           });
+          resetComposeQuiet();
           docId = res.id || null;
           if (photo && docId) { _postImgUrls.set(docId, photo.url); resetComposePhoto(true); }
           if (song) resetComposeSong();

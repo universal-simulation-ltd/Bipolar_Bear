@@ -2225,7 +2225,12 @@
 // v454: Bipolar Anonymous: new admin announcements show at the top of
 //   Announcements, newest first, above the welcome and Bear cards (James,
 //   2026-12-05). Refresh precached js/anonymous.js.
-const CACHE_NAME = 'bipolarbear-v454';
+// v455: Bipolar Anonymous: the admin can post an announcement with no
+//   reactions or no comments (two unticked boxes in the composer), and a
+//   built-in ✨ New features update card sits under the welcome (James,
+//   2026-12-06). Refresh precached anonymous.html, js/anonymous.js,
+//   js/shared/i18n.js, css/anonymous.css.
+const CACHE_NAME = 'bipolarbear-v455';
 
 /**
  * Files that should be available offline. Each entry is precached on `install`.
