@@ -3,12 +3,12 @@
  * Shared set-up for the Firestore rules suite.
  *
  * Every test file gets three emulator projects loaded with ../../firestore.rules:
- *   legacy      — the rules as committed (legacyClients() and
- *                 legacyAdminClients() both true), i.e. what is deployed while
- *                 older app builds are still installed;
- *   strict      — the same file with both switches set to false;
- *   adminStrict — only legacyAdminClients() set to false (the admin's own
- *                 devices have moved on before everyone else's have).
+ *   legacy      — both switches on (legacyClients() and legacyAdminClients()
+ *                 true): every older app build still writing;
+ *   strict      — both switches off;
+ *   adminStrict — only legacyAdminClients() off: the admin's own devices have
+ *                 moved on before everyone else's have. Since 2026-12-06 this
+ *                 is what firestore.rules commits and what is deployed.
  *
  * Identities mirror what the real clients carry:
  *   anon(uid)           standalone email-code path: Firebase anonymous auth,
@@ -34,11 +34,13 @@ const LEGACY_SWITCH = 'function legacyClients() { return true; }';
 if (!RULES.includes(LEGACY_SWITCH)) {
   throw new Error('firestore.rules no longer contains the legacyClients() switch the suite flips');
 }
-const ADMIN_SWITCH = 'function legacyAdminClients() { return true; }';
-if (!RULES.includes(ADMIN_SWITCH)) {
+const ADMIN_ON = 'function legacyAdminClients() { return true; }';
+const ADMIN_OFF = 'function legacyAdminClients() { return false; }';
+if (!RULES.includes(ADMIN_ON) && !RULES.includes(ADMIN_OFF)) {
   throw new Error('firestore.rules no longer contains the legacyAdminClients() switch the suite flips');
 }
-const ADMIN_STRICT_RULES = RULES.replace(ADMIN_SWITCH, 'function legacyAdminClients() { return false; }');
+const LEGACY_RULES = RULES.replace(ADMIN_OFF, ADMIN_ON);
+const ADMIN_STRICT_RULES = LEGACY_RULES.replace(ADMIN_ON, ADMIN_OFF);
 const STRICT_RULES = ADMIN_STRICT_RULES.replace(LEGACY_SWITCH, 'function legacyClients() { return false; }');
 
 const ADMIN_EMAIL = 'inbox@jamesmarkey.co.uk';
@@ -74,7 +76,7 @@ async function makeEnvs(name) {
     projectId: `demo-bb-${name}-${mode}`,
     firestore: { rules },
   });
-  const legacy = await mk('legacy', RULES);
+  const legacy = await mk('legacy', LEGACY_RULES);
   const strict = await mk('strict', STRICT_RULES);
   const adminStrict = await mk('adminstrict', ADMIN_STRICT_RULES);
   return {

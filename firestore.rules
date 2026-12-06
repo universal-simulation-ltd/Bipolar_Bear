@@ -22,7 +22,8 @@ rules_version = '2';
 // write them from the device; anonOwnerOnPost / OnComment strip the uid or
 // owner stamp as they land. Only the admin is affected, so this can be set to
 // false as soon as the admin's own devices run a later build (or the admin
-// posts only from the web), independently of legacyClients().
+// posts only from the web), independently of legacyClients(). Set to false
+// 2026-12-06: James confirmed his devices run v318 or later.
 //
 // Privacy round 2026-10-12 (functions/privacy.js):
 //   * public board documents carry `owner` = sha256(uid + '/' + doc path),
@@ -37,7 +38,7 @@ service cloud.firestore {
   match /databases/{database}/documents {
 
     function legacyClients() { return true; }
-    function legacyAdminClients() { return true; }
+    function legacyAdminClients() { return false; }
 
     // ── Identity ─────────────────────────────────────────────────────────
 
