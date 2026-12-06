@@ -2,6 +2,9 @@ import { readFileSync } from 'node:fs'
 import { api } from '/Users/jamesmarkey/Github/UNISIM/Docs_UNI_SIM/store-kit/asc.mjs'
 // Texts: store-assets/nominations/*.txt (copied into nominations.md too).
 // ⚠️ Running it again makes DUPLICATE drafts: PATCH /v1/nominations/<id> to edit.
+//    A PATCH must carry `submitted` (or `archived`) or Apple refuses it (400), even to change only
+//    relationships: send `attributes: { submitted: true }` to edit a SUBMITTED one and keep it submitted
+//    (2026-12-06: WBD nomination b302aff0… moved to the all-language events 6839770780 / 6839770925).
 // node store-assets/asc-nominations.mjs [index]   (0 = World Bipolar Day, 1 = Bear, 2 = Anonymous)
 const D = new URL('./nominations/', import.meta.url).pathname
 const t = f => readFileSync(D + f, 'utf8').trim()
