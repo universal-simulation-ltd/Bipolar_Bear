@@ -74,6 +74,10 @@
       legendSleep: 'Hours slept',
       legendMeds: 'Meds missed or unsure',
       legendGap: 'Blank = no entry',
+      scaleLine: 'Tracker line',
+      scaleNone: 'None',
+      scaleLegend: '{name}, -2 to +2 on the mood scale',
+      scaleDay: '{name} {v}',
       tapHint: 'Tap a day to see it.',
       dayNoEntry: '{date}: no entry',
       sleepHours: '{h}h sleep',
@@ -206,9 +210,16 @@
       // `dose` is "Quetiapine 100 mg (usual 200 mg)" when a dose changed.
       var dose = null;
       if (e.medSome && root.BBMeds && typeof root.BBMeds.someMarker === 'function') { try { dose = root.BBMeds.someMarker(e); } catch (_) {} }
+      // Scale trackers' answers, '-2' … '2' (journal.js _cfScaleNum), for
+      // the tracker line over the mood area (2026-12-10).
+      var sc = null;
+      Object.keys(e.customFields || {}).forEach(function (id) {
+        var v = e.customFields[id];
+        if (v != null && /^[-+]?[0-2]$/.test(String(v))) (sc || (sc = {}))[id] = Number(v);
+      });
       byKey[k] = {
         _ts: ts, cat: moodCat(e.mood), score: moodScore(e.mood), sleep: sleep,
-        med: e.medication || null, auto: !!e.autoFilled, some: !!e.medSome, dose: dose
+        med: e.medication || null, auto: !!e.autoFilled, some: !!e.medSome, dose: dose, sc: sc
       };
       var ds = dayStart(d);
       if (!first || ds < first) first = ds;
@@ -224,7 +235,7 @@
         t: cur.getTime(), key: k2,
         cat: r ? r.cat : null, score: r ? r.score : null, sleep: r ? r.sleep : null,
         med: r ? r.med : null, auto: r ? r.auto : false,
-        some: r ? r.some : false, dose: r ? r.dose : null
+        some: r ? r.some : false, dose: r ? r.dose : null, sc: r ? r.sc : null
       });
       cur.setDate(cur.getDate() + 1);
     }
@@ -386,15 +397,20 @@
   var _entries = [];
   var _days = [];
   var _px = 3;
+  var _scaleLine = null;
   var LABEL_W = 60, RIGHT_W = 36, BLOOD_H = 22;
   var SOME_COLOR = '#e67700'; // 🤏 Some in the medication strip
   var LINE_KEY = 'bbBloodChartTest';
+  // The scale tracker drawn as a line over the mood area (this device; none
+  // until one is picked).
+  var SCALE_KEY = 'bbLifeChartScale';
+  var SCALE_COLOR = '#c2255c';
   var LINE_MIN_DAYS = 180; // 6M, 1Y and All
   var TOP = 6, MOOD_H = 120, MID = TOP + MOOD_H / 2, UNIT = (MOOD_H / 2) / 2.2;
 
   function yForDev(dev) { return MID - dev * UNIT; }
 
-  function buildSvg(days, px, hasMeds, blood, doses) {
+  function buildSvg(days, px, hasMeds, blood, doses, scale) {
     var medsY = TOP + MOOD_H + 8, medsH = 6;
     var sleepTop = hasMeds ? medsY + medsH + 8 : TOP + MOOD_H + 10;
     // 🤏 A changed dose: a 💊 on its day in a row under the sleep bars, above
@@ -462,6 +478,19 @@
         var sh = Math.min(Math.max(d.sleep, 0), 12) / 12 * sleepH;
         p.push('<rect x="' + x + '" y="' + (sleepTop + sleepH - sh).toFixed(1) + '" width="' + bw + '" height="' + Math.max(sh, 0.5).toFixed(1) + '" fill="' + SLEEP_COLOR + '" opacity="0.75"/>');
       }
+    }
+    // A scale tracker (−2 … +2 around the person's usual) as a line over the
+    // mood area, on the mood bars' own ±2 axis: +1 sits on Elevated's band.
+    // Days without an answer break the line.
+    if (scale && scale.points.length) {
+      var runs = [], cur = null;
+      scale.points.forEach(function (q) {
+        if (cur && q.idx === cur[cur.length - 1].idx + 1) cur.push(q); else { cur = [q]; runs.push(cur); }
+      });
+      runs.forEach(function (run) {
+        if (run.length > 1) p.push('<polyline class="lc-sline" points="' + run.map(function (q) { return (q.idx * px + px / 2).toFixed(1) + ',' + yForDev(q.value).toFixed(1); }).join(' ') + '"/>');
+      });
+      if (px >= 3) scale.points.forEach(function (q) { p.push('<circle class="lc-sdot" cx="' + (q.idx * px + px / 2).toFixed(1) + '" cy="' + yForDev(q.value).toFixed(1) + '" r="2.2"/>'); });
     }
     // One test's results as a thin line over the mood area, on its own scale,
     // with the person's range shaded.
@@ -595,6 +624,34 @@
     if (svg) svg.addEventListener('click', hide);
   }
 
+  /**
+   * The scale trackers with at least two answers in `days`, as
+   * [{id, label}] (customTrackingFields with scale:true, minus deleted ones).
+   */
+  function scaleTrackers(days) {
+    var list = [], gone = [];
+    try { list = JSON.parse(lsGet('customTrackingFields') || '[]'); } catch (_) {}
+    try { gone = JSON.parse(lsGet('deletedCustomTrackers') || '[]'); } catch (_) {}
+    if (!Array.isArray(list)) list = [];
+    if (!Array.isArray(gone)) gone = [];
+    return list.filter(function (f) {
+      if (!f || !f.scale || !f.id || gone.indexOf(f.id) !== -1) return false;
+      var n = 0;
+      for (var i = 0; i < days.length && n < 2; i++) if (days[i].sc && days[i].sc[f.id] != null) n++;
+      return n >= 2;
+    }).map(function (f) { return { id: f.id, label: String(f.label || f.id) }; });
+  }
+  function scaleLayer(days) {
+    var list = scaleTrackers(days);
+    if (!list.length) return { list: list, line: null };
+    var want = lsGet(SCALE_KEY), f = null;
+    list.forEach(function (x) { if (x.id === want) f = x; });
+    if (!f) return { list: list, line: null };
+    var pts = [];
+    days.forEach(function (d, i) { if (d.sc && d.sc[f.id] != null) pts.push({ idx: i, value: d.sc[f.id] }); });
+    return { list: list, line: { id: f.id, label: f.label, points: pts } };
+  }
+
   function renderLifeChart(keepCentre) {
     var host = document.getElementById('lifeChart');
     if (!host) return;
@@ -627,11 +684,14 @@
     try { blood = bloodLayer(_days, _range); } catch (e) { try { console.warn('life chart blood', e); } catch (_) {} }
     var doses = doseMarks(_days);
     var hasSome = _days.some(function (d) { return d.some; });
+    var scale = { list: [], line: null };
+    try { scale = scaleLayer(_days); } catch (e) { try { console.warn('life chart scale', e); } catch (_) {} }
+    _scaleLine = scale.line;
 
     // Width available to the plot: card width minus the fixed label column(s).
     var avail = Math.max(160, (host.clientWidth || 320) - LABEL_W - (blood && blood.line ? RIGHT_W : 0));
     _px = avail / _range;
-    var g = buildSvg(_days, _px, hasMeds, blood, doses);
+    var g = buildSvg(_days, _px, hasMeds, blood, doses, scale.line);
     g.blood = !!blood;
     g.doses = !!doses;
 
@@ -645,12 +705,20 @@
       (blood && blood.marks.length ? '<span class="lc-key"><span aria-hidden="true">🩸</span>' + esc(bt('legendMarker')) + '</span>' : '') +
       (blood && blood.line ? '<span class="lc-key"><i class="lc-key-line"></i>' + esc(bt('legendLine', { test: blood.line.test, unit: blood.line.unit || '' }).replace(' ()', '')) + '</span>' : '') +
       (blood && blood.line && blood.line.band ? '<span class="lc-key"><i class="lc-key-band"></i>' + esc(bt('legendRange')) + '</span>' : '') +
+      (scale.line ? '<span class="lc-key"><i class="lc-key-sline"></i>' + esc(tr('lifeChart.scaleLegend', { name: scale.line.label })) + '</span>' : '') +
       '<span class="lc-key lc-key-gap">' + esc(tr('lifeChart.legendGap')) + '</span>';
     var M = meds();
     var picker = blood && blood.line && blood.tests.length > 1 ?
       '<label class="lc-bpick"><span>' + esc(bt('lineLabel')) + '</span><select id="lcBloodPick">' + blood.tests.map(function (x) {
         return '<option value="' + esc(x) + '"' + (M.norm(x) === M.norm(blood.line.test) ? ' selected' : '') + '>' + esc(x) + '</option>';
       }).join('') + '</select></label>' : '';
+    // The scale tracker line: None, or one of them (bbLifeChartScale).
+    if (scale.list.length) {
+      picker += '<label class="lc-bpick"><span>' + esc(tr('lifeChart.scaleLine')) + '</span><select id="lcScalePick">' +
+        '<option value="">' + esc(tr('lifeChart.scaleNone')) + '</option>' +
+        scale.list.map(function (x) { return '<option value="' + esc(x.id) + '"' + (scale.line && scale.line.id === x.id ? ' selected' : '') + '>' + esc(x.label) + '</option>'; }).join('') +
+        '</select></label>';
+    }
     var plotInner = (doses ? doseMarkersHtml(g, doses, _px) : '') + (blood && blood.marks.length ? markersHtml(g, blood, _px) : '');
     if (doses && !(blood && blood.marks.length)) plotInner += '<div class="lc-tip" role="tooltip" id="lcBloodTip" hidden></div>';
 
@@ -683,6 +751,8 @@
     if ((blood && blood.marks.length) || doses) wireMarkers(host);
     var pk = host.querySelector('#lcBloodPick');
     if (pk) pk.addEventListener('change', function () { lsSet(LINE_KEY, pk.value); renderLifeChart(true); });
+    var spk = host.querySelector('#lcScalePick');
+    if (spk) spk.addEventListener('change', function () { lsSet(SCALE_KEY, spk.value); renderLifeChart(true); });
 
     // More-chart cues: the fade and ‹ / › show on a side only while there is
     // more to scroll that way, and hide at either end.
@@ -811,6 +881,10 @@
     else if (d.med === 'not-taken') bits.push(tr('lifeChart.medsMissed'));
     if (d.med === 'unsure') bits.push(tr('lifeChart.medsUnsure'));
     if (d.auto) bits.push(tr('lifeChart.autoFilled'));
+    if (_scaleLine && d.sc && d.sc[_scaleLine.id] != null) {
+      var sv = d.sc[_scaleLine.id];
+      bits.push(tr('lifeChart.scaleDay', { name: _scaleLine.label, v: sv > 0 ? '+' + sv : String(sv) }));
+    }
     det.textContent = date + ': ' + bits.join(' · ');
   }
 
@@ -1061,7 +1135,8 @@
       moodCat: moodCat, moodScore: moodScore, buildDays: buildDays, median: median,
       isShortNight: isShortNight, shortSleepAt: shortSleepAt, weekAfter: weekAfter,
       runEndingAt: runEndingAt, previousRun: previousRun,
-      detectWarnings: detectWarnings, filterThrottled: filterThrottled, EN: EN
+      detectWarnings: detectWarnings, filterThrottled: filterThrottled, EN: EN,
+      buildSvg: buildSvg, scaleLayer: scaleLayer
     }
   };
 

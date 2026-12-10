@@ -2230,7 +2230,11 @@
 //   built-in ✨ New features update card sits under the welcome (James,
 //   2026-12-06). Refresh precached anonymous.html, js/anonymous.js,
 //   js/shared/i18n.js, css/anonymous.css.
-const CACHE_NAME = 'bipolarbear-v455';
+// v456: Scale trackers (−2 … +2) in the medicine before / after comparison
+//   (their average) and as a line on the life chart, picked under Tracker
+//   line (James, 2026-12-10). Refresh precached js/journal-meds.js,
+//   js/journal-insights.js, js/shared/i18n.js, css/journal.css, css/dark.css.
+const CACHE_NAME = 'bipolarbear-v456';
 
 /**
  * Files that should be available offline. Each entry is precached on `install`.

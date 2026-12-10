@@ -338,6 +338,9 @@ html.theme-dark #lifeChart .lc-bdot { fill: #f1e6d8; }
 html.theme-dark #lifeChart .lc-bband { fill: rgba(56,217,169,0.16); }
 html.theme-dark #lifeChart .lc-rlab { color: var(--dk-text-2, #d8c9b6); }
 html.theme-dark #lifeChart .lc-key-line { background: #f1e6d8; }
+html.theme-dark #lifeChart .lc-sline { stroke: #f783ac; }
+html.theme-dark #lifeChart .lc-sdot { fill: #f783ac; }
+html.theme-dark #lifeChart .lc-key-sline { background: #f783ac; }
 html.theme-dark #lifeChart .lc-bpick select { background: var(--dk-surface-2); color: var(--dk-text); border-color: var(--dk-line); }
 html.theme-dark .bd-card { background: var(--dk-surface); border-color: #5c2b2b; border-left-color: #ff6b6b; color: var(--dk-text); }
 html.theme-dark .bd-title { color: var(--dk-text); }

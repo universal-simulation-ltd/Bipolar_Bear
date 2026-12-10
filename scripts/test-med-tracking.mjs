@@ -175,6 +175,22 @@ const T = M.dayKey(today);
   ok('switch rate, custom trackers and other medicine changes in either window');
 }
 {
+  // 2026-12-10: a scale tracker (−2 … +2) is averaged, not dropped; yes / no
+  // answers saved before it became a scale stay out of the average.
+  const C = '2026-08-01';
+  const entries = [];
+  for (let i = 1; i <= 28; i++) entries.push(day(M.addDays(C, -i), { mood: 'low', customFields: { libido: i <= 2 ? 'yes' : i % 2 ? '-2' : '-1' } }));
+  for (let i = 1; i <= 28; i++) entries.push(day(M.addDays(C, i), { mood: 'stable', customFields: { libido: i % 2 ? '1' : '0' } }));
+  const change = { key: 'h:x', day: C, type: 'add', name: 'Lithium' };
+  const r = M.compare(entries, change, { today: M.fromKey(M.addDays(C, 28)) });
+  assert.equal(r.ok, true);
+  assert.equal(r.before.custom.libido.answered, 26, 'the two old yes answers are not in the average');
+  assert.equal(r.before.custom.libido.avg, -1.5);
+  assert.equal(r.after.custom.libido.avg, 0.5);
+  assert.equal(r.before.custom.libido.pct, undefined);
+  ok('scale trackers are averaged in the before / after comparison');
+}
+{
   // v358: the next test, the "had your test?" card, the line, the range.
   const levels = [
     { id: 'a', date: '2026-08-01', test: 'Lithium', value: 0.5 },

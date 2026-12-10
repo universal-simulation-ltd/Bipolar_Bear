@@ -372,6 +372,9 @@
       Object.keys(e.customFields || {}).forEach(function (id) {
         var v = e.customFields[id];
         if (v === 'yes' || v === 'no') cf[id] = v;
+        // A scale tracker's answer, '-2' … '2' (journal.js _cfScaleNum),
+        // kept as a number so the comparison can average it (2026-12-10).
+        else if (v != null && /^[-+]?[0-2]$/.test(String(v))) cf[id] = Number(v);
       });
       out[k] = {
         cat: cat,
@@ -402,15 +405,24 @@
       if (r.energy != null) energy.push(r.energy);
       if (r.med === 'taken' || r.med === 'not-taken' || r.med === 'unsure') { answered++; if (r.med === 'taken') taken++; }
       Object.keys(r.custom).forEach(function (id) {
-        var c = custom[id] || (custom[id] = { yes: 0, answered: 0 });
-        c.answered++; if (r.custom[id] === 'yes') c.yes++;
+        var c = custom[id] || (custom[id] = { yes: 0, answered: 0, sum: 0, scaled: 0 });
+        var v = r.custom[id];
+        if (typeof v === 'number') { c.sum += v; c.scaled++; return; }
+        c.answered++; if (v === 'yes') c.yes++;
       });
     });
     var n = days.length;
     var avg = function (arr) { return arr.length ? arr.reduce(function (s, v) { return s + v; }, 0) / arr.length : null; };
     var pctMix = {}; CATS.forEach(function (c) { pctMix[c] = n ? Math.round(mix[c] / n * 100) : 0; });
     var cOut = {};
-    Object.keys(custom).forEach(function (id) { cOut[id] = { pct: Math.round(custom[id].yes / custom[id].answered * 100), answered: custom[id].answered }; });
+    // A scale tracker reads as its average on −2 … +2; yes / no answers saved
+    // before it became a scale are left out of that average.
+    Object.keys(custom).forEach(function (id) {
+      var c = custom[id];
+      cOut[id] = c.scaled
+        ? { avg: Math.round(c.sum / c.scaled * 10) / 10, answered: c.scaled }
+        : { pct: Math.round(c.yes / c.answered * 100), answered: c.answered };
+    });
     return {
       from: a, to: b, days: n,
       stability: n ? Math.round(mix.stable / n * 100) : null,
@@ -1140,9 +1152,14 @@
       row(t('medsTaken'), pc(b.medsTaken), pc(a.medsTaken)),
     ];
     var ids = Object.keys(b.custom).concat(Object.keys(a.custom)).filter(function (id, i, arr) { return arr.indexOf(id) === i; });
-    var custom = ids.map(function (id) {
-      return row(customLabel(id), b.custom[id] ? b.custom[id].pct + '%' : t('na'), a.custom[id] ? a.custom[id].pct + '%' : t('na'));
-    });
+    // "+0.4" for a scale tracker's average (a plain hyphen for minus: the PDF's
+    // font has no true minus sign), "50%" for a yes / no one.
+    var cv = function (c) {
+      if (!c) return t('na');
+      if (c.avg != null) return (c.avg > 0 ? '+' : '') + c.avg.toFixed(1);
+      return c.pct + '%';
+    };
+    var custom = ids.map(function (id) { return row(customLabel(id), cv(b.custom[id]), cv(a.custom[id])); });
     return { rows: rows, custom: custom };
   }
   function compareResultHtml(r) {

@@ -2463,6 +2463,10 @@
 #lifeChart .lc-bpick { display: inline-flex; align-items: center; gap: 4px; font-size: 0.74em; color: var(--text-muted-ink); }
 #lifeChart .lc-bpick select { font: inherit; font-size: 1em; padding: 3px 6px; border: 1.5px solid #e9ecef; border-radius: 8px; background: #fff; color: #495057; max-width: 140px; }
 #lifeChart .lc-key-line { width: 12px !important; height: 2px !important; background: #343a40; border-radius: 1px; }
+/* A scale tracker's line over the mood area (journal-insights.js, 2026-12-10). */
+#lifeChart .lc-sline { fill: none; stroke: #c2255c; stroke-width: 1.6; stroke-linejoin: round; stroke-linecap: round; }
+#lifeChart .lc-sdot { fill: #c2255c; }
+#lifeChart .lc-key-sline { width: 12px !important; height: 2px !important; background: #c2255c; border-radius: 1px; }
 #lifeChart .lc-key-band { background: rgba(32,201,151,0.35); }
 
 /* "Had your test?" card (v358, js/journal-meds.js renderDueCard). */
