@@ -264,8 +264,9 @@
   //     refuses other origins, so Related Origin Requests are out): it goes
   //     to app.unisim.co.uk/passkey-handoff, which runs it there and comes
   //     back with a single-use code and our state in the fragment
-  //     (#bb_passkey=…&state=…). That session is an emailed-link one (aal1),
-  //     so an account with an authenticator app is asked for its code.
+  //     (#bb_passkey=…&state=…). That session starts as an emailed-link one
+  //     (aal1); `_claimTwoStep` then carries the passkey's two-step over
+  //     (platform 0377), so an authenticator code is not asked.
   //
   // ⚠️ A provider sign-in tells Supabase this site's address (the redirect).
   // That is the price of Apple and Google; the emailed code still sends none.
@@ -492,11 +493,33 @@
     if (err || !tokenHash) return Promise.resolve(fail(err === 'cancelled' ? 'cancelled' : 'provider'));
     _hold = true;
     return _auth('verify', { type: 'magiclink', token_hash: tokenHash }).then(_saveTokens).then(function () {
+      return _claimTwoStep(tokenHash);
+    }).then(function () {
       return { ok: true, provider: 'passkey' };
     }, function (e) {
       _hold = false;
       return Object.assign(_failure(e), { provider: 'passkey' });
     });
+  }
+
+  /**
+   * The passkey counts as both steps here too (platform 0377): the Hub marked
+   * the code because the passkey made an aal2 session, so claim the mark with
+   * the session we just made and refresh once; the token is then aal2 and no
+   * authenticator code is asked. Any failure leaves the session as it was
+   * (aal1, the code is asked, as before).
+   */
+  function _claimTwoStep(tokenHash) {
+    var s = _load();
+    if (!s || typeof fetch !== 'function') return Promise.resolve();
+    return fetch(SUPABASE_URL + '/rest/v1/rpc/claim_handoff_two_step', {
+      method: 'POST',
+      headers: { 'apikey': SUPABASE_KEY, 'Authorization': 'Bearer ' + s.access_token, 'Content-Type': 'application/json' },
+      body: JSON.stringify({ p_token_hash: tokenHash }),
+    }).then(function (res) { return res.ok ? res.json() : false; }).then(function (claimed) {
+      if (claimed !== true) return;
+      return _auth('token?grant_type=refresh_token', { refresh_token: s.refresh_token }).then(_saveTokens);
+    }).catch(function () {});
   }
 
   function pendingReturn() { return _returnP; }
