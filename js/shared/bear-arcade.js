@@ -3,13 +3,9 @@
  *
  * Loaded on the first tap of the dock's game button (`openArcade()` in
  * fab.js), so pages that never open it don't download it. Each open picks a
- * random retro game, never the one played last, drawn with the mood bears
+ * random game, never the one played last, drawn with the mood bears
  * (images/moods/sm/*) and the mood colours the journal uses:
  *
- *   snake  — Bear Snake: eat mood bears; each one adds a segment in its colour.
- *   flappy — Flappy Bear: fly through the gaps between the highs (red/orange
- *            pillars from the top) and the lows (purple/blue from the bottom).
- *   bricks — Bear Bricks: breakout with one row of bricks per mood.
  *   balance — Stay Stable: hold to lift, let go to sink, while a growing mood
  *            swing and life events (☕ 🎉 ⚡ up, 🌧️ 🥀 📉 down, 💊 😴 calm) push
  *            the bear around a manic-to-depressed scale. Points for time in the
@@ -26,7 +22,25 @@
  *   week   — Mood Week: a week of moods shows for a moment; fill it back in,
  *            in order. Weeks grow from 3 days to 7, then show for less time.
  *
- * To add a game, write a factory like `_snake(W, H)` that returns
+ * Calmer since 2026-12-11. A member wrote that an app for bipolar people
+ * shouldn't hold "a range of addictive casual games", and James agreed:
+ *   - Bear Snake, Flappy Bear and Bear Bricks went; the six left are about
+ *     moods and self-care, or memory;
+ *   - no best scores, no "New best!", and the game-over card's first button
+ *     goes back to the app (Play again and Another game are smaller);
+ *   - opening shows what the games are for (memory and attention, which
+ *     bipolar and some medicines can affect; no claim that they treat or
+ *     improve anything) until "Don't show this again" is ticked;
+ *   - every 10 minutes of play (`LIMIT`, playing time only, across games and
+ *     reopenings, forgotten after `REST_MS` without play) the game pauses on
+ *     a break card; opening again inside that window asks first; between
+ *     23:00 and 05:00 (`_late()`) opening suggests winding down. Each of these
+ *     has Back to the app first and lets you carry on.
+ *   - the dock no longer has it by default (fab.js `auto: false`); devices
+ *     that had played or written a journal entry keep it (fab.js
+ *     `_keepArcadeDocked`).
+ *
+ * To add a game, write a factory like `_says(W, H)` that returns
  * `{ score, over, update(dt), draw(ctx, state) }` plus any of `idle(dt)`,
  * `start()`, `down(x, y)`, `move(x, y)`, `up()`, `key(k)`, `keyUp(k)`, and
  * list it in `GAMES`.
@@ -35,8 +49,10 @@
  * adds a "Hide this button" link; fab.js stopped passing it on 2026-11-03,
  * when the dock's hide links went (hold 🕹️ on the dock to hide it instead).
  *
- * localStorage: `bbArcade` = `{"last":"snake","best":{"snake":12,…}}` —
- * device-only, never synced; cleared on the full reset lists.
+ * localStorage: `bbArcade` = `{"last":"says","intro":"off","play":{"secs":312,
+ * "at":1796977896000,"warned":0},"dock":"kept"}` — device-only, never
+ * synced; cleared on the full reset lists. Old copies may still hold `best`;
+ * it's dropped on the next save.
  */
 (function () {
   'use strict';
@@ -113,277 +129,6 @@
 
   const _clamp = (v, a, b) => Math.max(a, Math.min(b, v));
   const _rand = (a, b) => a + Math.random() * (b - a);
-
-  // ── Bear Snake ────────────────────────────────────────────────────────────
-
-  function _snake(W, H) {
-    const cols = 15;
-    const cell = Math.floor(Math.min(W / cols, H / 10));
-    const rows = Math.max(8, Math.floor(H / cell));
-    const ox = Math.floor((W - cols * cell) / 2), oy = Math.floor((H - rows * cell) / 2);
-    const DIRS = { up: [0, -1], down: [0, 1], left: [-1, 0], right: [1, 0] };
-    const cy = Math.floor(rows / 2);
-    // Positions, head first. `tint[i]` colours body segment i + 1, so a
-    // colour stays with its place in the snake as it moves.
-    const body = [[6, cy], [5, cy], [4, cy]];
-    const tint = ['stable', 'stable'];
-    let dir = DIRS.right, queue = [], acc = 0, interval = 0.16, head = 'stable', t = 0;
-    let food = null, swipe = null;
-
-    function place() {
-      let x, y;
-      do { x = Math.floor(Math.random() * cols); y = Math.floor(Math.random() * rows); }
-      while (body.some(b => b[0] === x && b[1] === y));
-      food = { x: x, y: y, mood: MOODS[Math.floor(Math.random() * MOODS.length)] };
-    }
-    place();
-
-    function turn(d) {
-      const last = queue.length ? queue[queue.length - 1] : dir;
-      if (queue.length >= 3 || (d[0] === -last[0] && d[1] === -last[1]) || d === last) return;
-      queue.push(d);
-    }
-
-    function step() {
-      if (queue.length) dir = queue.shift();
-      const nx = body[0][0] + dir[0], ny = body[0][1] + dir[1];
-      const eats = food.x === nx && food.y === ny;
-      const solid = eats ? body : body.slice(0, -1);
-      if (nx < 0 || ny < 0 || nx >= cols || ny >= rows || solid.some(b => b[0] === nx && b[1] === ny)) {
-        g.over = true;
-        return;
-      }
-      body.unshift([nx, ny]);
-      if (eats) {
-        tint.unshift(food.mood);
-        head = food.mood;
-        g.score++;
-        interval = Math.max(0.075, interval - 0.004);
-        place();
-      } else {
-        body.pop();
-      }
-    }
-
-    const keys = { ArrowUp: 'up', w: 'up', ArrowDown: 'down', s: 'down', ArrowLeft: 'left', a: 'left', ArrowRight: 'right', d: 'right' };
-    const g = {
-      score: 0, over: false,
-      idle(dt) { t += dt; },
-      update(dt) {
-        t += dt; acc += dt;
-        while (acc >= interval && !g.over) { acc -= interval; step(); }
-      },
-      down(x, y) { swipe = [x, y]; },
-      move(x, y) {
-        if (!swipe) return;
-        const dx = x - swipe[0], dy = y - swipe[1];
-        if (Math.max(Math.abs(dx), Math.abs(dy)) < 18) return;
-        turn(Math.abs(dx) > Math.abs(dy) ? (dx > 0 ? DIRS.right : DIRS.left) : (dy > 0 ? DIRS.down : DIRS.up));
-        swipe = [x, y];
-      },
-      up() { swipe = null; },
-      key(k) { const d = keys[k.length === 1 ? k.toLowerCase() : k]; if (d) turn(DIRS[d]); return !!d; },
-      draw(ctx) {
-        ctx.fillStyle = BG; ctx.fillRect(0, 0, W, H);
-        for (let y = 0; y < rows; y++) {
-          for (let x = 0; x < cols; x++) {
-            ctx.fillStyle = (x + y) % 2 ? '#1c1930' : '#211d38';
-            ctx.fillRect(ox + x * cell, oy + y * cell, cell, cell);
-          }
-        }
-        _bear(ctx, food.mood, ox + (food.x + 0.5) * cell, oy + (food.y + 0.5) * cell, cell * (1.1 + Math.sin(t * 6) * 0.07));
-        for (let i = body.length - 1; i >= 1; i--) {
-          ctx.fillStyle = COLORS[tint[i - 1]];
-          _rrect(ctx, ox + body[i][0] * cell + 2, oy + body[i][1] * cell + 2, cell - 4, cell - 4, cell * 0.3);
-          ctx.fill();
-        }
-        _bear(ctx, head, ox + (body[0][0] + 0.5) * cell, oy + (body[0][1] + 0.5) * cell, cell * 1.35);
-      },
-    };
-    return g;
-  }
-
-  // ── Flappy Bear ───────────────────────────────────────────────────────────
-
-  function _flappy(W, H) {
-    const s = H / 600;
-    const GRAV = 1700 * s, FLAP = -480 * s, R = 20 * s, X = W * 0.3;
-    const PW = Math.max(46, 62 * s), SPACING = Math.max(200 * s, PW * 3.4), GROUND = H - 26 * s;
-    const stars = Array.from({ length: 36 }, () => [Math.random() * W, Math.random() * GROUND, Math.random() * 1.6 + 0.4]);
-    let y = H * 0.45, vy = 0, t = 0, speed = 150 * s, scroll = 0;
-    const pipes = [];
-
-    function gap() { return Math.max(132 * s, 190 * s - g.score * 2.5 * s); }
-    function addPipe(x) {
-      const gp = gap(), margin = 46 * s;
-      pipes.push({ x: x, top: margin + Math.random() * (GROUND - gp - margin * 2), gap: gp, scored: false });
-    }
-    function flap() { vy = FLAP; }
-
-    function pillar(ctx, x, y0, y1, c0, c1, capY, mood) {
-      const grad = ctx.createLinearGradient(0, y0, 0, y1);
-      grad.addColorStop(0, c0); grad.addColorStop(1, c1);
-      ctx.fillStyle = grad;
-      ctx.fillRect(x, y0, PW, y1 - y0);
-      ctx.fillStyle = 'rgba(255,255,255,0.12)';
-      ctx.fillRect(x + PW * 0.14, y0, PW * 0.12, y1 - y0);
-      ctx.fillStyle = mood === 'manic' ? c1 : c0;
-      _rrect(ctx, x - 5 * s, capY - 11 * s, PW + 10 * s, 22 * s, 7 * s);
-      ctx.fill();
-      _bear(ctx, mood, x + PW / 2, capY, PW * 0.62);
-    }
-
-    const g = {
-      score: 0, over: false,
-      idle(dt) { t += dt; y = H * 0.45 + Math.sin(t * 3) * 8 * s; scroll += 30 * s * dt; },
-      start() { addPipe(W + 60 * s); flap(); },
-      update(dt) {
-        t += dt; scroll += speed * dt;
-        vy += GRAV * dt; y += vy * dt;
-        if (y < R) { y = R; vy = 0; }
-        if (y + R * 0.8 > GROUND) { y = GROUND - R * 0.8; g.over = true; return; }
-        pipes.forEach(p => { p.x -= speed * dt; });
-        if (pipes.length && pipes[0].x + PW < -10 * s) pipes.shift();
-        if (!pipes.length || pipes[pipes.length - 1].x < W - SPACING) addPipe((pipes.length ? pipes[pipes.length - 1].x : W) + SPACING);
-        const hit = R * 0.78;
-        for (const p of pipes) {
-          if (!p.scored && p.x + PW < X - hit) { p.scored = true; g.score++; speed += 2 * s; }
-          if (X + hit > p.x && X - hit < p.x + PW && (y - hit < p.top || y + hit > p.top + p.gap)) { g.over = true; return; }
-        }
-      },
-      down() { flap(); },
-      key(k) { if (k === ' ' || k === 'ArrowUp' || k === 'w' || k === 'W') { flap(); return true; } return false; },
-      draw(ctx) {
-        const sky = ctx.createLinearGradient(0, 0, 0, GROUND);
-        sky.addColorStop(0, '#2a1f3d'); sky.addColorStop(1, BG);
-        ctx.fillStyle = sky; ctx.fillRect(0, 0, W, H);
-        ctx.fillStyle = 'rgba(255,255,255,0.5)';
-        stars.forEach(st => {
-          const sx = ((st[0] - scroll * 0.08 * st[2]) % W + W) % W;
-          ctx.fillRect(sx, st[1], st[2], st[2]);
-        });
-        for (const p of pipes) {
-          ctx.fillStyle = 'rgba(81,207,102,0.07)';
-          ctx.fillRect(p.x, p.top, PW, p.gap);
-          pillar(ctx, p.x, 0, p.top, COLORS.manic, COLORS.elevated, p.top, 'manic');
-          pillar(ctx, p.x, p.top + p.gap, GROUND, COLORS.low, COLORS.depressed, p.top + p.gap, 'depressed');
-        }
-        ctx.fillStyle = '#231e36'; ctx.fillRect(0, GROUND, W, H - GROUND);
-        ctx.fillStyle = COLORS.stable; ctx.fillRect(0, GROUND, W, 3 * s);
-        const mood = y < H * 0.3 ? 'elevated' : y > H * 0.62 ? 'low' : 'stable';
-        _bear(ctx, mood, X, y, R * 2.5, _clamp(vy / (900 * s), -0.45, 0.9));
-      },
-    };
-    return g;
-  }
-
-  // ── Bear Bricks ───────────────────────────────────────────────────────────
-
-  function _bricks(W, H) {
-    const s = Math.min(W / 360, H / 560);
-    const COLS = 7, PAD = 12 * s, GAP = 6 * s;
-    const BW = (W - PAD * 2 - GAP * (COLS - 1)) / COLS, BH = Math.max(14, 21 * s), TOP = 58 * s;
-    const PADW = 86 * s, PADH = 12 * s, PADY = H - 48 * s, R = 11 * s;
-    let px = W / 2, lives = 3, level = 1, speed = 330 * s, stuck = true, mood = 'stable', spin = 0;
-    let bricks = [], ball = { x: 0, y: 0, vx: 0, vy: 0 };
-    const held = { left: false, right: false };
-
-    function build() {
-      bricks = [];
-      MOODS.forEach((m, r) => {
-        for (let c = 0; c < COLS; c++) bricks.push({ x: PAD + c * (BW + GAP), y: TOP + r * (BH + GAP), mood: m, alive: true });
-      });
-    }
-    function serve() { stuck = true; ball = { x: px, y: PADY - R - 1, vx: 0, vy: 0 }; }
-    function launch() {
-      if (!stuck) return;
-      stuck = false;
-      const a = _rand(-0.35, 0.35);
-      ball.vx = speed * Math.sin(a); ball.vy = -speed * Math.cos(a);
-    }
-    function aim(x) { px = _clamp(x, PADW / 2, W - PADW / 2); }
-    build(); serve();
-
-    function sub(h) {
-      ball.x += ball.vx * h; ball.y += ball.vy * h;
-      if (ball.x < R) { ball.x = R; ball.vx = Math.abs(ball.vx); }
-      if (ball.x > W - R) { ball.x = W - R; ball.vx = -Math.abs(ball.vx); }
-      if (ball.y < R) { ball.y = R; ball.vy = Math.abs(ball.vy); }
-      if (ball.vy > 0 && ball.y + R >= PADY && ball.y - R <= PADY + PADH &&
-          ball.x >= px - PADW / 2 - R && ball.x <= px + PADW / 2 + R) {
-        // A little random spin, so a dead-centre hit can't bounce straight up
-        // and down an emptied column for ever.
-        const a = _clamp((ball.x - px) / (PADW / 2), -1, 1) * 1.05 + _rand(-0.08, 0.08);
-        ball.vx = speed * Math.sin(a); ball.vy = -speed * Math.cos(a);
-        ball.y = PADY - R;
-      }
-      if (ball.y - R > H) {
-        lives--;
-        if (lives <= 0) g.over = true; else serve();
-        return;
-      }
-      for (const b of bricks) {
-        if (!b.alive) continue;
-        const cx = _clamp(ball.x, b.x, b.x + BW), cy = _clamp(ball.y, b.y, b.y + BH);
-        const dx = ball.x - cx, dy = ball.y - cy;
-        if (dx * dx + dy * dy > R * R) continue;
-        b.alive = false; mood = b.mood; g.score++;
-        // Bounce off whichever face the ball is least far into.
-        const ox = Math.min(ball.x + R - b.x, b.x + BW - (ball.x - R));
-        const oy = Math.min(ball.y + R - b.y, b.y + BH - (ball.y - R));
-        if (ox < oy) ball.vx = -ball.vx; else ball.vy = -ball.vy;
-        break;
-      }
-      if (bricks.every(b => !b.alive)) {
-        level++; speed *= 1.1;
-        build(); serve();
-      }
-    }
-
-    const g = {
-      score: 0, over: false,
-      idle() { if (stuck) ball.x = px; },
-      update(dt) {
-        if (held.left) aim(px - 430 * s * dt);
-        if (held.right) aim(px + 430 * s * dt);
-        if (stuck) { ball.x = px; return; }
-        spin += dt * (ball.vx > 0 ? 4 : -4);
-        const n = Math.ceil(speed * dt / (R * 0.5));
-        for (let i = 0; i < n && !g.over && !stuck; i++) sub(dt / n);
-      },
-      down(x) { aim(x); launch(); },
-      move(x) { aim(x); },
-      key(k) {
-        if (k === 'ArrowLeft' || k === 'a' || k === 'A') { held.left = true; return true; }
-        if (k === 'ArrowRight' || k === 'd' || k === 'D') { held.right = true; return true; }
-        if (k === ' ' || k === 'ArrowUp') { launch(); return true; }
-        return false;
-      },
-      keyUp(k) {
-        if (k === 'ArrowLeft' || k === 'a' || k === 'A') held.left = false;
-        if (k === 'ArrowRight' || k === 'd' || k === 'D') held.right = false;
-      },
-      draw(ctx) {
-        ctx.fillStyle = BG; ctx.fillRect(0, 0, W, H);
-        for (const b of bricks) {
-          if (!b.alive) continue;
-          ctx.fillStyle = COLORS[b.mood];
-          _rrect(ctx, b.x, b.y, BW, BH, 5 * s); ctx.fill();
-          ctx.fillStyle = 'rgba(255,255,255,0.18)';
-          _rrect(ctx, b.x + 2, b.y + 2, BW - 4, BH * 0.35, 3 * s); ctx.fill();
-          _bear(ctx, b.mood, b.x + BW / 2, b.y + BH / 2, BH * 0.95);
-        }
-        for (let i = 0; i < lives; i++) _bear(ctx, 'stable', PAD + 11 * s + i * 24 * s, 26 * s, 20 * s);
-        _text(ctx, _t('level', 'Level {n}', { n: level }), W - PAD, 26 * s, 13 * s, '#bdb6d6', 'right');
-        const pg = ctx.createLinearGradient(0, PADY, 0, PADY + PADH);
-        pg.addColorStop(0, '#ffb340'); pg.addColorStop(1, '#e07b00');
-        ctx.fillStyle = pg;
-        _rrect(ctx, px - PADW / 2, PADY, PADW, PADH, PADH / 2); ctx.fill();
-        _bear(ctx, mood, ball.x, ball.y, R * 2.4, spin);
-      },
-    };
-    return g;
-  }
 
   // ── Stay Stable ───────────────────────────────────────────────────────────
 
@@ -926,9 +671,6 @@
   }
 
   const GAMES = [
-    { id: 'snake',  mood: 'stable',   make: _snake,  name: () => _t('snake', 'Bear Snake'),   how: () => _t('snakeHow', 'Swipe or use the arrow keys to steer. Eat the bears, miss the walls and your tail.') },
-    { id: 'flappy', mood: 'elevated', make: _flappy, name: () => _t('flappy', 'Flappy Bear'), how: () => _t('flappyHow', 'Tap to flap. Stay in the gap between the highs and the lows.') },
-    { id: 'bricks', mood: 'manic',    make: _bricks, name: () => _t('bricks', 'Bear Bricks'), how: () => _t('bricksHow', 'Drag to move the paddle, tap to launch. Clear every mood.') },
     { id: 'balance', mood: 'stable',  make: _balance, name: () => _t('balance', 'Stay Stable'), how: () => _t('balanceHow', 'Hold to lift, let go to sink. Life pushes you up and down: keep the bear in the green as long as you can. 💊 and 😴 calm things down.') },
     { id: 'catch',  mood: 'low',      make: _catch,  name: () => _t('catch', 'Self-care Catch'), how: () => _t('catchHow', "Drag to move. Catch what keeps you steady (💊 😴 💧 🥗 🚶), dodge what doesn't (⏰ 📱 ☕ ⚡).") },
     { id: 'sleep',  mood: 'stable',   make: _sleep,  name: () => _t('sleep', 'Sleep Guard'), how: () => _t('sleepHow', 'Tap the things that keep the bear awake before they reach it. Sleep 8 hours to finish the night. Tap 🐑 for a bonus.') },
@@ -949,7 +691,6 @@
     .bba-title { flex: 1; font-weight: 800; font-size: 1.05em; color: #ff9500; letter-spacing: 0.04em;
       white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
     .bba-score { font-weight: 800; font-size: 1.25em; font-variant-numeric: tabular-nums; }
-    .bba-best { font-size: 0.72em; color: #9d95bb; font-weight: 600; margin-left: 8px; }
     .bba-btn { border: none; border-radius: 12px; font: inherit; font-weight: 800; cursor: pointer;
       -webkit-tap-highlight-color: transparent; }
     .bba-x { width: 40px; height: 40px; background: #2a2540; color: #f1edff; font-size: 1.05em; }
@@ -967,6 +708,12 @@
     .bba-card .bba-new { color: #51cf66; font-weight: 800; margin-bottom: 12px; }
     .bba-go { display: block; width: 100%; padding: 13px; background: #ff9500; color: #1a1300; font-size: 1em; }
     .bba-go + .bba-go { margin-top: 8px; background: #2a2540; color: #f1edff; }
+    .bba-card .bba-note { font-size: 0.78em; color: #9d95bb; }
+    .bba-links { display: flex; justify-content: center; gap: 6px; margin-top: 8px; }
+    .bba-link { padding: 8px 10px; background: none; color: #cfc8ea; font-size: 0.85em; font-weight: 700; }
+    .bba-tick { display: flex; align-items: center; justify-content: center; gap: 8px; margin-top: 10px;
+      font-size: 0.8em; color: #9d95bb; cursor: pointer; }
+    .bba-tick input { width: 18px; height: 18px; margin: 0; accent-color: #ff9500; }
     .bba-bottom { display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 10px 16px 4px; }
     .bba-another { padding: 11px 20px; background: #2a2540; color: #f1edff; font-size: 0.95em; }
     .bba-hide { padding: 6px 10px; background: none; color: #6f678f; font-size: 0.8em; font-weight: 600; }
@@ -975,8 +722,12 @@
     }
   `;
 
-  let root, stage, canvas, ctx, card, titleEl, scoreEl, bestEl, hideBtn;
+  let root, stage, canvas, ctx, card, titleEl, scoreEl, hideBtn, bottomEl;
   let def = null, game = null, state = 'ready', raf = 0, lastT = 0, W = 0, H = 0, shown = -1;
+  /** Playing time towards the break (see the header), saved every few seconds. */
+  const LIMIT = 10 * 60;
+  const REST_MS = 30 * 60 * 1000;
+  let play = { secs: 0, at: 0, warned: 0 }, savedSecs = 0;
   let opts = {}, returnFocus = null, pointerId = null;
 
   function _build() {
@@ -992,7 +743,7 @@
     root.innerHTML = `
       <div class="bba-top">
         <div class="bba-title" id="bbaTitle"></div>
-        <div class="bba-score"><span id="bbaScore">0</span><span class="bba-best" id="bbaBest"></span></div>
+        <div class="bba-score"><span id="bbaScore">0</span></div>
         <button type="button" class="bba-btn bba-x" id="bbaClose">✕</button>
       </div>
       <div class="bba-stage" id="bbaStage"><canvas aria-hidden="true"></canvas><div class="bba-card" id="bbaCard"></div></div>
@@ -1007,7 +758,7 @@
     card = root.querySelector('#bbaCard');
     titleEl = root.querySelector('#bbaTitle');
     scoreEl = root.querySelector('#bbaScore');
-    bestEl = root.querySelector('#bbaBest');
+    bottomEl = root.querySelector('.bba-bottom');
     hideBtn = root.querySelector('#bbaHide');
     root.querySelector('#bbaClose').addEventListener('click', close);
     root.querySelector('#bbaAnother').addEventListener('click', _pick);
@@ -1015,6 +766,7 @@
 
     stage.addEventListener('pointerdown', e => {
       if (card.contains(e.target)) return;
+      // A notice or the break card only goes away with its buttons.
       if (state === 'ready' || state === 'paused') _play();
       if (state !== 'playing') return;
       pointerId = e.pointerId;
@@ -1063,8 +815,6 @@
     _setup();
   }
 
-  function _best() { return ((_load().best || {})[def.id]) || 0; }
-
   function _setup() {
     _size();
     game = def.make(W, H);
@@ -1079,12 +829,21 @@
     if (game.score === shown) return;
     shown = game.score;
     scoreEl.textContent = String(game.score);
-    bestEl.textContent = _t('best', 'Best {n}', { n: Math.max(_best(), game.score) });
   }
 
-  function _card(kind, newBest) {
+  /** Minutes played towards the break, for the cards. */
+  function _mins() { return Math.max(1, Math.round(play.secs / 60)); }
+
+  /**
+   * Show a card over the board, or hide it (no `kind`).
+   * ready / paused / over: the game's own. intro / late / rest: shown on
+   * opening, before the game's ready card. break: every LIMIT of play.
+   */
+  function _card(kind) {
     if (!kind) { card.style.display = 'none'; return; }
     card.style.display = '';
+    bottomEl.style.visibility = (kind === 'intro' || kind === 'late' || kind === 'rest' || kind === 'break') ? 'hidden' : '';
+    const back = `<button type="button" class="bba-btn bba-go" data-act="close">${_t('back', '✓ Back to the app')}</button>`;
     let html;
     if (kind === 'ready') {
       html = `<img src="images/moods/sm/${def.mood}.png" alt=""><h2>${def.name()}</h2><p>${def.how()}</p>
@@ -1092,17 +851,38 @@
     } else if (kind === 'paused') {
       html = `<h2>${_t('paused', 'Paused')}</h2>
         <button type="button" class="bba-btn bba-go" data-act="play">${_t('resume', '▶ Carry on')}</button>`;
+    } else if (kind === 'intro') {
+      html = `<img src="images/moods/sm/stable.png" alt=""><h2>${_t('introTitle', '🧠 Games for your mind')}</h2>
+        <p>${_t('introBody', 'Memory and concentration can be affected by bipolar and by some medicines. These short games give your memory and attention a workout.')}</p>
+        <p class="bba-note">${_t('introBreak', "After 10 minutes, or late at night, we'll suggest a break.")}</p>
+        <button type="button" class="bba-btn bba-go" data-act="ready">${_t('introGo', "▶ Let's play")}</button>
+        <label class="bba-tick"><input type="checkbox" id="bbaIntroOff"> ${_t('introHide', "Don't show this again")}</label>`;
+    } else if (kind === 'late') {
+      html = `<img src="images/moods/sm/low.png" alt=""><h2>${_t('lateTitle', "🌙 It's late")}</h2>
+        <p>${_t('lateBody', 'Games late at night can make it harder to sleep, and good sleep helps keep your mood steady. How about winding down instead?')}</p>
+        ${back}<div class="bba-links"><button type="button" class="bba-btn bba-link" data-act="ready">${_t('playAnyway', 'Play anyway')}</button></div>`;
+    } else if (kind === 'rest' || kind === 'break') {
+      const body = kind === 'rest'
+        ? _t('restBody', "You've played for {n} minutes in the last half hour. How about a break first?", { n: _mins() })
+        : _t('breakBody', "You've played for {n} minutes. Stretch, have a drink of water or rest your eyes for a while.", { n: _mins() });
+      html = `<img src="images/moods/sm/stable.png" alt=""><h2>${_t('breakTitle', '☕ Time for a break')}</h2><p>${body}</p>
+        ${back}<div class="bba-links"><button type="button" class="bba-btn bba-link" data-act="${kind === 'rest' ? 'ready' : 'play'}">${kind === 'rest' ? _t('playAnyway', 'Play anyway') : _t('resume', '▶ Carry on')}</button></div>`;
     } else {
-      html = `<img src="images/moods/sm/${newBest ? 'elevated' : 'low'}.png" alt=""><h2>${_t('gameOver', 'Game over')}</h2>
+      html = `<img src="images/moods/sm/stable.png" alt=""><h2>${_t('gameOver', 'Game over')}</h2>
         <div class="bba-big">${game.score}</div>
-        ${newBest ? `<div class="bba-new">${_t('newBest', '🏆 New best!')}</div>` : `<p>${_t('best', 'Best {n}', { n: _best() })}</p>`}
-        <button type="button" class="bba-btn bba-go" data-act="again">${_t('again', '↻ Play again')}</button>
-        <button type="button" class="bba-btn bba-go" data-act="another">${_t('another', '🎲 Another game')}</button>`;
+        ${back}<div class="bba-links">
+          <button type="button" class="bba-btn bba-link" data-act="again">${_t('again', '↻ Play again')}</button>
+          <button type="button" class="bba-btn bba-link" data-act="another">${_t('another', '🎲 Another game')}</button>
+        </div>`;
     }
     card.innerHTML = html;
+    const off = card.querySelector('#bbaIntroOff');
+    if (off) off.addEventListener('change', () => { const d = _load(); if (off.checked) d.intro = 'off'; else delete d.intro; _save(d); });
     card.querySelectorAll('[data-act]').forEach(b => b.addEventListener('click', () => {
       const a = b.dataset.act;
-      if (a === 'play') _play();
+      if (a === 'close') close();
+      else if (a === 'ready') { state = 'ready'; _card('ready'); }
+      else if (a === 'play') _play();
       else if (a === 'again') { _setup(); _play(); }
       else _pick();
     }));
@@ -1118,12 +898,28 @@
 
   function _finish() {
     state = 'over';
-    const d = _load();
-    d.best = d.best || {};
-    const newBest = game.score > (d.best[def.id] || 0);
-    if (newBest) { d.best[def.id] = game.score; _save(d); }
-    _card('over', newBest && game.score > 0);
+    _savePlay();
+    _card('over');
   }
+
+  /** Load the play time, forgetting it after REST_MS without play. */
+  function _loadPlay() {
+    const p = _load().play;
+    play = (p && Date.now() - (p.at || 0) < REST_MS)
+      ? { secs: +p.secs || 0, at: +p.at || 0, warned: +p.warned || 0 }
+      : { secs: 0, at: 0, warned: 0 };
+    savedSecs = play.secs;
+  }
+  function _savePlay() {
+    const d = _load();
+    d.play = play;
+    delete d.best;
+    _save(d);
+    savedSecs = play.secs;
+  }
+
+  /** Between 23:00 and 05:00 on this device's clock. */
+  function _late() { const h = new Date().getHours(); return h >= 23 || h < 5; }
 
   function _frame(t) {
     raf = requestAnimationFrame(_frame);
@@ -1132,7 +928,15 @@
     if (state === 'playing') {
       game.update(dt);
       _score();
+      play.secs += dt;
+      play.at = Date.now();
       if (game.over) _finish();
+      else if (play.secs >= (play.warned + 1) * LIMIT) {
+        play.warned = Math.floor(play.secs / LIMIT);
+        _savePlay();
+        state = 'break';
+        _card('break');
+      } else if (play.secs - savedSecs >= 5) _savePlay();
     } else if (state === 'ready' && game.idle) {
       game.idle(dt);
     }
@@ -1159,6 +963,8 @@
   function _onResize() {
     if (!root || root.style.display === 'none') return;
     // A rotation or window resize changes the board, so the game starts over.
+    // A notice or break card stays up: only the board behind it is redrawn.
+    if (state === 'notice' || state === 'break') { _size(); game = def.make(W, H); shown = -1; _score(); return; }
     _setup();
   }
 
@@ -1180,6 +986,9 @@
     document.addEventListener('visibilitychange', _onVis);
     window.addEventListener('resize', _onResize);
     _pick();
+    _loadPlay();
+    const notice = _late() ? 'late' : play.secs >= LIMIT ? 'rest' : _load().intro !== 'off' ? 'intro' : null;
+    if (notice) { state = 'notice'; _card(notice); }
     lastT = 0;
     if (!raf) raf = requestAnimationFrame(_frame);
   }
@@ -1187,6 +996,7 @@
   /** Close the arcade and stop the game loop. */
   function close() {
     if (!root || root.style.display === 'none') return;
+    if (play.secs !== savedSecs) _savePlay();
     root.style.display = 'none';
     cancelAnimationFrame(raf);
     raf = 0;

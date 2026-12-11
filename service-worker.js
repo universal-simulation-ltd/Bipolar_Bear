@@ -2234,7 +2234,13 @@
 //   (their average) and as a line on the life chart, picked under Tracker
 //   line (James, 2026-12-10). Refresh precached js/journal-meds.js,
 //   js/journal-insights.js, js/shared/i18n.js, css/journal.css, css/dark.css.
-const CACHE_NAME = 'bipolarbear-v456';
+// v457: A calmer 🕹️ Bear Arcade (a member called it addictive casual games;
+//   James, 2026-12-11): Snake, Flappy and Bricks gone, no best scores, an
+//   intro on what the games are for, a break card every 10 minutes of play
+//   and a late-night card; off the default dock (kept where it was used).
+//   Refresh precached js/shared/bear-arcade.js, fab.js, js/shared/i18n.js,
+//   js/anonymous.js.
+const CACHE_NAME = 'bipolarbear-v457';
 
 /**
  * Files that should be available offline. Each entry is precached on `install`.

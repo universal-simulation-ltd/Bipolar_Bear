@@ -5140,7 +5140,7 @@ function _isIOSApp() {
 // that adds something members would notice, rewrite `anon.feed.annFeatures` in
 // every language in js/shared/i18n.js (a handful of lines, newest first, one
 // emoji each) and bump ANN_FEATURES_DATE. Don't add a second card.
-const ANN_FEATURES_DATE = '2026-12-06';
+const ANN_FEATURES_DATE = '2026-12-11';
 function builtInAnnouncements() {
   const welcome = { id: 'ann1', isAnnouncement: true, text: _wt('anon.feed.annWelcome'), timestamp: null };
   const features = { id: 'ann-features-' + ANN_FEATURES_DATE, isAnnouncement: true, timestamp: null, text: _wt('anon.feed.annFeatures'), heading: true };

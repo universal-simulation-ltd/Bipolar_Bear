@@ -120,10 +120,10 @@
 
   /**
    * One-shot first-run marker. The default dock is Crisis Support (🆘) in
-   * slot 1, 🏠 Home in slot 2 (an empty `+` until 2026-11-19), the Bear
-   * Arcade (🕹️) in slot 3 and Send Feedback (📣) in slot 4 (James,
-   * 2026-10-12). Data Security, Buy Us a
-   * Coffee and Leave a Review are picker-only (`auto: false` below).
+   * slot 1, 🏠 Home in slot 2 (an empty `+` until 2026-11-19), an empty `+`
+   * in slot 3 (the Bear Arcade 🕹️ until 2026-12-11) and Send Feedback (📣)
+   * in slot 4 (James, 2026-10-12). Data Security, Buy Us a Coffee, Leave a
+   * Review and the Bear Arcade are picker-only (`auto: false` below).
    *
    * Installs from before 2026-10-05 ran an older version of this block that
    * hid Crisis Support on a brand-new install (bbWaFabHidden = '1'). That
@@ -135,6 +135,38 @@
   (function _applyFirstRunFabDefaults() {
     if (BB.storage.get('FabFirstRunDone') === '1') return;
     BB.storage.set('FabFirstRunDone', '1');
+  })();
+
+  /**
+   * The Bear Arcade left the default dock on 2026-12-11 (a member wrote that
+   * an app for bipolar people shouldn't hold addictive casual games; see
+   * bear-arcade.js). Turning off its `auto` would take it from everyone who
+   * had it without picking it, so once per device, someone who has used the
+   * app (played the arcade, so `bbArcade` exists, or written a journal
+   * entry) gets it pinned in slot 3 where it was, unless they hid it or gave
+   * slot 3 to something else. Onboarding progress is NOT the test: welcome
+   * can get far before the dock first runs on a brand-new install.
+   * `FabStateAt` is left alone, so a newer dock layout from the cloud still
+   * wins. The marker lives in `bbArcade.dock` (no new key to clear on reset).
+   */
+  (function _keepArcadeDocked() {
+    let d = null;
+    try { d = JSON.parse(localStorage.getItem('bbArcade')); } catch (_) { d = null; }
+    if (d && d.dock) return;
+    let used = !!d || BB.storage.get('HasEntries') === '1';
+    try {
+      for (let i = 0; !used && i < localStorage.length; i++) {
+        if (String(localStorage.key(i)).indexOf('entry:') === 0) used = true;
+      }
+    } catch (_) { /* private mode */ }
+    let placed = false;
+    for (let s = 1; s <= 4; s++) if (BB.storage.get('FabSlot_' + s) === 'game') placed = true;
+    if (used && !placed && localStorage.getItem('bbGameFabHidden') !== '1' && !BB.storage.get('FabSlot_3')) {
+      BB.storage.set('FabSlot_3', 'game');
+    }
+    d = d || {};
+    d.dock = used ? 'kept' : 'new';
+    try { localStorage.setItem('bbArcade', JSON.stringify(d)); } catch (_) { /* private mode */ }
   })();
 
   // ── Config ────────────────────────────────────────────────────────────────
@@ -171,7 +203,8 @@
    */
   const _FAB_DEFAULTS = [
     { id: 'chat',     icon: '🆘', label: 'Crisis Support',  desc: 'Samaritans & community chat', hiddenKey: 'bbWaFabHidden',        slotNum: 1, auto: true },
-    { id: 'game',     icon: '🕹️', label: 'Bear Arcade',     desc: 'A random retro game, bear style', hiddenKey: 'bbGameFabHidden', slotNum: 3, auto: true },
+    // Picker-only since 2026-12-11 (bear-arcade.js header); `_keepArcadeDocked` pins it for devices that used it.
+    { id: 'game',     icon: '🕹️', label: 'Bear Arcade',     desc: 'Short games for memory and attention', hiddenKey: 'bbGameFabHidden', slotNum: 3, auto: false },
     { id: 'feedback', icon: '📣', label: 'Send Feedback',   desc: 'Help us make it better',      hiddenKey: 'bbFeedbackFabHidden',   slotNum: 4, auto: true },
     { id: 'e2ee',     icon: '🔐', label: 'Data Security',   desc: 'How your data is kept safe',  hiddenKey: 'bbQuickNoteFabHidden',  auto: false },
     { id: 'coffee',   icon: '☕', label: 'Buy Us a Coffee', desc: 'Support Bipolar Bear',         hiddenKey: 'bbCoffeeFabHidden',     auto: false },
