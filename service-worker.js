@@ -2240,7 +2240,12 @@
 //   and a late-night card; off the default dock (kept where it was used).
 //   Refresh precached js/shared/bear-arcade.js, fab.js, js/shared/i18n.js,
 //   js/anonymous.js.
-const CACHE_NAME = 'bipolarbear-v457';
+// v458: The Bear Arcade is now 🧠 Brain Exercises (James, 2026-12-11:
+//   "change the name and icon from games to exercises and a brain"), and the
+//   New features sheet's 1.50 note thanks the member whose anonymous feedback
+//   started it. Refresh precached js/shared/bear-arcade.js, fab.js,
+//   js/shared/i18n.js, js/shared/whats-new.js.
+const CACHE_NAME = 'bipolarbear-v458';
 
 /**
  * Files that should be available offline. Each entry is precached on `install`.

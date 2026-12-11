@@ -63,7 +63,7 @@ async function open(local = {}) {
       localStorage.setItem('bbTheme', 'light');
       localStorage.setItem('bbOnboardingStep', '12'); localStorage.setItem('bbHasEntries', '1');
       localStorage.setItem('bbGuestNoPin', '1');
-      localStorage.setItem('bbWhatsNewSeen', '1.46');
+      localStorage.setItem('bbWhatsNewSeen', '9.99');
       for (const [k, v] of Object.entries(local)) localStorage.setItem(k, v);
     }
     window.__shared = [];

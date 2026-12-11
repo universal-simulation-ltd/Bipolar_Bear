@@ -1,5 +1,7 @@
 /**
- * @file js/shared/bear-arcade.js — the 🕹️ Bear Arcade.
+ * @file js/shared/bear-arcade.js — 🧠 Brain Exercises, the Bear Arcade until
+ * 2026-12-11 (James: "change the name and icon from games to exercises and a
+ * brain"; the code and its `arcade.*` strings keep the old name).
  *
  * Loaded on the first tap of the dock's game button (`openArcade()` in
  * fab.js), so pages that never open it don't download it. Each open picks a
@@ -827,7 +829,7 @@
     game = def.make(W, H);
     state = 'ready';
     shown = -1;
-    titleEl.textContent = '🕹️ ' + def.name();
+    titleEl.textContent = '🧠 ' + def.name();
     _score();
     _card('ready');
   }
@@ -854,32 +856,32 @@
     let html;
     if (kind === 'ready') {
       html = `<img src="images/moods/sm/${def.mood}.png" alt=""><h2>${def.name()}</h2><p>${def.how()}</p>
-        <button type="button" class="bba-btn bba-go" data-act="play">${_t('start', '▶ Play')}</button>`;
+        <button type="button" class="bba-btn bba-go" data-act="play">${_t('start', '▶ Start')}</button>`;
     } else if (kind === 'paused') {
       html = `<h2>${_t('paused', 'Paused')}</h2>
         <button type="button" class="bba-btn bba-go" data-act="play">${_t('resume', '▶ Carry on')}</button>`;
     } else if (kind === 'intro') {
-      html = `<img src="images/moods/sm/stable.png" alt=""><h2>${_t('introTitle', '🧠 Games for your mind')}</h2>
-        <p>${_t('introBody', 'Memory and concentration can be affected by bipolar and by some medicines. These short games give your memory and attention a workout.')}</p>
+      html = `<img src="images/moods/sm/stable.png" alt=""><h2>${_t('introTitle', '🧠 Exercises for your mind')}</h2>
+        <p>${_t('introBody', 'Memory and concentration can be affected by bipolar and by some medicines. These short exercises give your memory and attention a workout.')}</p>
         <p class="bba-note">${_t('introBreak', "After 10 minutes, or late at night, we'll suggest a break.")}</p>
-        <button type="button" class="bba-btn bba-go" data-act="ready">${_t('introGo', "▶ Let's play")}</button>
+        <button type="button" class="bba-btn bba-go" data-act="ready">${_t('introGo', "▶ Let's start")}</button>
         <label class="bba-tick"><input type="checkbox" id="bbaIntroOff"> ${_t('introHide', "Don't show this again")}</label>`;
     } else if (kind === 'late') {
       html = `<img src="images/moods/sm/low.png" alt=""><h2>${_t('lateTitle', "🌙 It's late")}</h2>
-        <p>${_t('lateBody', 'Games late at night can make it harder to sleep, and good sleep helps keep your mood steady. How about winding down instead?')}</p>
-        ${back}<div class="bba-links"><button type="button" class="bba-btn bba-link" data-act="ready">${_t('playAnyway', 'Play anyway')}</button></div>`;
+        <p>${_t('lateBody', 'Screens late at night can make it harder to sleep, and good sleep helps keep your mood steady. How about winding down instead?')}</p>
+        ${back}<div class="bba-links"><button type="button" class="bba-btn bba-link" data-act="ready">${_t('playAnyway', 'Start anyway')}</button></div>`;
     } else if (kind === 'rest' || kind === 'break') {
       const body = kind === 'rest'
-        ? _t('restBody', "You've played for {n} minutes in the last half hour. How about a break first?", { n: _mins() })
-        : _t('breakBody', "You've played for {n} minutes. Stretch, have a drink of water or rest your eyes for a while.", { n: _mins() });
+        ? _t('restBody', "You've spent {n} minutes on these in the last half hour. How about a break first?", { n: _mins() })
+        : _t('breakBody', "You've been at it for {n} minutes. Stretch, have a drink of water or rest your eyes for a while.", { n: _mins() });
       html = `<img src="images/moods/sm/stable.png" alt=""><h2>${_t('breakTitle', '☕ Time for a break')}</h2><p>${body}</p>
-        ${back}<div class="bba-links"><button type="button" class="bba-btn bba-link" data-act="${kind === 'rest' ? 'ready' : 'play'}">${kind === 'rest' ? _t('playAnyway', 'Play anyway') : _t('resume', '▶ Carry on')}</button></div>`;
+        ${back}<div class="bba-links"><button type="button" class="bba-btn bba-link" data-act="${kind === 'rest' ? 'ready' : 'play'}">${kind === 'rest' ? _t('playAnyway', 'Start anyway') : _t('resume', '▶ Carry on')}</button></div>`;
     } else {
-      html = `<img src="images/moods/sm/stable.png" alt=""><h2>${_t('gameOver', 'Game over')}</h2>
+      html = `<img src="images/moods/sm/stable.png" alt=""><h2>${_t('gameOver', 'Finished')}</h2>
         <div class="bba-big">${game.score}</div>
         ${back}<div class="bba-links">
-          <button type="button" class="bba-btn bba-link" data-act="again">${_t('again', '↻ Play again')}</button>
-          <button type="button" class="bba-btn bba-link" data-act="another">${_t('another', '🎲 Another game')}</button>
+          <button type="button" class="bba-btn bba-link" data-act="again">${_t('again', '↻ Try again')}</button>
+          <button type="button" class="bba-btn bba-link" data-act="another">${_t('another', '🎲 Another exercise')}</button>
         </div>`;
     }
     card.innerHTML = html;
@@ -991,7 +993,7 @@
     returnFocus = document.activeElement;
     root.style.display = 'flex';
     root.querySelector('#bbaClose').setAttribute('aria-label', (window.BB && BB.t) ? BB.t('common.close') : 'Close');
-    root.querySelector('#bbaAnother').textContent = _t('another', '🎲 Another game');
+    root.querySelector('#bbaAnother').textContent = _t('another', '🎲 Another exercise');
     hideBtn.textContent = (window.BB && BB.t) ? BB.t('common.hideButton') : '🙈 Hide this button';
     hideBtn.style.display = opts.onHide ? '' : 'none';
     document.addEventListener('keydown', _onKey, true);

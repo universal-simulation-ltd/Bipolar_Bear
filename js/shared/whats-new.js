@@ -336,6 +336,15 @@
           setting: null,
           applies: function () { return !!BB.breathing; } },
       ],
+      '1.50': [
+        // 🧠 Brain Exercises (js/shared/bear-arcade.js, v457 + v458): the
+        // calmer Bear Arcade, renamed. The idea came from a member's
+        // anonymous feedback (2026-12-11) with no address to reply to, so
+        // the thank-you is here and on Bipolar Anonymous's New features card.
+        { id: 'brainExercises', icon: '🧠', titleKey: 'arcade.wnTitle', bodyKey: 'arcade.wnBody',
+          setting: null,
+          applies: function () { return true; } },
+      ],
     };
   }
   /** Existing user = onboarding done, or entries already on this device. */

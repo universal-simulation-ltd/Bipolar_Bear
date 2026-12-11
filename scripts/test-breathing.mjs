@@ -75,7 +75,7 @@ async function open(o = {}) {
     localStorage.setItem('bbLanguage', cfg.lang || 'en');
     localStorage.setItem('bbTheme', 'light');
     localStorage.setItem('bbOnboardingStep', '12'); localStorage.setItem('bbHasEntries', '1');
-    localStorage.setItem('bbWhatsNewSeen', cfg.seen || '1.46'); localStorage.setItem('bbWelcomeShown', '1');
+    localStorage.setItem('bbWhatsNewSeen', cfg.seen || '9.99'); localStorage.setItem('bbWelcomeShown', '1');
     localStorage.setItem('focusedModeEnabled', cfg.fm === false ? '0' : '1');
     localStorage.setItem('bbGuestNoPin', '1');
     localStorage.setItem('bbSurvivalKitVisited', '1');
@@ -391,9 +391,9 @@ console.log('New features (1.46)');
   const { ctx, page } = await open({ seen: '1.45' });
   // The journal holds the sheet back while an entry is open (focus mode is),
   // so show it the way it shows once the screen is free.
+  // 1.46 is no longer the newest (1.50, 2026-12-11): shown through the registry.
   await page.waitForFunction(() => BB.whatsNew && BB.whatsNew.current, null, { timeout: 20000 });
-  assert.equal(await page.evaluate(() => BB.whatsNew.current.latest()), '1.46');
-  await page.evaluate(() => BB.whatsNew.current.show());
+  await page.evaluate(() => BB.whatsNew.create({ releases: { '1.46': BB.whatsNew.bearReleases({ bioMode: () => null, bioType: null, isNative: () => false })['1.46'] }, seenKey: '__br' }).show());
   await page.waitForSelector('.bbwn-back', { timeout: 5000 });
   const r = await page.evaluate(() => ({
     v: document.getElementById('bbwnVer').textContent,

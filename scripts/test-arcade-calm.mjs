@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /**
- * The calmer 🕹️ Bear Arcade (v457, 2026-12-11; js/shared/bear-arcade.js
+ * 🧠 Brain Exercises, the calmer Bear Arcade (v457 + v458, 2026-12-11; js/shared/bear-arcade.js
  * header). A member wrote that an app for bipolar people shouldn't hold
  * "a range of addictive casual games"; James agreed.
  *
@@ -67,7 +67,7 @@ async function open(url, o = {}) {
     localStorage.setItem('bbTheme', 'light');
     localStorage.setItem('bbOnboardingStep', '12'); localStorage.setItem('bbHasEntries', '1');
     localStorage.setItem('bbGuestNoPin', '1');
-    localStorage.setItem('bbWhatsNewSeen', '1.46');
+    localStorage.setItem('bbWhatsNewSeen', '9.99');
     localStorage.setItem('focusedModeEnabled', '0');
     const now = new Date(); now.setHours(12, 0, 0, 0);
     const k = t => { const d = new Date(t); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); };
@@ -95,13 +95,17 @@ async function openArcade(page) {
 
 console.log('Strings');
 {
+  const wn = fs.readFileSync(path.join(ROOT, 'js/shared/whats-new.js'), 'utf8');
+  assert.match(wn, /'1\.50': \[[\s\S]*?titleKey: 'arcade\.wnTitle', bodyKey: 'arcade\.wnBody'/);
   const arc = fs.readFileSync(path.join(ROOT, 'js/shared/bear-arcade.js'), 'utf8');
   const used = [...new Set([...arc.matchAll(/_t\('(\w+)'/g)].map(m => m[1]))];
   const i18n = fs.readFileSync(path.join(ROOT, 'js/shared/i18n.js'), 'utf8');
   const blocks = [...i18n.matchAll(/\n      arcade: (\{.*?\}),\n/g)].map(m => JSON.parse(m[1]));
   assert.equal(blocks.length, 10);
   for (const b of blocks) for (const k of used) assert.ok(typeof b[k] === 'string' && b[k], `arcade.${k} missing in "${b.title}"`);
-  ok(`all ${used.length} arcade strings exist in all 10 languages`);
+  for (const b of blocks) for (const k of ['wnTitle', 'wnBody']) assert.ok(b[k], `arcade.${k} missing in "${b.title}"`);
+  assert.ok(/thank you to the member/.test(blocks[0].wnBody));
+  ok(`all ${used.length} arcade strings, and the New features note thanking the member, exist in all 10 languages`);
   for (const gone of ['_snake', '_flappy', '_bricks', "'best'", 'newBest']) assert.ok(!arc.includes(gone), gone);
   for (const b of blocks) for (const k of ['snake', 'flappy', 'bricks', 'best', 'newBest']) assert.ok(!(k in b), k);
   ok('Snake, Flappy, Bricks and best scores are gone from the code and every language');
@@ -118,15 +122,16 @@ console.log('The dock');
   assert.equal(await page.evaluate(() => JSON.parse(localStorage.getItem('bbArcade')).dock), 'new');
   ok('a new install has no 🕹️ on the dock, an empty + in slot 3');
   await page.click('#fabPh3');
-  const opt = page.locator('#bbFabPickerModal button', { hasText: 'Bear Arcade' });
+  const opt = page.locator('#bbFabPickerModal button', { hasText: 'Brain Exercises' });
   await opt.waitFor();
-  assert.match(await opt.innerText(), /Short games for memory and attention/);
+  assert.match(await opt.innerText(), /Short exercises for memory and attention/);
   await opt.click();
   assert.equal((await slots(page))[2], 'game');
   assert.equal(await gameDocked(page), true);
   await openArcade(page);
-  assert.match(await cardText(page), /Games for your mind/);
-  ok('a new user can add 🕹️ from the + (with the new description) and open it');
+  assert.match(await cardText(page), /Exercises for your mind/);
+  assert.equal(await page.evaluate(() => document.getElementById('gameFab').textContent.trim()), '🧠');
+  ok('a new user can add 🧠 Brain Exercises from the + (with the new description) and open it');
   await ctx.close();
 }
 {
@@ -169,15 +174,15 @@ console.log('The cards');
   assert.match(await cardText(page), /After 10 minutes, or late at night/);
   assert.equal(await page.evaluate(() => getComputedStyle(document.querySelector('.bba-bottom')).visibility), 'hidden');
   await page.mouse.click(195, 300);
-  assert.match(await cardText(page), /Games for your mind/);
+  assert.match(await cardText(page), /Exercises for your mind/);
   ok('opening shows the intro, and tapping the board behind it doesn\'t start a game');
   await page.check('#bbaIntroOff');
   await page.click('#bbaCard [data-act="ready"]');
-  assert.match(await cardText(page), /▶ Play/);
+  assert.match(await cardText(page), /▶ Start/);
   await page.evaluate(() => BB.arcade.close());
   await openArcade(page);
-  assert.match(await cardText(page), /▶ Play/);
-  assert.doesNotMatch(await cardText(page), /Games for your mind/);
+  assert.match(await cardText(page), /▶ Start/);
+  assert.doesNotMatch(await cardText(page), /Exercises for your mind/);
   ok('Don\'t show this again goes straight to the game next time');
 
   // 10 minutes: start just short of it.
@@ -185,7 +190,7 @@ console.log('The cards');
   await openArcade(page);
   await page.click('#bbaCard [data-act="play"]');
   await page.waitForFunction(() => /Time for a break/.test(document.getElementById('bbaCard').innerText), null, { timeout: 6000 });
-  assert.match(await cardText(page), /You've played for 10 minutes/);
+  assert.match(await cardText(page), /You've been at it for 10 minutes/);
   assert.equal(await firstBtn(page), 'close');
   ok('10 minutes of play pauses on a break card, Back to the app first');
   await page.click('#bbaCard [data-act="play"]');
@@ -202,7 +207,7 @@ console.log('The cards');
   await page.setViewportSize({ width: 844, height: 390 }); await page.waitForTimeout(300);
   assert.match(await cardText(page), /in the last half hour/);
   await page.click('#bbaCard [data-act="ready"]');
-  assert.match(await cardText(page), /▶ Play/);
+  assert.match(await cardText(page), /▶ Start/);
   await page.setViewportSize({ width: 390, height: 844 }); await page.waitForTimeout(300);
   ok('turning the phone on a break card starts the game over behind an opening card (it can\'t sit idle)');
   await page.click('#bbaClose');
@@ -210,24 +215,24 @@ console.log('The cards');
   assert.match(await cardText(page), /in the last half hour/);
   assert.equal(await firstBtn(page), 'close');
   await page.click('#bbaCard [data-act="ready"]');
-  assert.match(await cardText(page), /▶ Play/);
+  assert.match(await cardText(page), /▶ Start/);
   ok('opening again inside the half hour asks first; Play anyway goes to the game');
   await page.evaluate(() => { BB.arcade.close(); const d = JSON.parse(localStorage.getItem('bbArcade')); d.play.at = Date.now() - 31 * 60 * 1000; localStorage.setItem('bbArcade', JSON.stringify(d)); });
   await openArcade(page);
-  assert.match(await cardText(page), /▶ Play/);
+  assert.match(await cardText(page), /▶ Start/);
   ok('after half an hour without play the count starts again (negative control)');
 
   // Game over: Bear Says with Math.random pinned so the sequence is pad 2; tap pad 0.
   await page.evaluate(() => { BB.arcade.close(); const d = JSON.parse(localStorage.getItem('bbArcade')); d.last = 'balance'; localStorage.setItem('bbArcade', JSON.stringify(d)); window.__rnd = Math.random; Math.random = () => 0.5; });
   await openArcade(page);
-  assert.match(await page.evaluate(() => document.getElementById('bbaTitle').textContent), /Bear Says/);
+  assert.match(await page.evaluate(() => document.getElementById('bbaTitle').textContent), /🧠 Bear Says/);
   await page.click('#bbaCard [data-act="play"]');
   await page.evaluate(() => { Math.random = window.__rnd; });
   await page.waitForTimeout(2600);
   const box = await page.locator('#bbaStage').boundingBox();
   const W = box.width, H = box.height, s = Math.min(W / 360, H / 600), size = Math.min(W * 0.9, H * 0.7) * 0.46, gap = 14 * s;
   await page.mouse.click(box.x + W / 2 - gap / 2 - size / 2, box.y + H * 0.46 - gap / 2 - size / 2);
-  await page.waitForFunction(() => /Game over/.test(document.getElementById('bbaCard').innerText), null, { timeout: 5000 });
+  await page.waitForFunction(() => /Finished/.test(document.getElementById('bbaCard').innerText), null, { timeout: 5000 });
   assert.equal(await firstBtn(page), 'close');
   assert.doesNotMatch(await cardText(page), /Best|New best/);
   assert.doesNotMatch(await page.evaluate(() => document.querySelector('.bba-top').innerText), /Best/);
@@ -245,7 +250,7 @@ console.log('The cards');
   assert.match(await cardText(page), /It's late/);
   assert.equal(await firstBtn(page), 'close');
   await page.click('#bbaCard [data-act="ready"]');
-  assert.match(await cardText(page), /▶ Play/);
+  assert.match(await cardText(page), /▶ Start/);
   ok('at 23:00 opening suggests winding down; Play anyway goes to the game');
   await ctx.close();
 }

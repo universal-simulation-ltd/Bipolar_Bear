@@ -97,7 +97,7 @@ async function open(url, o = {}) {
     if (cfg.meds) localStorage.setItem('currentMedList', JSON.stringify(cfg.meds));
     if (cfg.plans) localStorage.setItem('medBloodPlans', JSON.stringify(cfg.plans));
     if (cfg.chartsOn) localStorage.setItem('bbBloodOnCharts', '1');
-    if (cfg.seen !== false) localStorage.setItem('bbWhatsNewSeen', '1.46');
+    if (cfg.seen !== false) localStorage.setItem('bbWhatsNewSeen', '9.99');
     Object.keys(cfg.extra || {}).forEach(x => localStorage.setItem(x, cfg.extra[x]));
   }, { days: o.days == null ? 400 : o.days, ...o });
   await page.goto(BASE + url);
@@ -309,18 +309,25 @@ console.log('Offer once after the first result');
 
 console.log('New features sheet');
 {
-  // An updating user (onboarding done, saw 1.45), journal idle → 1.46 shown once
-  // (🌬️ Breathing, 2026-10-26; scripts/test-breathing.mjs has the rest).
+  // An updating user (onboarding done, saw 1.45), journal idle → the newest,
+  // 1.50, shown once (🧠 Brain Exercises with the thank-you, 2026-12-11); 1.46
+  // (🌬️ Breathing; scripts/test-breathing.mjs has the rest) through the registry.
   const MEDS = [{ name: 'Lithium', dosage: '400 mg' }];
   const { ctx, page } = await open('/journal.html', { seen: false, levels: LEVELS, meds: MEDS, grant: true, extra: { bbWhatsNewSeen: '1.45' } });
   await page.waitForSelector('.bbwn-back', { timeout: 15000 });
   const rowsOf = () => page.evaluate(() => [...document.querySelectorAll('.bbwn-item')].map(li => ({ id: li.dataset.id, sw: !!li.querySelector('input'), on: !!li.querySelector('input:checked') })));
+  const rows50 = await rowsOf();
+  assert.deepEqual(rows50, [{ id: 'brainExercises', sw: false, on: false }], 'web 1.50: ' + JSON.stringify(rows50));
+  assert.match(await page.textContent('.bbwn-sheet'), /New features[\s\S]*New in 1\.50[\s\S]*Bear Arcade is now Brain Exercises[\s\S]*thank you to the member who asked for this/);
+  assert.equal(await page.evaluate(() => localStorage.getItem('bbWhatsNewSeen')), '1.50');
+  ok('an updating user sees "New features · New in 1.50" once the journal is idle: Brain Exercises and the thank-you, as a note');
+  await shot(page, 'whatsnew-en-light');
+  await page.click('.bbwn-done');
+  await page.evaluate(() => BB.whatsNew.create({ releases: { '1.46': BB.whatsNew.bearReleases({ bioMode: () => null, bioType: null, isNative: () => false })['1.46'] }, seenKey: '__n' }).show());
   const rows46 = await rowsOf();
   assert.deepEqual(rows46, [{ id: 'breathing', sw: false, on: false }, { id: 'breathPrompts', sw: false, on: false }], 'web 1.46: ' + JSON.stringify(rows46));
   assert.match(await page.textContent('.bbwn-sheet'), /New features[\s\S]*New in 1\.46[\s\S]*Breathing exercises[\s\S]*Breathing prompts in the journal/);
-  assert.equal(await page.evaluate(() => localStorage.getItem('bbWhatsNewSeen')), '1.46');
-  ok('an updating user sees "New features · New in 1.46" once the journal is idle: breathing, and the prompts as a note');
-  await shot(page, 'whatsnew-en-light');
+  ok('1.46: breathing, and the prompts as a note');
   await page.click('.bbwn-done');
   // The 1.45 entries (people who missed 1.45 see only 1.46), through the registry.
   await page.evaluate(() => BB.whatsNew.create({ releases: { '1.45': BB.whatsNew.bearReleases({ bioMode: () => null, bioType: null, isNative: () => false })['1.45'] }, seenKey: '__m' }).show());
@@ -371,7 +378,7 @@ console.log('New features sheet');
 {
   // A fresh install (onboarding not done): marked seen, never shown.
   const { ctx, page } = await open('/journal.html', { seen: false, onboarded: false, days: 0 });
-  await page.waitForFunction(() => localStorage.getItem('bbWhatsNewSeen') === '1.46', null, { timeout: 15000 });
+  await page.waitForFunction(() => localStorage.getItem('bbWhatsNewSeen') === '1.50', null, { timeout: 15000 });
   await page.waitForTimeout(1500);
   assert.equal(await page.$('.bbwn-back'), null);
   ok('a fresh install marks it seen without showing it');

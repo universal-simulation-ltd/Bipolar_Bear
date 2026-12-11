@@ -207,7 +207,7 @@
   const _FAB_DEFAULTS = [
     { id: 'chat',     icon: '🆘', label: 'Crisis Support',  desc: 'Samaritans & community chat', hiddenKey: 'bbWaFabHidden',        slotNum: 1, auto: true },
     // Picker-only since 2026-12-11 (bear-arcade.js header), except on devices that had used the app (`_isAuto`).
-    { id: 'game',     icon: '🕹️', label: 'Bear Arcade',     desc: 'Short games for memory and attention', hiddenKey: 'bbGameFabHidden', slotNum: 3, auto: false },
+    { id: 'game',     icon: '🧠', label: 'Brain Exercises', desc: 'Short exercises for memory and attention', hiddenKey: 'bbGameFabHidden', slotNum: 3, auto: false },
     { id: 'feedback', icon: '📣', label: 'Send Feedback',   desc: 'Help us make it better',      hiddenKey: 'bbFeedbackFabHidden',   slotNum: 4, auto: true },
     { id: 'e2ee',     icon: '🔐', label: 'Data Security',   desc: 'How your data is kept safe',  hiddenKey: 'bbQuickNoteFabHidden',  auto: false },
     { id: 'coffee',   icon: '☕', label: 'Buy Us a Coffee', desc: 'Support Bipolar Bear',         hiddenKey: 'bbCoffeeFabHidden',     auto: false },
@@ -689,7 +689,7 @@
       </div>
 
       <!-- Bear Arcade: opens a random retro game (js/shared/bear-arcade.js, loaded on first tap) -->
-      <button class="bb-extra-fab game-fab" id="gameFab" onclick="openArcade()" title="Bear Arcade" aria-label="Bear Arcade" data-i18n-title="arcade.title" data-i18n-aria-label="arcade.title" style="display:none;">🕹️</button>
+      <button class="bb-extra-fab game-fab" id="gameFab" onclick="openArcade()" title="Brain Exercises" aria-label="Brain Exercises" data-i18n-title="arcade.title" data-i18n-aria-label="arcade.title" style="display:none;">🧠</button>
 
       <!-- Center auth FAB (always at 50%, not part of slot system) -->
       <button id="bbAuthFab" class="bb-auth-fab" onclick="(window._fabOpenAuth||function(){})()" title="${_bbT('fab.profileTip', 'Profile / Sign in')}">👤</button>
@@ -1764,12 +1764,12 @@
   // ── Bear Arcade ───────────────────────────────────────────────────────────
 
   /**
-   * Open the 🕹️ Bear Arcade: a random retro game drawn with the mood bears.
+   * Open 🧠 Brain Exercises (the Bear Arcade until 2026-12-11): a random exercise drawn with the mood bears.
    * The games live in js/shared/bear-arcade.js, loaded on the first tap so
    * the pages that never open it don't pay for it.
    */
   window.openArcade = function () {
-    // No onHide: "Hide this button" went on 2026-11-03; hold 🕹️ on the dock instead.
+    // No onHide: "Hide this button" went on 2026-11-03; hold 🧠 on the dock instead.
     const _opts = {};
     if (window.BB && BB.arcade) { BB.arcade.open(_opts); return; }
     if (document.getElementById('bbArcadeScript')) return;

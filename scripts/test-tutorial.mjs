@@ -437,7 +437,7 @@ async function signedIn(uid, local, platform = 'web') {
   await settle(d.page, 3500); // the read-back waits up to 2.5 s for the settings key
   return d;
 }
-const OLD = { bbOnboardingStep: '12', bbHasEntries: '1', bbFabsUnlocked: '1', bbTutorialToastShown: '1', bbWhatsNewSeen: '1.46', bbWelcomeShown: '1' };
+const OLD = { bbOnboardingStep: '12', bbHasEntries: '1', bbFabsUnlocked: '1', bbTutorialToastShown: '1', bbWhatsNewSeen: '9.99', bbWelcomeShown: '1' };
 {
   SERVER.u1 = { onboardingStep: 12, tutorialToastShown: true, homeSurvivalEnabled: false, homeAnonEnabled: false };
   const { ctx, page } = await signedIn('u1', { ...OLD, bbSurvivalBtnEnabled: '0', bbAnonBtnEnabled: '0' });
@@ -512,13 +512,13 @@ for (const lang of ['en', 'es']) {
   assert.equal(st.step, 12);
   assert.ok(st.survival && st.anon);
   assert.ok(!st.welcome && !st.complete && !st.signinHint && !st.logoHint && !st.startHint, 'no tutorial popup');
-  // The sheet shows the newest release, 1.46 (🌬️ Breathing): people who
-  // missed 1.45 see only the newest. The 1.45 note still applies to them.
-  assert.ok(st.whatsNewText.includes(await T(page, 'breathe.wnTitle')), 'the 1.46 sheet');
-  if (lang !== 'en') assert.ok(!st.whatsNewText.includes('Breathing exercises'), 'in Spanish');
+  // The sheet shows the newest release, 1.50 (🧠 Brain Exercises, 2026-12-11):
+  // people who missed earlier ones see only the newest. The 1.45 note still applies to them.
+  assert.ok(st.whatsNewText.includes(await T(page, 'arcade.wnTitle')), 'the 1.50 sheet');
+  if (lang !== 'en') assert.ok(!st.whatsNewText.includes('Brain Exercises'), 'in Spanish');
   const ids45 = await page.evaluate(() => BB.whatsNew.create({ releases: { '1.45': BB.whatsNew.bearReleases({ bioMode: () => null, bioType: null, isNative: () => false })['1.45'] }, seenKey: '__h' }).items().map(i => i.id));
   assert.ok(ids45.includes('homeButtons'), 'the 1.45 home buttons note applies');
-  ok(`${lang}: no tutorial popups; New features (1.46) shows, and the 1.45 "are back" note still applies`);
+  ok(`${lang}: no tutorial popups; New features (1.50) shows, and the 1.45 "are back" note still applies`);
   await ctx.close();
 }
 {
