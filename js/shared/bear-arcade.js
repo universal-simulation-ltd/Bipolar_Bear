@@ -38,7 +38,7 @@
  *     has Back to the app first and lets you carry on.
  *   - the dock no longer has it by default (fab.js `auto: false`); devices
  *     that had played or written a journal entry keep it (fab.js
- *     `_keepArcadeDocked`).
+ *     `_markArcadeDock` / `_isAuto`).
  *
  * To add a game, write a factory like `_says(W, H)` that returns
  * `{ score, over, update(dt), draw(ctx, state) }` plus any of `idle(dt)`,
@@ -702,6 +702,13 @@
       background: rgba(20,18,31,0.92); border: 2px solid #ff9500; border-radius: 18px;
       box-shadow: 0 0 0 4px rgba(255,149,0,0.15), 0 12px 40px rgba(0,0,0,0.5); }
     .bba-card img { width: 64px; height: 64px; object-fit: contain; }
+    /* A long card (the intro in German on a small phone) scrolls inside the board. */
+    .bba-card { max-height: calc(100% - 16px); overflow-y: auto; touch-action: pan-y; overscroll-behavior: contain; }
+    @media (max-height: 640px) {
+      .bba-card { padding: 14px 14px 12px; }
+      .bba-card img { width: 44px; height: 44px; }
+      .bba-card p { margin-bottom: 10px; }
+    }
     .bba-card h2 { margin: 6px 0 6px; font-size: 1.25em; color: #ff9500; letter-spacing: 0.05em; }
     .bba-card p { margin: 0 0 14px; font-size: 0.85em; line-height: 1.45; color: #cfc8ea; }
     .bba-card .bba-big { font-size: 2.2em; font-weight: 800; color: #fff; margin: 2px 0 2px; }
@@ -840,7 +847,7 @@
    * opening, before the game's ready card. break: every LIMIT of play.
    */
   function _card(kind) {
-    if (!kind) { card.style.display = 'none'; return; }
+    if (!kind) { card.style.display = 'none'; bottomEl.style.visibility = ''; return; }
     card.style.display = '';
     bottomEl.style.visibility = (kind === 'intro' || kind === 'late' || kind === 'rest' || kind === 'break') ? 'hidden' : '';
     const back = `<button type="button" class="bba-btn bba-go" data-act="close">${_t('back', '✓ Back to the app')}</button>`;
@@ -964,7 +971,13 @@
     if (!root || root.style.display === 'none') return;
     // A rotation or window resize changes the board, so the game starts over.
     // A notice or break card stays up: only the board behind it is redrawn.
-    if (state === 'notice' || state === 'break') { _size(); game = def.make(W, H); shown = -1; _score(); return; }
+    // The game behind a break card starts over, so its card becomes the
+    // opening one (Play anyway leads to the new game's ready card).
+    if (state === 'notice' || state === 'break') {
+      _size(); game = def.make(W, H); shown = -1; _score();
+      if (state === 'break') { state = 'notice'; _card('rest'); }
+      return;
+    }
     _setup();
   }
 

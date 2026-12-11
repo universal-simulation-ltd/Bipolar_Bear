@@ -6,9 +6,10 @@
  *
  *   - every arcade.* string the file uses exists in all 10 languages, and
  *     the dropped games and best scores are gone;
- *   - the dock: a new install has no 🕹️ (an empty + in slot 3); a device
- *     with journal entries keeps it pinned in slot 3; a device that hid it
- *     doesn't get it back (negative controls);
+ *   - the dock: a new install has no 🕹️ (an empty + in slot 3) and can add
+ *     it from the +; a device with journal entries keeps it in slot 3, also
+ *     after sign-out clears the slots; a device that hid it or gave slot 3
+ *     to something else isn't changed (negative controls);
  *   - opening shows the intro until Don't show this again is ticked;
  *   - 10 minutes of play pauses the game on a break card whose first button
  *     goes back to the app, and Carry on resumes; opening again inside the
@@ -116,20 +117,35 @@ console.log('The dock');
   assert.equal(await page.evaluate(() => document.getElementById('fabPh3').style.display), 'flex');
   assert.equal(await page.evaluate(() => JSON.parse(localStorage.getItem('bbArcade')).dock), 'new');
   ok('a new install has no 🕹️ on the dock, an empty + in slot 3');
+  await page.click('#fabPh3');
+  const opt = page.locator('#bbFabPickerModal button', { hasText: 'Bear Arcade' });
+  await opt.waitFor();
+  assert.match(await opt.innerText(), /Short games for memory and attention/);
+  await opt.click();
+  assert.equal((await slots(page))[2], 'game');
+  assert.equal(await gameDocked(page), true);
+  await openArcade(page);
+  assert.match(await cardText(page), /Games for your mind/);
+  ok('a new user can add 🕹️ from the + (with the new description) and open it');
   await ctx.close();
 }
 {
   const { ctx, page } = await open('/index.html', { days: 5, extra: { bbFabsUnlocked: '1' } });
   await page.waitForTimeout(1200);
-  assert.equal((await slots(page))[2], 'game');
+  assert.equal((await slots(page))[2], null);
   assert.equal(await gameDocked(page), true);
-  ok('a device with journal entries keeps 🕹️, pinned in slot 3');
+  assert.equal(await page.evaluate(() => document.getElementById('gameFab').style.left), await page.evaluate(() => document.getElementById('fabPh3').style.left));
+  assert.equal(await page.evaluate(() => JSON.parse(localStorage.getItem('bbArcade')).dock), 'kept');
+  ok('a device with journal entries keeps 🕹️ in slot 3, writing nothing to the dock layout');
+  await page.evaluate(() => { ['bbFabSlot_1', 'bbFabSlot_2', 'bbFabSlot_3', 'bbFabSlot_4', 'bbHasEntries', 'bbFabStateAt'].forEach(k => localStorage.removeItem(k)); Object.keys(localStorage).filter(k => k.startsWith('entry:')).forEach(k => localStorage.removeItem(k)); });
+  await page.reload(); await page.waitForTimeout(1200);
+  assert.equal(await gameDocked(page), true);
+  ok('it is still there after sign-out clears the slots and the entries');
   await ctx.close();
 }
 {
   const { ctx, page } = await open('/index.html', { days: 5, extra: { bbFabsUnlocked: '1', bbGameFabHidden: '1' } });
   await page.waitForTimeout(1200);
-  assert.equal((await slots(page))[2], null);
   assert.equal(await gameDocked(page), false);
   ok('a device that hid 🕹️ doesn\'t get it back (negative control)');
   await ctx.close();
@@ -138,6 +154,7 @@ console.log('The dock');
   const { ctx, page } = await open('/index.html', { days: 5, extra: { bbFabsUnlocked: '1', bbFabSlot_3: 'stats' } });
   await page.waitForTimeout(1200);
   assert.equal((await slots(page))[2], 'stats');
+  assert.equal(await page.evaluate(() => document.getElementById('statsExtraFab').style.left), await page.evaluate(() => document.getElementById('fabPh3').style.left));
   ok('slot 3 given to something else stays theirs (negative control)');
   await ctx.close();
 }
@@ -175,7 +192,19 @@ console.log('The cards');
   assert.equal(await cardText(page), '');
   await page.waitForTimeout(800);
   assert.equal(await cardText(page), '');
-  ok('Carry on resumes, and the next break is 10 minutes later');
+  assert.equal(await page.evaluate(() => getComputedStyle(document.querySelector('.bba-bottom')).visibility), 'visible');
+  ok('Carry on resumes with Another game back, and the next break is 10 minutes later');
+  await page.evaluate(() => { BB.arcade.close(); const d = JSON.parse(localStorage.getItem('bbArcade')); d.play = { secs: 1199.5, at: Date.now(), warned: 1 }; localStorage.setItem('bbArcade', JSON.stringify(d)); });
+  await openArcade(page);
+  await page.click('#bbaCard [data-act="ready"]');
+  await page.click('#bbaCard [data-act="play"]');
+  await page.waitForFunction(() => /Time for a break/.test(document.getElementById('bbaCard').innerText), null, { timeout: 6000 });
+  await page.setViewportSize({ width: 844, height: 390 }); await page.waitForTimeout(300);
+  assert.match(await cardText(page), /in the last half hour/);
+  await page.click('#bbaCard [data-act="ready"]');
+  assert.match(await cardText(page), /▶ Play/);
+  await page.setViewportSize({ width: 390, height: 844 }); await page.waitForTimeout(300);
+  ok('turning the phone on a break card starts the game over behind an opening card (it can\'t sit idle)');
   await page.click('#bbaClose');
   await openArcade(page);
   assert.match(await cardText(page), /in the last half hour/);

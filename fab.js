@@ -141,15 +141,16 @@
    * The Bear Arcade left the default dock on 2026-12-11 (a member wrote that
    * an app for bipolar people shouldn't hold addictive casual games; see
    * bear-arcade.js). Turning off its `auto` would take it from everyone who
-   * had it without picking it, so once per device, someone who has used the
-   * app (played the arcade, so `bbArcade` exists, or written a journal
-   * entry) gets it pinned in slot 3 where it was, unless they hid it or gave
-   * slot 3 to something else. Onboarding progress is NOT the test: welcome
-   * can get far before the dock first runs on a brand-new install.
-   * `FabStateAt` is left alone, so a newer dock layout from the cloud still
-   * wins. The marker lives in `bbArcade.dock` (no new key to clear on reset).
+   * had it without picking it, so once per device this marks whether the
+   * device had used the app (played the arcade, so `bbArcade` exists, or
+   * written a journal entry): `bbArcade.dock` = 'kept' or 'new'. On a 'kept'
+   * device `_isAuto` treats the arcade as `auto`, exactly as before, so it
+   * stays where it was, comes back after sign-out (which clears the slots but
+   * not `bbArcade`) and after Reset dock. Nothing is written to the slots, so
+   * the cloud dock layout is untouched. Onboarding progress is NOT the test:
+   * welcome can get far before the dock first runs on a brand-new install.
    */
-  (function _keepArcadeDocked() {
+  (function _markArcadeDock() {
     let d = null;
     try { d = JSON.parse(localStorage.getItem('bbArcade')); } catch (_) { d = null; }
     if (d && d.dock) return;
@@ -159,15 +160,17 @@
         if (String(localStorage.key(i)).indexOf('entry:') === 0) used = true;
       }
     } catch (_) { /* private mode */ }
-    let placed = false;
-    for (let s = 1; s <= 4; s++) if (BB.storage.get('FabSlot_' + s) === 'game') placed = true;
-    if (used && !placed && localStorage.getItem('bbGameFabHidden') !== '1' && !BB.storage.get('FabSlot_3')) {
-      BB.storage.set('FabSlot_3', 'game');
-    }
     d = d || {};
     d.dock = used ? 'kept' : 'new';
     try { localStorage.setItem('bbArcade', JSON.stringify(d)); } catch (_) { /* private mode */ }
   })();
+
+  /** A default docks itself: `auto`, or the arcade on a device that had used the app (above). */
+  function _isAuto(def) {
+    if (def.auto) return true;
+    if (def.id !== 'game') return false;
+    try { return (JSON.parse(localStorage.getItem('bbArcade')) || {}).dock === 'kept'; } catch (_) { return false; }
+  }
 
   // ── Config ────────────────────────────────────────────────────────────────
 
@@ -203,7 +206,7 @@
    */
   const _FAB_DEFAULTS = [
     { id: 'chat',     icon: '🆘', label: 'Crisis Support',  desc: 'Samaritans & community chat', hiddenKey: 'bbWaFabHidden',        slotNum: 1, auto: true },
-    // Picker-only since 2026-12-11 (bear-arcade.js header); `_keepArcadeDocked` pins it for devices that used it.
+    // Picker-only since 2026-12-11 (bear-arcade.js header), except on devices that had used the app (`_isAuto`).
     { id: 'game',     icon: '🕹️', label: 'Bear Arcade',     desc: 'Short games for memory and attention', hiddenKey: 'bbGameFabHidden', slotNum: 3, auto: false },
     { id: 'feedback', icon: '📣', label: 'Send Feedback',   desc: 'Help us make it better',      hiddenKey: 'bbFeedbackFabHidden',   slotNum: 4, auto: true },
     { id: 'e2ee',     icon: '🔐', label: 'Data Security',   desc: 'How your data is kept safe',  hiddenKey: 'bbQuickNoteFabHidden',  auto: false },
@@ -1018,7 +1021,7 @@
       if (_found !== null) {
         _defaultSlotMap[_def.id] = _found;
         _slotOccupied[_found] = true;
-      } else if (_def.auto) {
+      } else if (_isAuto(_def)) {
         _unassigned.push(_def);
       }
     });
