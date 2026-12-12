@@ -2273,7 +2273,10 @@
 //   themes sheet in the board's menu and Bear's home settings, bbAwareThemeOff).
 //   Refresh precached js/shared/awareness.js, js/shared/i18n-awareness.js,
 //   js/anonymous.js, anonymous.html, index.html, js/index.js.
-const CACHE_NAME = 'bipolarbear-v465';
+// v466: Release Bipolar Bear 1.50 (build 72) and Bipolar Anonymous 1.48 (56): the
+//   store builds carry v460-v465 (memory exercises, board without Announcements,
+//   drafts kept, dock drag, event themes with an off switch).
+const CACHE_NAME = 'bipolarbear-v466';
 
 /**
  * Files that should be available offline. Each entry is precached on `install`.
