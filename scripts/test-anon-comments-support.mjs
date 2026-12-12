@@ -155,6 +155,8 @@ assert.equal(await sup('p1').locator('.support-n').textContent(), '2');
 assert.equal(await page.evaluate(() => window.__writes.length), 2);
 ok('a second tap takes it back');
 await page.evaluate(() => { window.__writes = []; });
+// Mid-screen first: at the bottom edge the dock's ✏️ disc (2026-12-12) sits over it.
+await page.evaluate(() => document.querySelector('.post-card[data-pid="mine"] .support-btn').scrollIntoView({ block: 'center' }));
 await sup('mine').click({ force: true });
 assert.equal(await sup('mine').locator('.support-n').textContent(), '0');
 assert.equal(await page.evaluate(() => window.__writes.length), 0);

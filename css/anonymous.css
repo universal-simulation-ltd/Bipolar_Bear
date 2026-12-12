@@ -1407,3 +1407,14 @@
       text-decoration: underline; text-underline-offset: 3px;
     }
     html.theme-dark .ann-chat-prompt { border-color: var(--line); }
+
+    /* ── 2026-12-12: the dock's ✏️ / 🔍 is the big disc standing out of the
+       pill's left end, like the unisim.co.uk and Jukebox phone pills; 🧰 opens
+       the Survival Kit sheet. ── */
+    .fab-bar { padding-left: 0; }
+    .fab-bar .fab-btn-compose { width: 66px; height: 66px; font-size: 1.75rem; margin: -14px 6px -14px -18px;
+      border: 3px solid var(--surface); box-shadow: 0 6px 18px rgba(245,200,0,0.45); }
+    @media (max-width: 380px) {
+      .fab-bar .fab-btn-compose { width: 60px; height: 60px; font-size: 1.5rem; margin: -12px 4px -12px -14px; }
+    }
+    button.help-row.kit-row { width: 100%; border: none; cursor: pointer; text-align: left; font: inherit; }

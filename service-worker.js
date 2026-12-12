@@ -2253,7 +2253,12 @@
 // v461: Brain Exercises are all memory now: Bear Spots replaces Stay Stable and
 //   Same as Before? (n-back) replaces Sleep Guard (James, 2026-12-12). Refresh
 //   precached js/shared/bear-arcade.js, js/shared/i18n.js.
-const CACHE_NAME = 'bipolarbear-v461';
+// v462: Bipolar Anonymous: no Announcements tab (they sit at the top of General;
+//   the admin ticks "📢 Post as an announcement"), a 🧰 Survival Kit sheet right
+//   of 📖, and ✏️ as the big disc out of the pill's left end (James,
+//   2026-12-12). New features card updated. Refresh precached anonymous.html,
+//   css/anonymous.css, js/anonymous.js, js/shared/i18n.js.
+const CACHE_NAME = 'bipolarbear-v462';
 
 /**
  * Files that should be available offline. Each entry is precached on `install`.

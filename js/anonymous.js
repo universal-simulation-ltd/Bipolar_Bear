@@ -1168,8 +1168,7 @@ document.getElementById('saved-list').addEventListener('click', e => {
     closeOv('ov-saved');
     closeOv('ov-monika');
     if (p) {
-      const tab = p.tab === 'announcements' ? 'announcements' : 'general';
-      if (currentTab !== tab) setTab(tab);
+      if (currentTab !== 'general') setTab('general');
       openThread(id);
     }
   } else if (rm) {
@@ -1217,6 +1216,27 @@ document.getElementById('board-help-btn').addEventListener('click', () => { _hap
 // The same sheet from the sign-up screen, so help is there before joining.
 document.getElementById('verify-help-btn').addEventListener('click', () => { _haptic(); _applyCrisisLines(); openOv('ov-help'); });
 document.getElementById('help-close').addEventListener('click', () => closeOv('ov-help'));
+
+// 🧰 Survival Kit sheet (2026-12-12): help now, Brain Exercises, and the full
+// Survival Kit (breathing included) in Bipolar Bear. On bipolarbear.app and in
+// the Bear app the Bear rows open the page itself; the Anonymous app has no
+// Survival Kit, so there they open bipolarbear.app in the browser.
+function openSurvivalKit() {
+  if (!_isAnonymousApp) {
+    const full = document.getElementById('kit-full'), br = document.getElementById('kit-breathe');
+    if (full) { full.href = 'survival-kit.html'; full.removeAttribute('target'); }
+    if (br) { br.href = 'survival-kit.html#breathing'; br.removeAttribute('target'); }
+  }
+  openOv('ov-kit');
+}
+document.getElementById('kit-close').addEventListener('click', () => closeOv('ov-kit'));
+document.getElementById('kit-help').addEventListener('click', () => { closeOv('ov-kit'); _applyCrisisLines(); openOv('ov-help'); });
+document.getElementById('kit-brain').addEventListener('click', () => { closeOv('ov-kit'); _openArcade(); });
+// The admin's "📢 Post as an announcement" changes which extras the post can carry.
+{
+  const annBox = document.getElementById('compose-as-ann');
+  if (annBox) annBox.addEventListener('change', () => { resetComposePoll(); resetComposePhoto(); resetComposeSong(); resetComposeQuiet(); });
+}
 
 // ─────────────────────────────────────────────────────────────────
 // The ⋯ action sheet (posts and comments)
@@ -3077,14 +3097,10 @@ function _postIsUnseen(p, tab) {
 }
 
 function renderTabBadges() {
-  ['announcements', 'general'].forEach(tab => {
-    // The admin's announcements tab also flags suggestions waiting on them.
-    const waiting = tab === 'announcements' && profile.isAdmin && pendingSuggestionCount() > 0;
-    const on = tab !== currentTab && (waiting || tabHasUnseen(tab));
-    // The dot sits on the bottom bar's 📢 / 💬, the board's only navigation.
-    const fab = document.getElementById(tab === 'announcements' ? 'fab-ann' : 'fab-gen');
-    if (fab) fab.classList.toggle('has-badge', on);
-  });
+  // One dot, on 💬: announcements live at the top of General (2026-12-12).
+  const on = currentTab !== 'general' && (tabHasUnseen('general') || tabHasUnseen('announcements'));
+  const fab = document.getElementById('fab-gen');
+  if (fab) fab.classList.toggle('has-badge', on);
 }
 // ──────────────────────────────────────────────────────────────────
 
@@ -3216,7 +3232,7 @@ function setTab(tab) {
   currentTab = tab;
   // The bottom bar's 📢 💬 📖 are the board's only navigation (James,
   // 2026-11-20: the header's tab strip is gone on every screen size).
-  [['fab-ann', 'announcements'], ['fab-gen', 'general'], ['fab-wiki', 'wiki']].forEach(([id, t]) => {
+  [['fab-gen', 'general'], ['fab-wiki', 'wiki']].forEach(([id, t]) => {
     const b = document.getElementById(id);
     if (!b) return;
     b.classList.toggle('active', tab === t);
@@ -3244,6 +3260,7 @@ function setTab(tab) {
   }
 
   saveLastSeen(tab);
+  if (tab === 'general') saveLastSeen('announcements');
   // Render from the already-running listener's cached data (no listener restart)
   localPosts = postsByTab[tab] || [];
   renderPosts(tab === 'general' ? assembleGeneralPosts(localPosts) : announcementFeed());
@@ -4623,7 +4640,19 @@ function feedFooter() {
 }
 
 function assembleGeneralPosts(realPosts) {
-  return [todaySystemPost(), ...sortPosts(dedupeTopics(realPosts)), feedFooter()];
+  return [todaySystemPost(), ...pinnedAnnouncements(), ...sortPosts(dedupeTopics(realPosts)), feedFooter()];
+}
+
+// No Announcements tab since 2026-12-12 (James: "get rid of the announcement
+// tab"; asked where they go: "Top of General"). The admin's announcements
+// (still tab: 'announcements' in Firestore, newest first, a pinned one first)
+// and the built-in cards (welcome, New features, the Bear store card) sit at
+// the top of the General chat. The members' suggestion queue isn't shown any
+// more; the admin posts an announcement from General with "📢 Post as an
+// announcement" in the compose sheet (_composeTab).
+function pinnedAnnouncements() {
+  const real = postsByTab.announcements || [];
+  return [...sortAnnouncements(real), ...builtInAnnouncements()];
 }
 
 // Defensive: only ever surface ONE "Today's topic". Firestore can transiently
@@ -5033,6 +5062,8 @@ function listenPosts(opts) {
           ? assembleGeneralPosts(localPosts)
           : announcementFeed());
         if (_ptrDone) _ptrDone();
+      } else if (tab === 'announcements' && currentTab === 'general') {
+        renderPosts(assembleGeneralPosts(localPosts));
       }
       renderTabBadges();
     };
@@ -5140,7 +5171,7 @@ function _isIOSApp() {
 // that adds something members would notice, rewrite `anon.feed.annFeatures` in
 // every language in js/shared/i18n.js (a handful of lines, newest first, one
 // emoji each) and bump ANN_FEATURES_DATE. Don't add a second card.
-const ANN_FEATURES_DATE = '2026-12-11';
+const ANN_FEATURES_DATE = '2026-12-12';
 function builtInAnnouncements() {
   const welcome = { id: 'ann1', isAnnouncement: true, text: _wt('anon.feed.annWelcome'), timestamp: null };
   const features = { id: 'ann-features-' + ANN_FEATURES_DATE, isAnnouncement: true, timestamp: null, text: _wt('anon.feed.annFeatures'), heading: true };
@@ -5229,7 +5260,7 @@ function listenSuggestions() {
     // A suggestion of yours that made it onto the board is now an ordinary
     // announcement — stop tracking it so the listener can retire.
     suggestions.forEach(x => { if (x.status === 'approved') forgetSuggestion(x.id); });
-    if (currentTab === 'announcements') renderPosts(announcementFeed());
+    if (currentTab === 'general') renderPosts(assembleGeneralPosts(localPosts));
     renderTabBadges();
   };
   if (profile.isAdmin) {
@@ -5350,7 +5381,7 @@ async function rejectSuggestion(id) {
     // gets their card; only this device forgets it.
     forgetSuggestion(id);
     suggestions = suggestions.filter(x => x.id !== id);
-    if (currentTab === 'announcements') renderPosts(announcementFeed());
+    if (currentTab === 'general') renderPosts(assembleGeneralPosts(localPosts));
     renderTabBadges();
     showHint(_wt('anon.toast.suggRejected'));
   } catch (e) {
@@ -5363,7 +5394,7 @@ async function rejectSuggestion(id) {
 async function dismissSuggestion(id) {
   forgetSuggestion(id);
   suggestions = suggestions.filter(x => x.id !== id);
-  if (currentTab === 'announcements') renderPosts(announcementFeed());
+  if (currentTab === 'general') renderPosts(assembleGeneralPosts(localPosts));
   if (!db) return;
   try {
     await _ensureAuthSession();
@@ -6578,10 +6609,8 @@ function pollCanPost() {
 // FAB
 // ─────────────────────────────────────────────────────────────────
 function setupFAB() {
-  document.getElementById('fab-ann').addEventListener('click', () => {
-    if (currentTab === 'announcements') { showHint(_wt('anon.toast.annOpen')); return; }
-    setTab('announcements');
-  });
+  const kitBtn = document.getElementById('fab-kit');
+  if (kitBtn) kitBtn.addEventListener('click', () => { _haptic(); openSurvivalKit(); });
   document.getElementById('fab-gen').addEventListener('click', () => {
     if (currentTab === 'general') { showHint(_wt('anon.toast.genOpen')); return; }
     setTab('general');
@@ -6611,6 +6640,7 @@ function setupFAB() {
       return;
     }
     setComposeMode();
+    resetComposeAnn();
     resetComposePoll();
     resetComposePhoto();
     resetComposeQuiet();
@@ -6656,6 +6686,19 @@ function _keepComposeDraft() {
 function composeMode() {
   return (currentTab === 'announcements' && !profile.isAdmin) ? 'suggest' : 'post';
 }
+// The tab a new post goes to: General, or Announcements when the admin ticks
+// "📢 Post as an announcement" (2026-12-12, no Announcements tab to post from).
+function _composeAnnBox() { return document.getElementById('compose-as-ann'); }
+function _composeTab() {
+  if (currentTab === 'announcements') return 'announcements';
+  const box = _composeAnnBox();
+  return profile.isAdmin && box && box.checked ? 'announcements' : 'general';
+}
+function resetComposeAnn() {
+  const row = document.getElementById('compose-ann-row'), box = _composeAnnBox();
+  if (box) box.checked = false;
+  if (row) row.style.display = profile.isAdmin && composeMode() === 'post' ? '' : 'none';
+}
 
 // Dress the compose sheet for the mode it's about to open in.
 function setComposeMode() {
@@ -6683,7 +6726,7 @@ function resetComposePoll() {
   document.getElementById('compose-poll-more').style.display = '';
   tog.textContent = _wt('anon.ux.pollAdd');
   // Polls are member posts on General; suggestions and announcements don't carry them.
-  tog.style.display = (composeMode() === 'post' && currentTab === 'general') ? '' : 'none';
+  tog.style.display = (composeMode() === 'post' && _composeTab() === 'general') ? '' : 'none';
 }
 // null when no poll is being written; otherwise the trimmed, non-empty options.
 function _composePollOptions() {
@@ -6702,7 +6745,7 @@ const PHOTO_MAX_EDGE  = 1600;
 const PHOTO_MAX_BYTES = 850 * 1024;
 let _composePhoto = null;   // { data: base64 JPEG, w, h, url } while one is attached
 function _photoAllowed() {
-  return composeMode() === 'post' && currentTab === 'announcements' && !!profile.isAdmin;
+  return composeMode() === 'post' && _composeTab() === 'announcements' && !!profile.isAdmin;
 }
 // `keepUrl`: the posted picture's object URL lives on as the card's image.
 function resetComposePhoto(keepUrl) {
@@ -6905,7 +6948,7 @@ document.addEventListener('click', e => {
   if (e.target.closest && e.target.closest('.post-audio-open, .post-audio-frame')) e.stopPropagation();
 }, true);
 let _composeSong = '';   // the admin's song link while one is attached
-function _songAllowed() { return composeMode() === 'post' && _postingAsAdmin(currentTab); }
+function _songAllowed() { return composeMode() === 'post' && _postingAsAdmin(_composeTab()); }
 function resetComposeSong() {
   _composeSong = '';
   const box = document.getElementById('compose-song');
@@ -7025,7 +7068,8 @@ function setupCompose() {
 
     const now = new Date();
     const optimisticId = 'local-' + now.getTime();
-    const asAdmin = _postingAsAdmin(currentTab);
+    const postTab = _composeTab();
+    const asAdmin = _postingAsAdmin(postTab);
     const photo = _photoAllowed() ? _composePhoto : null;
     const photoAlt = photo ? document.getElementById('compose-photo-alt').value.trim() : '';
     const quiet = asAdmin ? _composeQuiet() : { reactionsOff: false, commentsOff: false };
@@ -7040,7 +7084,7 @@ function setupCompose() {
       med:      profile.showMeds   ? profile.med          : '',
       stable:   profile.showStable ? profile.stableStreak : 0,
       joinedAt: profile.joinedAt   || null,
-      tab:      currentTab,
+      tab:      postTab,
       likes:    0,
       isSystem: false,
       timestamp: now,
@@ -7060,7 +7104,8 @@ function setupCompose() {
     // on the general tab so the optimistic render keeps the system greeting, the
     // deduped daily topic and the footer instead of dropping them until the
     // next snapshot fires.
-    localPosts.unshift({ id: optimisticId, ...entry });
+    if (postTab === 'announcements' && currentTab === 'general') postsByTab.announcements = [{ id: optimisticId, ...entry }, ...(postsByTab.announcements || [])];
+    else localPosts.unshift({ id: optimisticId, ...entry });
     renderPosts(currentTab === 'general'
       ? assembleGeneralPosts(localPosts)
       : announcementFeed());
@@ -7081,7 +7126,7 @@ function setupCompose() {
           // so it could tie the two together. The rules refuse a device-written
           // one once legacyAdminClients() is off.
           const res = await _callFn('adminAnonPost', {
-            kind: 'post', text, tab: currentTab,
+            kind: 'post', text, tab: postTab,
             ...(song ? { audio: song.url } : {}),
             ...(photo ? { image: { data: photo.data, w: photo.w, h: photo.h }, imageAlt: photoAlt } : {}),
             ...(quiet.reactionsOff ? { noReactions: true } : {}),
@@ -7114,6 +7159,7 @@ function setupCompose() {
         // "Your post is now live".
         console.error('[Anonymous] post failed', e);
         localPosts = localPosts.filter(p => p.id !== optimisticId);
+        postsByTab.announcements = (postsByTab.announcements || []).filter(p => p.id !== optimisticId);
         renderPosts(currentTab === 'general' ? assembleGeneralPosts(localPosts) : announcementFeed());
         showHint(_wt(pollOpts ? 'anon.ux.pollFailed' : 'anon.net.postFailed'));
         _postImgUrls.delete(optimisticId);   // the picture stays attached for another go
