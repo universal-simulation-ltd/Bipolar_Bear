@@ -2247,7 +2247,10 @@
 //   js/shared/i18n.js, js/shared/whats-new.js.
 // v459: Release 1.50 (build 71; Android versionCode 71): _APP_VERSION 1.50 in
 //   brand-config.js, so the 1.50 New features note (Brain Exercises) shows.
-const CACHE_NAME = 'bipolarbear-v459';
+// v460: Brain Exercises: What's Missing? replaces Self-care Catch (James,
+//   2026-12-12: catching falling things didn't exercise memory). Refresh
+//   precached js/shared/bear-arcade.js, js/shared/i18n.js.
+const CACHE_NAME = 'bipolarbear-v460';
 
 /**
  * Files that should be available offline. Each entry is precached on `install`.

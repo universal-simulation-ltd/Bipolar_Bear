@@ -14,7 +14,8 @@
  *   - 10 minutes of play pauses the game on a break card whose first button
  *     goes back to the app, and Carry on resumes; opening again inside the
  *     half hour asks first; after 23:00 opening suggests winding down;
- *   - game over leads with Back to the app and shows no best score.
+ *   - game over leads with Back to the app and shows no best score;
+ *   - What's Missing? (Self-care Catch's replacement) scores the gone item.
  *
  *   PLAYWRIGHT_MODULE=file:///…/node_modules/playwright/index.mjs node scripts/test-arcade-calm.mjs
  */
@@ -240,6 +241,24 @@ console.log('The cards');
   await page.click('#bbaCard [data-act="close"]');
   assert.equal(await arcadeOpen(page), false);
   ok('Back to the app closes the arcade');
+
+  // What's Missing? (replaced Self-care Catch, 2026-12-12). Math.random pinned
+  // to 0 makes the first round 😴 💧 🥗 with 😴 gone, offered 4th of 🚶 📔 🎧 😴.
+  await page.evaluate(() => { const d = JSON.parse(localStorage.getItem('bbArcade')); d.last = 'balance'; localStorage.setItem('bbArcade', JSON.stringify(d)); Math.random = () => 0; });
+  await openArcade(page);
+  assert.match(await page.evaluate(() => document.getElementById('bbaTitle').textContent), /🧠 What's Missing\?/);
+  await page.click('#bbaCard [data-act="play"]');
+  await page.waitForTimeout(300);
+  await page.evaluate(() => { Math.random = window.__rnd; });
+  await page.keyboard.press('4');
+  await page.waitForTimeout(200);
+  assert.equal(await page.evaluate(() => document.getElementById('bbaScore').textContent), '0');
+  await page.waitForTimeout(3600);
+  await page.keyboard.press('4');
+  await page.waitForTimeout(300);
+  assert.equal(await page.evaluate(() => document.getElementById('bbaScore').textContent), '1');
+  ok("What's Missing?: the gone item scores, and a pick while it's still showing doesn't (negative control)");
+  await page.evaluate(() => BB.arcade.close());
   await ctx.close();
 }
 {

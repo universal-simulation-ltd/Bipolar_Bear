@@ -13,9 +13,11 @@
  *            the bear around a manic-to-depressed scale. Points for time in the
  *            green; too long at either extreme ends it. The bear's path draws a
  *            mood chart behind it.
- *   catch  — Self-care Catch: catch what keeps you steady (💊 😴 💧 🥗 🚶 📔 🎧),
- *            dodge the triggers (⏰ all-nighter, 📱 3 am scrolling, ☕, ⚡ stress).
- *            Missing a good thing costs nothing; catching a trigger costs a life.
+ *   missing — What's Missing?: a few self-care things (💊 😴 💧 🥗 🚶 📔 🎧 …)
+ *            show for a moment, then come back shuffled with one gone; pick it
+ *            from four (the answer and three that were never there). One more
+ *            each round, up to nine. Replaced Self-care Catch on 2026-12-12
+ *            (James: catching falling things didn't exercise memory).
  *   sleep  — Sleep Guard: tap the things that would wake the sleeping bear
  *            (⏰ 📱 ☕ 🔔 💡 📺) before they reach it; 8 hours finishes a night.
  *   says   — Bear Says: Simon with four mood bears; one more each round.
@@ -244,86 +246,94 @@
     return g;
   }
 
-  // ── Self-care Catch ───────────────────────────────────────────────────────
+  // ── What's Missing? ───────────────────────────────────────────────────────
+  // Replaced Self-care Catch on 2026-12-12 (James: "I'm not sure the self care
+  // catch helps with cognitive?" … "Maybe replace with another memory based
+  // exercise"). Same self-care things, now a short-term memory task.
 
-  function _catch(W, H) {
+  function _missing(W, H) {
     const s = Math.min(W / 360, H / 600);
-    const GOOD = ['💊', '😴', '💧', '🥗', '🚶', '📔', '🎧'], BAD = ['⏰', '📱', '☕', '⚡'];
-    const BY = H - 64 * s, BR = 30 * s, ITEM = 30 * s;
-    let bx = W / 2, lives = 3, t = 0, fall = 150 * s, spawn = 0.5, hurt = 0, joy = 0;
-    const held = { left: false, right: false }, items = [], pops = [];
+    const ITEMS = ['💊', '😴', '💧', '🥗', '🚶', '📔', '🎧', '☀️', '🛁', '🧘', '🍎', '🌳'];
+    const COLS = 3, cell = Math.min((W - 40 * s) / COLS, 92 * s), gridY = H * 0.24;
+    const choiceY = H * 0.8, choiceSize = Math.min(64 * s, (W - 40 * s) / 4 - 10 * s);
+    const choiceX = i => W / 2 + (i - 1.5) * (choiceSize + 12 * s);
+    let round = 0, lives = 3, mode = 'idle', timer = 0, showFor = 1, t = 0;
+    let shown = [], left = [], gone = '', choices = [], picked = -1;
 
-    function aim(x) { bx = _clamp(x, BR, W - BR); }
-    function addItem() {
-      const good = Math.random() < Math.max(0.6, 0.75 - t * 0.002);
-      const list = good ? GOOD : BAD;
-      items.push({ x: _rand(ITEM, W - ITEM), y: -ITEM, good: good, ch: list[Math.floor(Math.random() * list.length)],
-        vy: fall * _rand(0.85, 1.2), phase: Math.random() * 6 });
+    function shuffle(a) { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; }
+    function cellPos(i, n) {
+      const rows = Math.ceil(n / COLS), r = Math.floor(i / COLS), inRow = Math.min(COLS, n - r * COLS);
+      return { x: W / 2 + ((i % COLS) - (inRow - 1) / 2) * cell, y: gridY + (r + 0.5) * cell + (3 - rows) * cell * 0.25 };
+    }
+    function next() {
+      const n = Math.min(9, 3 + round);
+      const pool = shuffle(ITEMS.slice());
+      shown = pool.slice(0, n);
+      gone = shown[Math.floor(Math.random() * n)];
+      // The rest come back in a new order, so where something sat is no clue.
+      left = shuffle(shown.filter(c => c !== gone));
+      // The answer and three things that were never there.
+      choices = shuffle([gone].concat(pool.slice(n, n + 3)));
+      picked = -1;
+      showFor = Math.max(1.4, (1.2 + n * 0.5) * Math.pow(0.92, Math.max(0, round - 5)));
+      timer = showFor;
+      mode = 'show';
+      round++;
+    }
+    function pick(i) {
+      if (mode !== 'pick') return;
+      picked = i;
+      if (choices[i] === gone) { g.score++; mode = 'pause'; timer = 1.0; }
+      else { lives--; mode = lives <= 0 ? 'end' : 'pause'; timer = 1.4; }
     }
 
     const g = {
       score: 0, over: false,
       idle(dt) { t += dt; },
-      start() { t = 0; },
+      start() { next(); },
       update(dt) {
         t += dt;
-        if (held.left) aim(bx - 430 * s * dt);
-        if (held.right) aim(bx + 430 * s * dt);
-        fall += 3.5 * s * dt;
-        spawn -= dt;
-        if (spawn <= 0) { addItem(); spawn = Math.max(0.32, 0.85 - t * 0.008); }
-        hurt = Math.max(0, hurt - dt);
-        joy = Math.max(0, joy - dt);
-        for (let i = items.length - 1; i >= 0; i--) {
-          const it = items[i];
-          it.y += it.vy * dt;
-          if (Math.abs(it.x - bx) < BR + ITEM * 0.4 && Math.abs(it.y - BY) < ITEM * 0.8) {
-            if (it.good) { g.score++; joy = 0.35; pops.push({ x: it.x, y: BY - BR, txt: '+1', c: COLORS.stable, t: 0.8 }); }
-            else { lives--; hurt = 0.7; pops.push({ x: it.x, y: BY - BR, txt: '−1', c: COLORS.manic, t: 0.8 }); }
-            items.splice(i, 1);
-          } else if (it.y > H + ITEM) {
-            items.splice(i, 1);
-          }
-        }
-        pops.forEach(p => { p.t -= dt; p.y -= 50 * s * dt; });
-        while (pops.length && pops[0].t <= 0) pops.shift();
-        if (lives <= 0) g.over = true;
+        timer -= dt;
+        if (mode === 'show' && timer <= 0) { mode = 'blank'; timer = 0.6; }
+        else if (mode === 'blank' && timer <= 0) mode = 'pick';
+        else if (mode === 'pause' && timer <= 0) next();
+        else if (mode === 'end' && timer <= 0) g.over = true;
       },
-      down(x) { aim(x); },
-      move(x) { aim(x); },
-      key(k) {
-        if (k === 'ArrowLeft' || k === 'a' || k === 'A') { held.left = true; return true; }
-        if (k === 'ArrowRight' || k === 'd' || k === 'D') { held.right = true; return true; }
-        return false;
+      down(x, y) {
+        if (Math.abs(y - choiceY) > choiceSize * 0.7) return;
+        for (let i = 0; i < choices.length; i++) if (Math.abs(x - choiceX(i)) < choiceSize / 2 + 6 * s) { pick(i); return; }
       },
-      keyUp(k) {
-        if (k === 'ArrowLeft' || k === 'a' || k === 'A') held.left = false;
-        if (k === 'ArrowRight' || k === 'd' || k === 'D') held.right = false;
-      },
+      key(k) { const i = '1234'.indexOf(k); if (i >= 0) { pick(i); return true; } return false; },
       draw(ctx) {
-        const sky = ctx.createLinearGradient(0, 0, 0, H);
-        sky.addColorStop(0, '#1c2140'); sky.addColorStop(1, BG);
-        ctx.fillStyle = sky; ctx.fillRect(0, 0, W, H);
-        ctx.fillStyle = '#231e36'; ctx.fillRect(0, BY + BR * 0.9, W, H - BY);
-        ctx.fillStyle = COLORS.stable; ctx.fillRect(0, BY + BR * 0.9, W, 3 * s);
-        items.forEach(it => {
-          if (!it.good) {
-            ctx.fillStyle = 'rgba(255,68,68,0.22)';
-            ctx.beginPath(); ctx.arc(it.x + Math.sin(t * 3 + it.phase) * 3 * s, it.y, ITEM * 0.62, 0, Math.PI * 2); ctx.fill();
-          }
-          _emoji(ctx, it.ch, it.x + Math.sin(t * 3 + it.phase) * 3 * s, it.y, ITEM);
+        ctx.fillStyle = BG; ctx.fillRect(0, 0, W, H);
+        for (let i = 0; i < lives; i++) _bear(ctx, 'stable', 18 * s + i * 24 * s, 22 * s, 20 * s);
+        const title = mode === 'show' ? _t('missingShow', 'Remember these…') : mode === 'pick' ? _t('missingPick', 'Which one is missing?') : '';
+        if (title) _text(ctx, title, W / 2, H * 0.14, 18 * s, mode === 'pick' ? COLORS.stable : '#f1edff');
+        if (mode === 'show') {
+          ctx.fillStyle = 'rgba(255,255,255,0.15)';
+          _rrect(ctx, W * 0.25, H * 0.19, W * 0.5, 6 * s, 3 * s); ctx.fill();
+          ctx.fillStyle = COLORS.elevated;
+          _rrect(ctx, W * 0.25, H * 0.19, W * 0.5 * Math.max(0, timer / showFor), 6 * s, 3 * s); ctx.fill();
+        }
+        const board = mode === 'show' ? shown : mode === 'blank' ? [] : left;
+        board.forEach((ch, i) => {
+          const p = cellPos(i, board.length);
+          ctx.fillStyle = '#1c1930';
+          _rrect(ctx, p.x - cell * 0.42, p.y - cell * 0.42, cell * 0.84, cell * 0.84, 14 * s); ctx.fill();
+          _emoji(ctx, ch, p.x, p.y, cell * 0.48);
         });
-        for (let i = 0; i < lives; i++) _bear(ctx, 'stable', 18 * s + i * 24 * s, 20 * s, 20 * s);
-        const mood = hurt > 0 ? 'low' : 'stable';
-        const bounce = joy > 0 ? Math.sin(joy / 0.35 * Math.PI) * 6 * s : 0;
-        ctx.fillStyle = COLORS.elevated;
-        _rrect(ctx, bx - BR * 1.15, BY + BR * 0.25, BR * 2.3, BR * 0.5, BR * 0.25); ctx.fill();
-        _bear(ctx, mood, bx, BY - bounce, BR * 2.1, hurt > 0 ? Math.sin(hurt * 30) * 0.15 : 0);
-        pops.forEach(p => {
-          ctx.globalAlpha = Math.max(0, p.t / 0.8);
-          _text(ctx, p.txt, p.x, p.y, 18 * s, p.c);
+        // The choices only appear once the board has changed: shown alongside it,
+        // the one choice that is on the board would give the answer away.
+        if (mode === 'pick' || mode === 'pause' || mode === 'end') choices.forEach((ch, i) => {
+          const done = mode === 'pause' || mode === 'end';
+          const right = done && ch === gone, wrong = done && i === picked && ch !== gone;
+          ctx.globalAlpha = mode === 'pick' || right || wrong ? 1 : 0.35;
+          ctx.fillStyle = right ? COLORS.stable : wrong ? COLORS.manic : '#2a2540';
+          ctx.beginPath(); ctx.arc(choiceX(i), choiceY, choiceSize / 2, 0, Math.PI * 2); ctx.fill();
+          _emoji(ctx, ch, choiceX(i), choiceY, choiceSize * 0.5);
           ctx.globalAlpha = 1;
         });
+        _text(ctx, _t('level', 'Level {n}', { n: Math.max(1, round) }), W - 12 * s, 22 * s, 13 * s, '#bdb6d6', 'right');
       },
     };
     return g;
@@ -674,7 +684,7 @@
 
   const GAMES = [
     { id: 'balance', mood: 'stable',  make: _balance, name: () => _t('balance', 'Stay Stable'), how: () => _t('balanceHow', 'Hold to lift, let go to sink. Life pushes you up and down: keep the bear in the green as long as you can. 💊 and 😴 calm things down.') },
-    { id: 'catch',  mood: 'low',      make: _catch,  name: () => _t('catch', 'Self-care Catch'), how: () => _t('catchHow', "Drag to move. Catch what keeps you steady (💊 😴 💧 🥗 🚶), dodge what doesn't (⏰ 📱 ☕ ⚡).") },
+    { id: 'missing', mood: 'low',     make: _missing, name: () => _t('missing', "What's Missing?"), how: () => _t('missingHow', "Remember the self-care things, then spot the one that's gone. One more each round.") },
     { id: 'sleep',  mood: 'stable',   make: _sleep,  name: () => _t('sleep', 'Sleep Guard'), how: () => _t('sleepHow', 'Tap the things that keep the bear awake before they reach it. Sleep 8 hours to finish the night. Tap 🐑 for a bonus.') },
     { id: 'says',   mood: 'elevated', make: _says,   name: () => _t('says', 'Bear Says'), how: () => _t('saysHow', 'Watch the bears light up, then tap them in the same order. One more each round.') },
     { id: 'pairs',  mood: 'stable',   make: _pairs,  name: () => _t('pairs', 'Mood Pairs'), how: () => _t('pairsHow', "Turn the cards two at a time to find the pairs. You only lose a bear if you'd already seen the match.") },
