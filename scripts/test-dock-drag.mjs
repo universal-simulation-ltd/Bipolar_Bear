@@ -170,6 +170,35 @@ console.log('Hold and drag');
   await ctx.close();
 }
 
+console.log('A slow drag');
+{
+  const { ctx, page } = await open('/index.html', PLAIN);
+  await page.waitForFunction(() => typeof window._dockMove === 'function');
+  await page.waitForTimeout(300);
+  const chatL = await leftOf(page, '#chatFab'), homeL = await leftOf(page, '#homeExtraFab');
+  // 🆘 picked up, wandered for 2.5 s, dropped on 🏠: they swap, and the
+  // release (over 🆘, which opens a sheet on a tap) opens nothing.
+  await page.evaluate(() => { window.__opened = 0; const o = window.openChatModal; window.openChatModal = function () { window.__opened++; return o.apply(this, arguments); }; });
+  const a = await centre(page, '#chatFab'), b = await centre(page, '#homeExtraFab');
+  await page.mouse.move(a.x, a.y); await page.mouse.down(); await page.waitForTimeout(700);
+  await page.mouse.move(a.x, a.y - 80, { steps: 6 }); await page.waitForTimeout(2500);
+  await page.mouse.move(b.x, b.y, { steps: 8 }); await page.mouse.up(); await page.waitForTimeout(300);
+  // (the pointer still rests on it, so its hover scale can shift the box by a pixel or two)
+  assert.ok(Math.abs(await leftOf(page, '#chatFab') - homeL) <= 3);
+  assert.equal(await page.evaluate(() => localStorage.getItem('bbFabSlot_2')), 'chat');
+  assert.equal(await page.evaluate(() => window.__opened), 0);
+  assert.ok(page.url().endsWith('/index.html'));
+  ok('a drag released 3 s after the pick-up still opens nothing');
+  // A 2.5 s hold in place: only the question, the button doesn't open.
+  const c = await centre(page, '#chatFab');
+  await page.mouse.move(c.x, c.y); await page.mouse.down(); await page.waitForTimeout(2500); await page.mouse.up(); await page.waitForTimeout(300);
+  assert.equal(await page.evaluate(() => !!document.querySelector('#bbDockHoldModal.open')), true);
+  assert.equal(await page.evaluate(() => window.__opened), 0);
+  assert.ok(page.url().endsWith('/index.html'));
+  ok('a 2.5 s hold in place asks the question and opens nothing');
+  await ctx.close();
+}
+
 console.log('On a phone (touch)');
 {
   const { ctx, page } = await open('/index.html', { ...PLAIN, touch: true });

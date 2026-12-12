@@ -1404,6 +1404,8 @@
     function endDrag(drop) {
       const d = drag; drag = null; start = null;
       if (!d) return;
+      // The click that follows this release is not a tap, however long the hold.
+      fired = Date.now();
       d.btn.classList.remove('bb-dock-lifted');
       d.btn.style.transform = '';
       if (d.target && d.target.el) d.target.el.classList.remove('bb-dock-target');

@@ -50,6 +50,7 @@ await page.addInitScript(() => {
   sessionStorage.setItem('__seeded', '1');
   localStorage.clear();
   localStorage.setItem('bbLanguage', 'en');
+  localStorage.setItem('bbNativeFeel', '1'); // the phone's swipe-down-to-close, on this desktop browser
   localStorage.setItem('bbAnon_monika', 'TestBear');
 });
 await page.goto(BASE + '/anonymous.html');
@@ -82,6 +83,18 @@ const openSheet = () => page.evaluate(() => { setTab('general'); document.getEle
 const isOpen = () => page.evaluate(() => !document.getElementById('ov-compose').classList.contains('hidden'));
 const tapOutside = () => page.mouse.click(195, 40);
 
+// Real swipes, by touch, from the sheet's top edge.
+const cdp = await ctx.newCDPSession(page);
+await cdp.send('Emulation.setTouchEmulationEnabled', { enabled: true, maxTouchPoints: 1 });
+async function swipe(dy, ms) {
+  const r = await page.evaluate(() => { const b = document.querySelector('#ov-compose .sheet').getBoundingClientRect(); return { x: b.left + 12, y: b.top + 6 }; });
+  const tp = (type, p) => cdp.send('Input.dispatchTouchEvent', { type, touchPoints: p ? [{ x: p.x, y: p.y }] : [] });
+  await tp('touchStart', r);
+  const steps = 10;
+  for (let i = 1; i <= steps; i++) { await tp('touchMove', { x: r.x, y: r.y + dy * i / steps }); await page.waitForTimeout(ms / steps); }
+  await tp('touchEnd');
+  await page.waitForTimeout(600);
+}
 console.log('An empty sheet');
 await page.evaluate(() => BB.storage.remove('Anon_isAdmin'));
 await openSheet();
@@ -89,6 +102,10 @@ assert.equal(await isOpen(), true);
 await tapOutside();
 assert.equal(await isOpen(), false);
 ok('an empty sheet still closes on a tap outside (negative control)');
+await openSheet();
+await swipe(150, 400);
+assert.equal(await isOpen(), false);
+ok('an empty sheet closes on an ordinary 150 px pull (negative control)');
 
 console.log('A poll half written');
 await openSheet();
@@ -104,11 +121,17 @@ assert.equal(await isOpen(), true);
 assert.equal(await page.evaluate(() => document.querySelector('#ov-compose .sheet').classList.contains('sheet-nudge')), true);
 ok('a tap outside only nudges the sheet while something is written');
 assert.equal(await page.evaluate(() => document.getElementById('ov-compose').dataset.nfFirm), '1');
-ok('a swipe down needs the longer pull (data-nf-firm)');
-await page.click('#compose-cancel');
+ok('the sheet is marked for the longer pull (data-nf-firm)');
+await swipe(150, 400);
+assert.equal(await isOpen(), true);
+ok('a slow 150 px pull springs back: still open (it would close an empty sheet)');
+await swipe(150, 60);
+assert.equal(await isOpen(), true);
+ok('a quick 150 px flick doesn\'t close it either');
+await swipe(280, 400);
 assert.equal(await isOpen(), false);
 await page.waitForFunction(() => /Draft kept/.test(document.body.innerText), null, { timeout: 3000 });
-ok('closing says "Draft kept: tap ✏️ to carry on"');
+ok('a long pull (over 220 px) closes it and says "Draft kept: tap ✏️ to carry on"');
 await openSheet();
 assert.equal(await page.inputValue('#compose-ta'), 'Which helps you sleep?');
 assert.equal(await visible('#compose-poll'), true);

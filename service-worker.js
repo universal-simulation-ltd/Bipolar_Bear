@@ -2264,7 +2264,10 @@
 //   it on "Remove from dock" just above the bar (Undo) (James, 2026-12-12).
 //   Refresh precached fab.js, js/anonymous.js, css/anonymous.css,
 //   js/shared/native-feel.js, js/shared/i18n.js.
-const CACHE_NAME = 'bipolarbear-v463';
+// v464: Bear dock: the click after letting go of a held button is swallowed
+//   however long it was held or dragged (a 2.5 s hold, or a slow drag, used to
+//   open the button under the finger). Refresh precached fab.js.
+const CACHE_NAME = 'bipolarbear-v464';
 
 /**
  * Files that should be available offline. Each entry is precached on `install`.
