@@ -576,6 +576,15 @@
           </select>
         </div>
 
+        <!-- Event themes (James, 2026-12-12): hide Christmas, Halloween… on this
+             device, for anyone the holiday colours upset (js/shared/awareness.js
+             openSettings). The status is filled in by showProfileModal(). -->
+        <button type="button" id="idxEventThemesBtn" onclick="window.BB&&BB.awareness&&BB.awareness.openSettings(function(){var e=document.getElementById('idxEventThemesStatus');if(e)e.textContent=BB.awareness.settingsStatus();})" style="width:100%;display:flex;align-items:center;gap:10px;text-align:left;margin-bottom:18px;padding:10px 12px;background:white;border:2px solid #e9ecef;border-radius:8px;font:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent;">
+          <span aria-hidden="true" style="font-size:1.2em;">🎄</span>
+          <span style="flex:1;min-width:0;"><span style="display:block;font-size:0.85em;font-weight:600;color:#495057;" data-i18n="aware.setTitle">Event themes</span><span id="idxEventThemesStatus" style="display:block;font-size:0.78em;color:var(--text-muted-ink);margin-top:1px;"></span></span>
+          <span aria-hidden="true" style="color:var(--text-muted-ink);">›</span>
+        </button>
+
         <!-- Guest-only: sign up / in (hidden once signed in). Placed below the
              language picker to mirror the journal Settings menu layout. -->
         <button id="idxCustomiseSignIn" onclick="closeProfileModal();window.showAuthModal&&window.showAuthModal()" style="display:none;width:100%;padding:12px;background:var(--brand-btn);color:white;border:none;border-radius:10px;font-size:0.95em;font-weight:700;cursor:pointer;margin-bottom:18px;-webkit-tap-highlight-color:transparent;" data-i18n="home.signUpIn">Sign up / in</button>

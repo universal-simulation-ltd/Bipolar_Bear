@@ -63,6 +63,18 @@
  *   - on the day (and through a themeEarly period) a burst of the day's emoji
  *     floats up from the bottom bar when the home opens, at most once every
  *     5 minutes (sessionStorage), never with reduced motion.
+ *
+ * Turning a theme off for good (James, 2026-12-12: "they might be triggered by
+ * Christmas and not want the theme"): the card's "Turn off this theme" and the
+ * Event themes sheet (BB.awareness.openSettings(), from Bipolar Bear's
+ * Settings and the board's menu) keep `bbAwareThemeOff`, a JSON array of day
+ * ids or 'all', on this device. A day that is off shows nothing at all, every
+ * year: no card, colours, logo emoji or burst. The admin's preview still shows it.
+ *
+ * The board (James, 2026-12-12: "add equivalent themes to bipolar anonymous"):
+ * BB.awareness.mountBoard() gives the board the same colours behind the posts
+ * (light mode, the header keeps its yellow), the emoji on its logo and the
+ * burst from its bottom pill. The card stays at the top of General (boardHtml).
  */
 (function (root) {
   'use strict';
@@ -72,6 +84,7 @@
   var PREVIEW_MS = 24 * 3600 * 1000;
   var BURST_KEY = 'bbAwareBurstAt'; // sessionStorage: last burst time
   var BURST_GAP = 5 * 60 * 1000;
+  var OFF_KEY = 'bbAwareThemeOff'; // JSON array of day ids, or ['all']
 
   var DAYS = [
     { id: 'wbd',  emoji: '🌻', month: 3,  day: 30, theme: true },
@@ -161,6 +174,17 @@
     if (p) lsSet(PREVIEW_KEY, JSON.stringify({ id: p.id, left: p.left, until: p.until, cardHidden: true }));
   }
   function previewClear() { try { localStorage.removeItem(PREVIEW_KEY); } catch (_) {} }
+  function offList() {
+    try { var a = JSON.parse(lsGet(OFF_KEY) || '[]'); return Array.isArray(a) ? a : []; } catch (_) { return []; }
+  }
+  function isOff(id) { var l = offList(); return l.indexOf('all') !== -1 || l.indexOf(id) !== -1; }
+  /** Turn one day's theme (or 'all') off or back on, on this device. */
+  function setOff(id, off) {
+    var l = offList().filter(function (x) { return x !== id; });
+    if (off) l.push(id);
+    if (id === 'all' && !off) l = l.filter(function (x) { return x !== 'all'; });
+    lsSet(OFF_KEY, JSON.stringify(l));
+  }
   function currentHere() {
     var p = previewGet();
     if (p) {
@@ -170,6 +194,8 @@
     }
     // The ✕ list no longer hides the day itself, only its card (cardHidden).
     var ev = current(now(), { inRegion: inRegion });
+    // A day this person turned off shows nothing at all.
+    if (ev && isOff(ev.id)) return null;
     if (ev) ev.cardHidden = hiddenList().indexOf(ev.id + ':' + ev.year) !== -1;
     return ev;
   }
@@ -244,26 +270,63 @@
     // The day's colours, on Bipolar Bear's home only (mountHome adds the class).
     // Light colours only: the home's brown greeting and see-through buttons
     // need a light background (a dark blue was tried and failed on both).
-    'html.bb-aware-wbd:not(.theme-dark) body{background:linear-gradient(165deg,#ffe066 0%,#fcc419 40%,#f59f00 100%)}' +
-    'html.bb-aware-wmhd:not(.theme-dark) body{background:linear-gradient(165deg,#d3f9d8 0%,#8ce99a 55%,#51cf66 100%)}' +
-    'html.bb-aware-hal:not(.theme-dark) body{background:' +
+    'html.bb-aware-wbd:not(.theme-dark):not(.bb-aware-board) body{background:linear-gradient(165deg,#ffe066 0%,#fcc419 40%,#f59f00 100%)}' +
+    'html.bb-aware-wmhd:not(.theme-dark):not(.bb-aware-board) body{background:linear-gradient(165deg,#d3f9d8 0%,#8ce99a 55%,#51cf66 100%)}' +
+    'html.bb-aware-hal:not(.theme-dark):not(.bb-aware-board) body{background:' +
       svgUrl(webSvg(false)) + ' 0 0/150px 150px no-repeat,' +
       svgUrl(webSvg(true)) + ' 100% 0/150px 150px no-repeat,' +
       svgUrl(HAL_SCATTER) + ' 0 0/220px 260px,' +
       'linear-gradient(165deg,#eebefa 0%,#ffc078 55%,#ff922b 100%)}' +
     // Snow and sparkle: two repeating layers of dots over the gradient.
-    'html.bb-aware-xmas:not(.theme-dark) body{background:' +
+    'html.bb-aware-xmas:not(.theme-dark):not(.bb-aware-board) body{background:' +
       'radial-gradient(circle at 20% 30%,rgba(255,255,255,.95) 0 3px,transparent 4px) 0 0/120px 140px,' +
       'radial-gradient(circle at 70% 70%,rgba(255,255,255,.85) 0 2px,transparent 3px) 0 0/90px 110px,' +
       'linear-gradient(165deg,#e7f5ff 0%,#a5d8ff 60%,#74c0fc 100%)}' +
-    'html.bb-aware-ny:not(.theme-dark) body{background:' +
+    'html.bb-aware-ny:not(.theme-dark):not(.bb-aware-board) body{background:' +
+      'radial-gradient(circle at 25% 20%,rgba(255,255,255,.95) 0 2.5px,transparent 3.5px) 0 0/130px 150px,' +
+      'radial-gradient(circle at 75% 65%,rgba(255,255,255,.8) 0 1.5px,transparent 2.5px) 0 0/85px 105px,' +
+      'linear-gradient(165deg,#fff9db 0%,#ffe066 55%,#fab005 100%)}' +
+    // The board: the same colours behind the posts (its yellow header stays).
+    'html.bb-aware-wbd:not(.theme-dark).bb-aware-board #screen-board{background:linear-gradient(165deg,#ffe066 0%,#fcc419 40%,#f59f00 100%)}' +
+    'html.bb-aware-wmhd:not(.theme-dark).bb-aware-board #screen-board{background:linear-gradient(165deg,#d3f9d8 0%,#8ce99a 55%,#51cf66 100%)}' +
+    'html.bb-aware-hal:not(.theme-dark).bb-aware-board #screen-board{background:' +
+      svgUrl(webSvg(false)) + ' 0 0/150px 150px no-repeat,' +
+      svgUrl(webSvg(true)) + ' 100% 0/150px 150px no-repeat,' +
+      svgUrl(HAL_SCATTER) + ' 0 0/220px 260px,' +
+      'linear-gradient(165deg,#eebefa 0%,#ffc078 55%,#ff922b 100%)}' +
+    // Snow and sparkle: two repeating layers of dots over the gradient.
+    'html.bb-aware-xmas:not(.theme-dark).bb-aware-board #screen-board{background:' +
+      'radial-gradient(circle at 20% 30%,rgba(255,255,255,.95) 0 3px,transparent 4px) 0 0/120px 140px,' +
+      'radial-gradient(circle at 70% 70%,rgba(255,255,255,.85) 0 2px,transparent 3px) 0 0/90px 110px,' +
+      'linear-gradient(165deg,#e7f5ff 0%,#a5d8ff 60%,#74c0fc 100%)}' +
+    'html.bb-aware-ny:not(.theme-dark).bb-aware-board #screen-board{background:' +
       'radial-gradient(circle at 25% 20%,rgba(255,255,255,.95) 0 2.5px,transparent 3.5px) 0 0/130px 150px,' +
       'radial-gradient(circle at 75% 65%,rgba(255,255,255,.8) 0 1.5px,transparent 2.5px) 0 0/85px 105px,' +
       'linear-gradient(165deg,#fff9db 0%,#ffe066 55%,#fab005 100%)}' +
     // …and the day's emoji tucked on the logo's corner, light and dark.
     'html.bb-aware-near .logo-bounce-wrapper{position:relative}' +
     'html.bb-aware-near .logo-bounce-wrapper::after{content:attr(data-aware-emoji);position:absolute;right:-14px;top:-10px;font-size:40px;line-height:1;' +
-      'transform:rotate(14deg);filter:drop-shadow(0 2px 3px rgba(0,0,0,.25));pointer-events:none}';
+      'transform:rotate(14deg);filter:drop-shadow(0 2px 3px rgba(0,0,0,.25));pointer-events:none}' +
+    'html.bb-aware-near .board-logo{position:relative}' +
+    'html.bb-aware-near .board-logo[data-aware-emoji]::after{content:attr(data-aware-emoji);position:absolute;left:30px;top:-8px;font-size:24px;line-height:1;' +
+      'transform:rotate(14deg);filter:drop-shadow(0 2px 3px rgba(0,0,0,.25));pointer-events:none}' +
+    // "Turn off this theme" (a quiet link under the card's text) and its Undo.
+    '.bbaw-off{flex-basis:100%;margin:-4px -26px -4px 0;padding:6px 0 2px;border:0;background:none;color:inherit;opacity:.6;font:inherit;font-size:.86em;text-decoration:underline;text-align:right;cursor:pointer}' +
+    '.bbaw-off:focus-visible{outline:2px solid currentColor;opacity:1}' +
+    '#bbaw-toast{position:fixed;left:16px;right:16px;bottom:calc(104px + env(safe-area-inset-bottom,0px));max-width:420px;margin:0 auto;z-index:100001;display:flex;align-items:center;gap:12px;' +
+      'background:#212529;color:#fff;border-radius:12px;padding:10px 12px 10px 14px;font-size:.88em;line-height:1.35;box-shadow:0 6px 24px rgba(0,0,0,.3)}' +
+    '#bbaw-toast span{flex:1}' +
+    '#bbaw-toast button{background:none;border:0;color:#ffb35c;font:inherit;font-weight:700;cursor:pointer;padding:4px 6px}' +
+    // The Event themes sheet.
+    '.bbaw-set-row{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:11px 0;border-top:1px solid rgba(0,0,0,.08);cursor:pointer}' +
+    '.bbaw-set-name{font-weight:600}' +
+    '.bbaw-set-sw{appearance:none;-webkit-appearance:none;flex:none;width:46px;height:28px;border-radius:999px;background:#ced4da;position:relative;cursor:pointer;transition:background .15s;margin:0}' +
+    '.bbaw-set-sw::after{content:"";position:absolute;top:3px;left:3px;width:22px;height:22px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.25);transition:transform .15s}' +
+    '.bbaw-set-sw:checked{background:#1f3c88}' +
+    '.bbaw-set-sw:checked::after{transform:translateX(18px)}' +
+    '.bbaw-set-sw:disabled{opacity:.5}' +
+    '.bbaw-set-sw:focus-visible{outline:2px solid #1f3c88;outline-offset:2px}' +
+    'html.theme-dark .bbaw-set-row{border-top-color:#4a3d31}';
   function ensureCss() {
     if (document.getElementById('bbaw-css')) return;
     var s = document.createElement('style');
@@ -292,6 +355,7 @@
       '<div class="bbaw-name">' + esc(t(ev.id + 'Name')) + '</div>' +
       '<div class="bbaw-about">' + esc(t(ev.id + 'About')) + '</div></div>' +
       (ev.day.lonely ? lonelyHtml(page) : '') +
+      (ev.preview ? '' : '<button type="button" class="bbaw-off" data-aware-off="' + esc(ev.id) + '">' + esc(t('turnOff')) + '</button>') +
       '<button type="button" class="bbaw-x" data-aware-hide aria-label="' + esc(t('hideAria')) + '">✕</button>' +
     '</div>';
   }
@@ -326,6 +390,8 @@
   document.addEventListener('click', function (e) {
     var g = e.target && e.target.closest && e.target.closest('[data-aware-go]');
     if (g) { go(g.getAttribute('data-aware-go')); return; }
+    var o = e.target && e.target.closest && e.target.closest('[data-aware-off]');
+    if (o) { turnOff(o.getAttribute('data-aware-off')); return; }
     var b = e.target && e.target.closest && e.target.closest('[data-aware-hide]');
     if (!b) return;
     var card = b.closest('.bbaw-card');
@@ -375,6 +441,105 @@
   document.addEventListener('pointerup', endDrag);
   document.addEventListener('pointercancel', endDrag);
 
+  /** The card's "Turn off this theme": everything for that day goes, every year, with Undo. */
+  function turnOff(id) {
+    setOff(id, true);
+    applyNow();
+    toast(t('offToast', { name: t(id + 'Name') }), function () { setOff(id, false); applyNow(); });
+  }
+  /** Re-show the current state in place (home slot, or the board's card and colours). */
+  function applyNow() {
+    var slot = document.getElementById('awarenessSlot');
+    if (slot) { mountHome(slot, { quiet: true }); return; }
+    if (document.documentElement.classList.contains('bb-aware-board')) {
+      if (typeof window._bbawBoardRedraw === 'function') window._bbawBoardRedraw();
+      if (!currentHere()) document.querySelectorAll('.bbaw-card').forEach(function (el) { el.remove(); });
+      mountBoard({ quiet: true });
+    }
+  }
+  function toast(text, undo) {
+    ensureCss();
+    var old = document.getElementById('bbaw-toast');
+    if (old) old.remove();
+    var el = document.createElement('div');
+    el.id = 'bbaw-toast';
+    el.setAttribute('role', 'status');
+    var sp = document.createElement('span');
+    sp.textContent = text;
+    el.appendChild(sp);
+    if (undo) {
+      var b = document.createElement('button');
+      b.type = 'button';
+      b.textContent = t('undo');
+      b.onclick = function () { el.remove(); undo(); };
+      el.appendChild(b);
+    }
+    document.body.appendChild(el);
+    setTimeout(function () { if (el.isConnected) el.remove(); }, 7000);
+  }
+  /** "All showing" / "2 hidden" / "All hidden", for a settings row. */
+  function settingsStatus() {
+    var l = offList();
+    if (l.indexOf('all') !== -1) return t('statusAll');
+    var n = DAYS.filter(function (d) { return l.indexOf(d.id) !== -1; }).length;
+    return n === 0 ? t('statusOn') : n === DAYS.length ? t('statusAll') : t('statusSome', { n: n });
+  }
+  /** The Event themes sheet: a switch per day (unticked = showing), and one for all. */
+  function openSettings(onChange) {
+    ensureCss();
+    var old = document.getElementById('bbaw-set');
+    if (old) old.remove();
+    var bg = document.createElement('div');
+    bg.id = 'bbaw-set';
+    bg.className = 'bbaw-sheet-bg';
+    function row(id, emoji, label) {
+      return '<label class="bbaw-set-row"><span class="bbaw-set-name"><span aria-hidden="true">' + emoji + '</span> ' + esc(label) + '</span>' +
+        '<input type="checkbox" class="bbaw-set-sw" data-off-id="' + esc(id) + '"></label>';
+    }
+    bg.innerHTML = '<div class="bbaw-sheet" role="dialog" aria-modal="true" aria-labelledby="bbaw-set-h">' +
+      '<h3 id="bbaw-set-h">' + esc(t('setTitle')) + '</h3>' +
+      '<p class="bbaw-sheet-note">' + esc(t('setSub')) + '</p>' +
+      row('all', '🚫', t('hideAll')) +
+      DAYS.map(function (d) { return row(d.id, d.emoji, t('hideName', { name: t(d.id + 'Name') })); }).join('') +
+      '<div class="bbaw-sheet-foot"><button type="button" class="bbaw-btn" data-set-close>' + esc(t('close')) + '</button></div></div>';
+    function paint() {
+      var l = offList(), all = l.indexOf('all') !== -1;
+      bg.querySelectorAll('[data-off-id]').forEach(function (cb) {
+        var id = cb.getAttribute('data-off-id');
+        cb.checked = id === 'all' ? all : (all || l.indexOf(id) !== -1);
+        cb.disabled = id !== 'all' && all;
+      });
+    }
+    bg.addEventListener('change', function (e) {
+      var cb = e.target.closest && e.target.closest('[data-off-id]');
+      if (!cb) return;
+      setOff(cb.getAttribute('data-off-id'), cb.checked);
+      paint(); applyNow();
+      if (onChange) try { onChange(); } catch (_) {}
+    });
+    function close() { bg.remove(); }
+    bg.addEventListener('click', function (e) { if (e.target === bg || (e.target.closest && e.target.closest('[data-set-close]'))) close(); });
+    document.body.appendChild(bg);
+    paint();
+  }
+
+  /** The board: the day's colours behind the posts, the emoji on its logo, the burst from its pill. */
+  function mountBoard(opts) {
+    var cl = document.documentElement.classList;
+    clearTheme();
+    cl.add('bb-aware-board');
+    var ev = currentHere();
+    var logo = document.querySelector('.board-logo');
+    if (!ev) { if (logo) logo.removeAttribute('data-aware-emoji'); return; }
+    ensureCss();
+    cl.add('bb-aware-near');
+    if (logo) logo.setAttribute('data-aware-emoji', ev.day.emoji);
+    if (themed(ev)) cl.add('bb-aware-day', 'bb-aware-' + ev.id);
+    if ((themed(ev) || ev.daysLeft === 0) && !(opts && opts.quiet)) {
+      setTimeout(function () { if (!document.hidden) burst(ev.day.emoji, opts && opts.force); }, 600);
+    }
+  }
+
   /** The day's emoji floating up from the bottom bar (on the day / a themed period). */
   function burst(emoji, force) {
     try { if (window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches) return; } catch (_) {}
@@ -384,7 +549,7 @@
       if (Date.now() - last < BURST_GAP) return;
     }
     try { sessionStorage.setItem(BURST_KEY, String(Date.now())); } catch (_) {}
-    var bar = document.querySelector('.fab-footer');
+    var bar = document.querySelector('.fab-footer') || document.querySelector('#screen-board.active .fab-bar') || document.querySelector('.fab-bar');
     var r = bar && bar.getBoundingClientRect();
     var vw = window.innerWidth, vh = window.innerHeight;
     var left = r && r.width ? r.left : 0, width = r && r.width ? r.width : vw;
@@ -505,5 +670,6 @@
   }
 
   BB.awareness = { current: currentHere, cardHtml: cardHtml, mountHome: mountHome, boardHtml: boardHtml, DAYS: DAYS, burst: burst,
-    openPreview: openPreview, clearPreview: function () { previewClear(); refresh(); } };
+    openPreview: openPreview, clearPreview: function () { previewClear(); refresh(); },
+    mountBoard: mountBoard, openSettings: openSettings, settingsStatus: settingsStatus, isOff: isOff, setOff: setOff };
 })(typeof window !== 'undefined' ? window : this);

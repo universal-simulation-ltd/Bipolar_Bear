@@ -2267,7 +2267,13 @@
 // v464: Bear dock: the click after letting go of a held button is swallowed
 //   however long it was held or dragged (a 2.5 s hold, or a slow drag, used to
 //   open the button under the finger). Refresh precached fab.js.
-const CACHE_NAME = 'bipolarbear-v464';
+// v465: Event themes (James, 2026-12-12): the board wears the day's colours
+//   behind the posts, its logo emoji and the burst, like Bear's home; anyone can
+//   turn a theme off for good ("Turn off this theme" on the card, or the Event
+//   themes sheet in the board's menu and Bear's home settings, bbAwareThemeOff).
+//   Refresh precached js/shared/awareness.js, js/shared/i18n-awareness.js,
+//   js/anonymous.js, anonymous.html, index.html, js/index.js.
+const CACHE_NAME = 'bipolarbear-v465';
 
 /**
  * Files that should be available offline. Each entry is precached on `install`.

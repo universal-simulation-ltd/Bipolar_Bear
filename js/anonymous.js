@@ -487,6 +487,8 @@ function showScreen(id) {
   document.getElementById('app-shell').style.opacity = '1';
   // The logo fit can only be measured once the board screen is laid out.
   if (id === 'board') requestAnimationFrame(_fitBoardLogo);
+  // The day's theme (colours behind the posts, logo emoji, burst), as on Bipolar Bear's home.
+  if (id === 'board' && window.BB && BB.awareness && BB.awareness.mountBoard) BB.awareness.mountBoard();
 }
 
 async function boot(user) {
@@ -1072,6 +1074,8 @@ if (_darkQuery) {
 }
 applyTheme();
 function _paintThemeStatus() {
+  const ev = document.getElementById('ms-events-status');
+  if (ev && window.BB && BB.awareness && BB.awareness.settingsStatus) ev.textContent = BB.awareness.settingsStatus();
   const el = document.getElementById('ms-theme-status');
   if (!el) return;
   const pref = _themePref();
@@ -8021,6 +8025,12 @@ function openMonikaSettings() {
 document.getElementById('ms-cancel').addEventListener('click', () => closeOv('ov-monika'));
 document.getElementById('ms-saved-btn').addEventListener('click', openSaved);
 document.getElementById('ms-theme-btn').addEventListener('click', cycleTheme);
+// Turning a theme off or back on redraws the feed, so the card goes or comes back at once.
+window._bbawBoardRedraw = () => { try { if (currentTab === 'general') renderPosts(assembleGeneralPosts(localPosts)); } catch (_) {} };
+// Event themes (Christmas, Halloween…): hide any of them on this device (James, 2026-12-12).
+document.getElementById('ms-events-btn').addEventListener('click', () => {
+  if (window.BB && BB.awareness && BB.awareness.openSettings) BB.awareness.openSettings(_paintThemeStatus);
+});
 // About and the privacy explainer, off the bottom bar since 2026-11-20. Both
 // sheets come after the moniker sheet in the page, so they open on top of it.
 document.getElementById('ms-about-btn').addEventListener('click', openAbout);
