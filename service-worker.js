@@ -2284,7 +2284,11 @@
 // v468: Bear's home holds "You have 1 new message" back the first time the
 //   Bipolar Anonymous card is seen; it arrives on a later open or after 3 hours
 //   (James, 2026-12-12). Refresh precached js/index.js.
-const CACHE_NAME = 'bipolarbear-v468';
+// v469: Brain Exercises count down 10 minutes in the top bar, then close for
+//   12 hours with only Back to the app (James, 2026-12-12; was a suggested
+//   break with Carry on). Refresh precached js/shared/bear-arcade.js,
+//   js/shared/i18n.js.
+const CACHE_NAME = 'bipolarbear-v469';
 
 /**
  * Files that should be available offline. Each entry is precached on `install`.

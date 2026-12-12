@@ -11,9 +11,9 @@
  *     after sign-out clears the slots; a device that hid it or gave slot 3
  *     to something else isn't changed (negative controls);
  *   - opening shows the intro until Don't show this again is ticked;
- *   - 10 minutes of play pauses the game on a break card whose first button
- *     goes back to the app, and Carry on resumes; opening again inside the
- *     half hour asks first; after 23:00 opening suggests winding down;
+ *   - a 10-minute countdown in the top bar; when it runs out a break card
+ *     with only Back to the app, and the exercises stay closed for 12 hours
+ *     (2026-12-12); after 23:00 opening suggests winding down;
  *   - game over leads with Back to the app and shows no best score;
  *   - What's Missing?, Bear Spots and Same as Before? (replacing Self-care
  *     Catch, Stay Stable and Sleep Guard, 2026-12-12) score right answers.
@@ -173,7 +173,7 @@ console.log('The cards');
   await page.reload(); await page.waitForTimeout(1000);
   await openArcade(page);
   assert.match(await cardText(page), /Memory and concentration can be affected by bipolar and by some medicines/);
-  assert.match(await cardText(page), /After 10 minutes, or late at night/);
+  assert.match(await cardText(page), /You get 10 minutes of exercises, then they close for 12 hours/);
   assert.equal(await page.evaluate(() => getComputedStyle(document.querySelector('.bba-bottom')).visibility), 'hidden');
   await page.mouse.click(195, 300);
   assert.match(await cardText(page), /Exercises for your mind/);
@@ -187,42 +187,46 @@ console.log('The cards');
   assert.doesNotMatch(await cardText(page), /Exercises for your mind/);
   ok('Don\'t show this again goes straight to the game next time');
 
-  // 10 minutes: start just short of it.
-  await page.evaluate(() => { BB.arcade.close(); const d = JSON.parse(localStorage.getItem('bbArcade')); d.play = { secs: 598.5, at: Date.now(), warned: 0 }; localStorage.setItem('bbArcade', JSON.stringify(d)); });
+  // 10 minutes: start just short of it. The countdown shows what's left.
+  await page.evaluate(() => { BB.arcade.close(); const d = JSON.parse(localStorage.getItem('bbArcade')); d.play = { secs: 598.5, at: Date.now(), until: 0 }; localStorage.setItem('bbArcade', JSON.stringify(d)); });
   await openArcade(page);
+  assert.match(await page.evaluate(() => document.getElementById('bbaTime').textContent), /⏱ 0:0[12]/);
   await page.click('#bbaCard [data-act="play"]');
   await page.waitForFunction(() => /Time for a break/.test(document.getElementById('bbaCard').innerText), null, { timeout: 6000 });
-  assert.match(await cardText(page), /You've been at it for 10 minutes/);
+  assert.match(await cardText(page), /That's your 10 minutes/);
+  assert.match(await cardText(page), /Open again: /);
+  assert.equal(await page.evaluate(() => document.querySelectorAll('#bbaCard button').length), 1);
   assert.equal(await firstBtn(page), 'close');
-  ok('10 minutes of play pauses on a break card, Back to the app first');
-  await page.click('#bbaCard [data-act="play"]');
-  assert.equal(await cardText(page), '');
-  await page.waitForTimeout(800);
-  assert.equal(await cardText(page), '');
-  assert.equal(await page.evaluate(() => getComputedStyle(document.querySelector('.bba-bottom')).visibility), 'visible');
-  ok('Carry on resumes with Another game back, and the next break is 10 minutes later');
-  await page.evaluate(() => { BB.arcade.close(); const d = JSON.parse(localStorage.getItem('bbArcade')); d.play = { secs: 1199.5, at: Date.now(), warned: 1 }; localStorage.setItem('bbArcade', JSON.stringify(d)); });
-  await openArcade(page);
-  await page.click('#bbaCard [data-act="ready"]');
-  await page.click('#bbaCard [data-act="play"]');
-  await page.waitForFunction(() => /Time for a break/.test(document.getElementById('bbaCard').innerText), null, { timeout: 6000 });
+  assert.equal(await page.evaluate(() => getComputedStyle(document.querySelector('.bba-bottom')).visibility), 'hidden');
+  assert.equal(await page.evaluate(() => document.getElementById('bbaTime').textContent), '⏱ 0:00');
+  const until = await page.evaluate(() => JSON.parse(localStorage.getItem('bbArcade')).play.until);
+  assert.ok(Math.abs(until - Date.now() - 12 * 3600 * 1000) < 60000);
+  ok('the countdown runs out on a break card with only Back to the app, and 12 hours are set');
+  await page.mouse.click(195, 700);
+  await page.keyboard.press('Enter');
+  assert.match(await cardText(page), /Time for a break/);
   await page.setViewportSize({ width: 844, height: 390 }); await page.waitForTimeout(300);
-  assert.match(await cardText(page), /in the last half hour/);
-  await page.click('#bbaCard [data-act="ready"]');
-  assert.match(await cardText(page), /▶ Start/);
+  assert.match(await cardText(page), /Time for a break/);
   await page.setViewportSize({ width: 390, height: 844 }); await page.waitForTimeout(300);
-  ok('turning the phone on a break card starts the game over behind an opening card (it can\'t sit idle)');
+  ok('tapping the board, a key or turning the phone can\'t get past it');
   await page.click('#bbaClose');
   await openArcade(page);
-  assert.match(await cardText(page), /in the last half hour/);
-  assert.equal(await firstBtn(page), 'close');
-  await page.click('#bbaCard [data-act="ready"]');
-  assert.match(await cardText(page), /▶ Start/);
-  ok('opening again inside the half hour asks first; Play anyway goes to the game');
-  await page.evaluate(() => { BB.arcade.close(); const d = JSON.parse(localStorage.getItem('bbArcade')); d.play.at = Date.now() - 31 * 60 * 1000; localStorage.setItem('bbArcade', JSON.stringify(d)); });
+  assert.match(await cardText(page), /Time for a break/);
+  assert.equal(await page.evaluate(() => document.querySelectorAll('#bbaCard button').length), 1);
+  ok('opening again inside the 12 hours shows the break card again');
+  await page.evaluate(() => { BB.arcade.close(); const d = JSON.parse(localStorage.getItem('bbArcade')); d.play.until = Date.now() - 1000; localStorage.setItem('bbArcade', JSON.stringify(d)); });
   await openArcade(page);
   assert.match(await cardText(page), /▶ Start/);
-  ok('after half an hour without play the count starts again (negative control)');
+  assert.equal(await page.evaluate(() => document.getElementById('bbaTime').textContent), '⏱ 10:00');
+  ok('after the 12 hours a fresh 10 minutes starts (negative control)');
+  await page.evaluate(() => { BB.arcade.close(); const d = JSON.parse(localStorage.getItem('bbArcade')); d.play = { secs: 300, at: Date.now() - 2 * 3600 * 1000, until: 0 }; localStorage.setItem('bbArcade', JSON.stringify(d)); });
+  await openArcade(page);
+  assert.equal(await page.evaluate(() => document.getElementById('bbaTime').textContent), '⏱ 5:00');
+  ok('a pause of two hours doesn\'t top the minutes back up');
+  await page.evaluate(() => { BB.arcade.close(); const d = JSON.parse(localStorage.getItem('bbArcade')); d.play = { secs: 300, at: Date.now() - 13 * 3600 * 1000, until: 0 }; localStorage.setItem('bbArcade', JSON.stringify(d)); });
+  await openArcade(page);
+  assert.equal(await page.evaluate(() => document.getElementById('bbaTime').textContent), '⏱ 10:00');
+  ok('12 hours without play starts a fresh 10 minutes');
 
   // Game over: Bear Says with Math.random pinned so the sequence is pad 2; tap pad 0.
   await page.evaluate(() => { BB.arcade.close(); const d = JSON.parse(localStorage.getItem('bbArcade')); d.last = 'spots'; localStorage.setItem('bbArcade', JSON.stringify(d)); window.__rnd = Math.random; Math.random = () => 0.5; });

@@ -34,11 +34,15 @@
  *   - opening shows what the games are for (memory and attention, which
  *     bipolar and some medicines can affect; no claim that they treat or
  *     improve anything) until "Don't show this again" is ticked;
- *   - every 10 minutes of play (`LIMIT`, playing time only, across games and
- *     reopenings, forgotten after `REST_MS` without play) the game pauses on
- *     a break card; opening again inside that window asks first; between
- *     23:00 and 05:00 (`_late()`) opening suggests winding down. Each of these
- *     has Back to the app first and lets you carry on.
+ *   - a 10-minute allowance (`LIMIT`, playing time only, across games and
+ *     reopenings) counts down in the top bar (`#bbaTime`). When it runs out
+ *     the game stops on a break card with only Back to the app, and the
+ *     exercises stay closed for 12 hours (`LOCK_MS`, `play.until`; James,
+ *     2026-12-12, replacing the old suggested break with Carry on). Opening
+ *     inside those 12 hours shows when they open again. Unused minutes are
+ *     forgotten after 12 hours without play, so a pause can't top them up.
+ *     Between 23:00 and 05:00 (`_late()`) opening still only suggests
+ *     winding down, with Start anyway.
  *   - the dock no longer has it by default (fab.js `auto: false`); devices
  *     that had played or written a journal entry keep it (fab.js
  *     `_markArcadeDock` / `_isAuto`).
@@ -53,7 +57,7 @@
  * when the dock's hide links went (hold 🕹️ on the dock to hide it instead).
  *
  * localStorage: `bbArcade` = `{"last":"says","intro":"off","play":{"secs":312,
- * "at":1796977896000,"warned":0},"dock":"kept"}` — device-only, never
+ * "at":1796977896000,"until":0},"dock":"kept"}` — device-only, never
  * synced; cleared on the full reset lists. Old copies may still hold `best`;
  * it's dropped on the next save.
  */
@@ -650,6 +654,8 @@
     .bba-top { display: flex; align-items: center; gap: 10px; padding: 6px 16px 10px; }
     .bba-title { flex: 1; font-weight: 800; font-size: 1.05em; color: #ff9500; letter-spacing: 0.04em;
       white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .bba-time { font-weight: 700; font-size: 0.9em; color: #9d95bb; font-variant-numeric: tabular-nums; white-space: nowrap; }
+    .bba-time.low { color: #ff9500; }
     .bba-score { font-weight: 800; font-size: 1.25em; font-variant-numeric: tabular-nums; }
     .bba-btn { border: none; border-radius: 12px; font: inherit; font-weight: 800; cursor: pointer;
       -webkit-tap-highlight-color: transparent; }
@@ -693,8 +699,8 @@
   let def = null, game = null, state = 'ready', raf = 0, lastT = 0, W = 0, H = 0, shown = -1;
   /** Playing time towards the break (see the header), saved every few seconds. */
   const LIMIT = 10 * 60;
-  const REST_MS = 30 * 60 * 1000;
-  let play = { secs: 0, at: 0, warned: 0 }, savedSecs = 0;
+  const LOCK_MS = 12 * 60 * 60 * 1000;
+  let play = { secs: 0, at: 0, until: 0 }, savedSecs = 0, timeShown = -1;
   let opts = {}, returnFocus = null, pointerId = null;
 
   function _build() {
@@ -710,6 +716,7 @@
     root.innerHTML = `
       <div class="bba-top">
         <div class="bba-title" id="bbaTitle"></div>
+        <div class="bba-time" id="bbaTime" role="timer"></div>
         <div class="bba-score"><span id="bbaScore">0</span></div>
         <button type="button" class="bba-btn bba-x" id="bbaClose">✕</button>
       </div>
@@ -798,8 +805,26 @@
     scoreEl.textContent = String(game.score);
   }
 
-  /** Minutes played towards the break, for the cards. */
-  function _mins() { return Math.max(1, Math.round(play.secs / 60)); }
+  /** The countdown in the top bar, redrawn when the shown second changes. */
+  function _time() {
+    const left = Math.max(0, Math.ceil(LIMIT - play.secs));
+    if (left === timeShown) return;
+    timeShown = left;
+    const el = root.querySelector('#bbaTime');
+    el.textContent = '⏱ ' + Math.floor(left / 60) + ':' + String(left % 60).padStart(2, '0');
+    el.classList.toggle('low', left <= 60);
+    el.setAttribute('aria-label', _t('timeLeft', 'Time left'));
+  }
+
+  /** Inside the 12 hours after the allowance ran out. */
+  function _locked() { return play.until > Date.now(); }
+
+  /** When the exercises open again, in the app's language. */
+  function _when() {
+    const lang = (window.BB && BB.i18n && BB.i18n.getLang && BB.i18n.getLang()) || undefined;
+    try { return new Date(play.until).toLocaleString(lang, { weekday: 'short', hour: '2-digit', minute: '2-digit' }); }
+    catch (_) { return new Date(play.until).toLocaleString(undefined, { weekday: 'short', hour: '2-digit', minute: '2-digit' }); }
+  }
 
   /**
    * Show a card over the board, or hide it (no `kind`).
@@ -809,7 +834,7 @@
   function _card(kind) {
     if (!kind) { card.style.display = 'none'; bottomEl.style.visibility = ''; return; }
     card.style.display = '';
-    bottomEl.style.visibility = (kind === 'intro' || kind === 'late' || kind === 'rest' || kind === 'break') ? 'hidden' : '';
+    bottomEl.style.visibility = (kind === 'intro' || kind === 'late' || kind === 'locked') ? 'hidden' : '';
     const back = `<button type="button" class="bba-btn bba-go" data-act="close">${_t('back', '✓ Back to the app')}</button>`;
     let html;
     if (kind === 'ready') {
@@ -821,19 +846,18 @@
     } else if (kind === 'intro') {
       html = `<img src="images/moods/sm/stable.png" alt=""><h2>${_t('introTitle', '🧠 Exercises for your mind')}</h2>
         <p>${_t('introBody', 'Memory and concentration can be affected by bipolar and by some medicines. These short exercises give your memory and attention a workout.')}</p>
-        <p class="bba-note">${_t('introBreak', "After 10 minutes, or late at night, we'll suggest a break.")}</p>
+        <p class="bba-note">${_t('introBreak', 'You get 10 minutes of exercises, then they close for 12 hours.')}</p>
         <button type="button" class="bba-btn bba-go" data-act="ready">${_t('introGo', "▶ Let's start")}</button>
         <label class="bba-tick"><input type="checkbox" id="bbaIntroOff"> ${_t('introHide', "Don't show this again")}</label>`;
     } else if (kind === 'late') {
       html = `<img src="images/moods/sm/low.png" alt=""><h2>${_t('lateTitle', "🌙 It's late")}</h2>
         <p>${_t('lateBody', 'Screens late at night can make it harder to sleep, and good sleep helps keep your mood steady. How about winding down instead?')}</p>
         ${back}<div class="bba-links"><button type="button" class="bba-btn bba-link" data-act="ready">${_t('playAnyway', 'Start anyway')}</button></div>`;
-    } else if (kind === 'rest' || kind === 'break') {
-      const body = kind === 'rest'
-        ? _t('restBody', "You've spent {n} minutes on these in the last half hour. How about a break first?", { n: _mins() })
-        : _t('breakBody', "You've been at it for {n} minutes. Stretch, have a drink of water or rest your eyes for a while.", { n: _mins() });
-      html = `<img src="images/moods/sm/stable.png" alt=""><h2>${_t('breakTitle', '☕ Time for a break')}</h2><p>${body}</p>
-        ${back}<div class="bba-links"><button type="button" class="bba-btn bba-link" data-act="${kind === 'rest' ? 'ready' : 'play'}">${kind === 'rest' ? _t('playAnyway', 'Start anyway') : _t('resume', '▶ Carry on')}</button></div>`;
+    } else if (kind === 'locked') {
+      html = `<img src="images/moods/sm/stable.png" alt=""><h2>${_t('breakTitle', '☕ Time for a break')}</h2>
+        <p>${_t('lockBody', "That's your 10 minutes. Stretch, have a drink of water or rest your eyes.")}</p>
+        <p class="bba-note">${_t('lockAgain', 'Open again: {when}', { when: _when() })}</p>
+        ${back}`;
     } else {
       html = `<img src="images/moods/sm/stable.png" alt=""><h2>${_t('gameOver', 'Finished')}</h2>
         <div class="bba-big">${game.score}</div>
@@ -858,6 +882,7 @@
   }
 
   function _play() {
+    if (_locked()) return;
     if (state === 'ready' && game.start) game.start();
     state = 'playing';
     _card(null);
@@ -869,13 +894,16 @@
     _card('over');
   }
 
-  /** Load the play time, forgetting it after REST_MS without play. */
+  /**
+   * Load the play time. A finished 12-hour break, or 12 hours without play,
+   * starts a fresh allowance.
+   */
   function _loadPlay() {
-    const p = _load().play;
-    play = (p && Date.now() - (p.at || 0) < REST_MS)
-      ? { secs: +p.secs || 0, at: +p.at || 0, warned: +p.warned || 0 }
-      : { secs: 0, at: 0, warned: 0 };
+    const p = _load().play, now = Date.now();
+    const keep = p && (+p.until ? now < +p.until : now - (+p.at || 0) < LOCK_MS);
+    play = keep ? { secs: +p.secs || 0, at: +p.at || 0, until: +p.until || 0 } : { secs: 0, at: 0, until: 0 };
     savedSecs = play.secs;
+    timeShown = -1;
   }
   function _savePlay() {
     const d = _load();
@@ -895,15 +923,16 @@
     if (state === 'playing') {
       game.update(dt);
       _score();
-      play.secs += dt;
+      play.secs = Math.min(LIMIT, play.secs + dt);
       play.at = Date.now();
-      if (game.over) _finish();
-      else if (play.secs >= (play.warned + 1) * LIMIT) {
-        play.warned = Math.floor(play.secs / LIMIT);
+      _time();
+      if (play.secs >= LIMIT) {
+        play.until = play.at + LOCK_MS;
         _savePlay();
         state = 'break';
-        _card('break');
-      } else if (play.secs - savedSecs >= 5) _savePlay();
+        _card('locked');
+      } else if (game.over) _finish();
+      else if (play.secs - savedSecs >= 5) _savePlay();
     } else if (state === 'ready' && game.idle) {
       game.idle(dt);
     }
@@ -931,11 +960,9 @@
     if (!root || root.style.display === 'none') return;
     // A rotation or window resize changes the board, so the game starts over.
     // A notice or break card stays up: only the board behind it is redrawn.
-    // The game behind a break card starts over, so its card becomes the
-    // opening one (Play anyway leads to the new game's ready card).
     if (state === 'notice' || state === 'break') {
       _size(); game = def.make(W, H); shown = -1; _score();
-      if (state === 'break') { state = 'notice'; _card('rest'); }
+      if (state === 'break') state = 'notice';
       return;
     }
     _setup();
@@ -960,7 +987,8 @@
     window.addEventListener('resize', _onResize);
     _pick();
     _loadPlay();
-    const notice = _late() ? 'late' : play.secs >= LIMIT ? 'rest' : _load().intro !== 'off' ? 'intro' : null;
+    _time();
+    const notice = _locked() ? 'locked' : _late() ? 'late' : _load().intro !== 'off' ? 'intro' : null;
     if (notice) { state = 'notice'; _card(notice); }
     lastT = 0;
     if (!raf) raf = requestAnimationFrame(_frame);
