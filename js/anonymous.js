@@ -2261,6 +2261,8 @@ function setupMonika() {
     } catch (e) { /* network error — allow through */ }
     errEl.style.display = 'none';
     BB.storage.set('Anon_monika', monika);
+    // The "1 new message" Bear's home promised: a welcome once they reach the board.
+    BB.storage.set('Anon_welcomeOwed', '1');
     if (db) {
       const _mref = db.collection(BB_BRAND.collections.monikas).doc(monika.toLowerCase());
       _ensureAuthSession()
@@ -2812,6 +2814,42 @@ function _openDeepLinkedPost() {
   })();
 }
 
+// ─────────────────────────────────────────────────────────────────
+// The welcome message (James, 2026-12-12: Bear's home says "You have 1 new
+// message" on the Bipolar Anonymous card; "when they go to Bipolar Anonymous
+// and choose a moniker, then show them a message of welcome to the board").
+// Once, straight after the first moniker (bbAnon_welcomeOwed).
+// ─────────────────────────────────────────────────────────────────
+function openWelcomeMessage() {
+  if (BB.storage.get('Anon_welcomeOwed') !== '1' || document.getElementById('ov-welcome-msg')) return;
+  BB.storage.remove('Anon_welcomeOwed');
+  const name = BB.storage.get('Anon_monika') || '';
+  const ov = document.createElement('div');
+  ov.id = 'ov-welcome-msg';
+  ov.className = 'overlay';
+  ov.setAttribute('role', 'dialog');
+  ov.setAttribute('aria-modal', 'true');
+  ov.setAttribute('aria-labelledby', 'welcome-msg-title');
+  ov.innerHTML = `<div class="sheet welcome-msg">
+    <div class="welcome-msg-pill">${esc(_wt('anon.ux.welcomePill'))}</div>
+    <div class="welcome-msg-from"><img src="icons/AppIcon_anonymous.png" alt=""><span>${esc(_wt('anon.ux.welcomeFrom'))}</span></div>
+    <div class="sheet-title" id="welcome-msg-title">${esc(_wt('anon.ux.welcomeTitle', { name }))}</div>
+    <p class="welcome-msg-body">${esc(_wt('anon.ux.welcomeBody'))}</p>
+    <button type="button" class="btn-primary" id="welcome-msg-hello">${esc(_wt('anon.ux.welcomeHello'))}</button>
+    <button type="button" class="btn-secondary" id="welcome-msg-look">${esc(_wt('anon.ux.welcomeLook'))}</button>
+  </div>`;
+  document.body.appendChild(ov);
+  const close = () => { ov.remove(); };
+  ov.addEventListener('click', e => { if (e.target === ov) close(); });
+  ov.querySelector('#welcome-msg-look').onclick = close;
+  ov.querySelector('#welcome-msg-hello').onclick = () => {
+    close();
+    try { if (currentTab !== 'general') setTab('general'); } catch (_) {}
+    document.getElementById('fab-compose')?.click();
+  };
+  _haptic();
+}
+
 function initBoard() {
   _openDeepLinkedPost();
   _countUseDay();
@@ -2839,6 +2877,7 @@ function initBoard() {
     bindLongPress(document.getElementById('post-list'), '.post-card');
     _boardSetupDone = true;
   }
+  if (BB.storage.get('Anon_welcomeOwed') === '1') setTimeout(openWelcomeMessage, 700);
   // Fire-and-forget; openThread/send await the same memoised promise. The
   // community-size read and the one-time self-count both need the auth session
   // Firestore rules expect, so they chain off it rather than racing it.

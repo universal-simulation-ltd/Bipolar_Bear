@@ -322,17 +322,31 @@ if (window.BB && BB.userCount && BB.userCount.suite) {
        * lands) the badge is left as-is rather than counted, because without it
        * every one of the user's own posts would read as somebody else's.
        */
+      /**
+       * Never been in Bipolar Anonymous: the card says "You have 1 new message"
+       * (James, 2026-12-12), and the welcome message is waiting for them on the
+       * board once they choose a moniker (openWelcomeMessage, js/anonymous.js).
+       */
+      function _showAnonNewMsg(badge) {
+        badge = badge || document.getElementById('anonMessagesBadge');
+        if (!badge) return;
+        badge.textContent = _tr('home.anonNewMsg', '✉️ You have 1 new message');
+        badge.classList.add('anon-newmsg');
+        badge.removeAttribute('aria-label'); badge.removeAttribute('title');
+        _revealBadge(badge, 'block');
+      }
+      window._showAnonNewMsg = _showAnonNewMsg;
       function _refreshAnonMessagesBadge() {
         const _badge = document.getElementById('anonMessagesBadge');
         if (!_badge) return;
+        _badge.classList.remove('anon-newmsg');
         const _lastVisit = parseInt(BB.storage.get('AnonLastVisit') || '0', 10);
         if (!_lastVisit) {
           // Never opened the board — nothing has been read, so the tick stays
           // inactive (unless they've posted today; _refreshAnonTick decides).
           BB.storage.set('Anon_allRead', '0');
           if (window._refreshAnonTick) window._refreshAnonTick();
-          _badge.textContent = _tr('home.anonTapJoin', '💬 Tap to join the community');
-          _badge.removeAttribute('aria-label'); _badge.removeAttribute('title');
+          _showAnonNewMsg(_badge);
           _revealBadge(_badge, 'block');
           return;
         }
@@ -444,8 +458,10 @@ if (window.BB && BB.userCount && BB.userCount.suite) {
           if (currentUser) {
             anonBtn.classList.remove('locked');
             if (anonNote) anonNote.style.display = 'none';
-            // New messages badge — only if they've verified for Anonymous
+            // New messages badge — only if they've verified for Anonymous;
+            // not joined yet, the card says they have a new message (the welcome).
             if (BB.storage.get('Anon_verified') === 'true') _refreshAnonMessagesBadge();
+            else if (!BB.storage.get('Anon_monika')) _showAnonNewMsg();
           } else {
             anonBtn.classList.add('locked');
             if (anonNote) anonNote.style.display = 'block';

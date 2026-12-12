@@ -1048,3 +1048,7 @@
 @media (min-width: 768px) and (max-width: 919px) {
   #iphone-frame { width: 100%; }
 }
+
+/* Bipolar Anonymous card, never visited: "You have 1 new message" (2026-12-12). */
+#anonMessagesBadge.anon-newmsg { font-weight: 700; color: var(--brand-ink, #c25e00); }
+#anonMessagesBadge.anon-newmsg::before { content: ''; display: inline-block; width: 8px; height: 8px; margin-right: 6px; border-radius: 50%; background: #e03131; vertical-align: 1px; }

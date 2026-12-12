@@ -1423,3 +1423,11 @@
     @keyframes sheet-nudge { 0%,100% { transform: translateY(0); } 30% { transform: translateY(-10px); } 60% { transform: translateY(4px); } }
     .sheet.sheet-nudge { animation: sheet-nudge .35s ease-out; }
     @media (prefers-reduced-motion: reduce) { .sheet.sheet-nudge { animation: none; } }
+
+/* The welcome message after the first moniker (2026-12-12). */
+.sheet.welcome-msg { text-align: center; }
+.welcome-msg-pill { display: inline-block; margin: 0 auto 12px; padding: 4px 12px; border-radius: 999px; background: #e03131; color: #fff; font-weight: 800; font-size: 0.75rem; letter-spacing: .02em; }
+.welcome-msg-from { display: flex; align-items: center; justify-content: center; gap: 8px; color: var(--muted); font-size: 0.8125rem; font-weight: 600; margin-bottom: 8px; }
+.welcome-msg-from img { width: 26px; height: 26px; border-radius: 7px; }
+.welcome-msg-body { color: var(--dark); font-size: 0.9375rem; line-height: 1.5; margin: 6px 0 18px; }
+.sheet.welcome-msg .btn-secondary { margin-top: 8px; width: 100%; }

@@ -2276,7 +2276,12 @@
 // v466: Release Bipolar Bear 1.50 (build 72) and Bipolar Anonymous 1.48 (56): the
 //   store builds carry v460-v465 (memory exercises, board without Announcements,
 //   drafts kept, dock drag, event themes with an off switch).
-const CACHE_NAME = 'bipolarbear-v466';
+// v467: Bear's home says "You have 1 new message" on the Bipolar Anonymous card
+//   for someone who hasn't joined; their first moniker opens a welcome message on
+//   the board (James, 2026-12-12). Refresh precached js/index.js, css/index.css,
+//   js/anonymous.js, css/anonymous.css, js/shared/i18n.js. In Bear 1.50 (72) and
+//   Anonymous 1.48 (56).
+const CACHE_NAME = 'bipolarbear-v467';
 
 /**
  * Files that should be available offline. Each entry is precached on `install`.
