@@ -1418,3 +1418,8 @@
       .fab-bar .fab-btn-compose { width: 60px; height: 60px; font-size: 1.5rem; margin: -12px 4px -12px -14px; }
     }
     button.help-row.kit-row { width: 100%; border: none; cursor: pointer; text-align: left; font: inherit; }
+
+    /* A tap outside a post being written nudges the sheet instead of shutting it (2026-12-12). */
+    @keyframes sheet-nudge { 0%,100% { transform: translateY(0); } 30% { transform: translateY(-10px); } 60% { transform: translateY(4px); } }
+    .sheet.sheet-nudge { animation: sheet-nudge .35s ease-out; }
+    @media (prefers-reduced-motion: reduce) { .sheet.sheet-nudge { animation: none; } }

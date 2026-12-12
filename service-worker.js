@@ -2258,7 +2258,13 @@
 //   of 📖, and ✏️ as the big disc out of the pill's left end (James,
 //   2026-12-12). New features card updated. Refresh precached anonymous.html,
 //   css/anonymous.css, js/anonymous.js, js/shared/i18n.js.
-const CACHE_NAME = 'bipolarbear-v462';
+// v463: Bipolar Anonymous keeps the whole post being written (poll, ticks), a
+//   tap outside only nudges the sheet, a swipe down needs a longer pull, and
+//   closing says "Draft kept". Bear dock: hold and drag to move a button, drop
+//   it on "Remove from dock" just above the bar (Undo) (James, 2026-12-12).
+//   Refresh precached fab.js, js/anonymous.js, css/anonymous.css,
+//   js/shared/native-feel.js, js/shared/i18n.js.
+const CACHE_NAME = 'bipolarbear-v463';
 
 /**
  * Files that should be available offline. Each entry is precached on `install`.

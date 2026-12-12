@@ -727,6 +727,14 @@ document.querySelectorAll('.overlay').forEach(ov => {
   if (ov.id === 'ov-thread') return;
   ov.addEventListener('click', e => {
     if (e.target !== ov) return;
+    // A post being written isn't shut by a stray tap outside (2026-12-12):
+    // the sheet nudges; Cancel or a swipe down still close it, draft kept.
+    if (ov.id === 'ov-compose' && _draftHasWords(_composeDraftNow())) {
+      const sh = ov.querySelector('.sheet');
+      if (sh) { sh.classList.remove('sheet-nudge'); void sh.offsetWidth; sh.classList.add('sheet-nudge'); }
+      _haptic();
+      return;
+    }
     const via = _BACKDROP_VIA[ov.id] && document.getElementById(_BACKDROP_VIA[ov.id]);
     if (via) via.click(); else closeOv(ov.id);
   });
@@ -6645,11 +6653,10 @@ function setupFAB() {
     resetComposePhoto();
     resetComposeQuiet();
     resetComposeSong();
-    // A post you started and closed comes back (see _composeDraftKey).
-    const draft = _composeDrafts.get(_composeDraftKey()) || '';
-    document.getElementById('compose-ta').value = draft;
+    // A post you started and closed comes back, poll and all (see _composeDraftKey).
+    _restoreCompose(_composeDraftNow());
     { const cta = document.getElementById('compose-ta'); if (cta._updCount) cta._updCount(); }
-    document.getElementById('compose-post').disabled = !draft.trim();
+    document.getElementById('compose-post').disabled = !document.getElementById('compose-ta').value.trim();
     openOv('ov-compose');
     setTimeout(() => document.getElementById('compose-ta').focus(), 50);
   });
@@ -6670,13 +6677,61 @@ function setupFAB() {
 // disappeared"). In memory only, like comment drafts: nothing typed is stored
 // on the device. One per tab and mode, so a General post doesn't turn up as a
 // suggested announcement.
+// Since 2026-12-12 the WHOLE post is kept, not just its words (James: "I just
+// lost a poll I was mid writing"): the poll and its options, the admin's
+// announcement tick and its no-reactions / no-comments boxes. And with
+// something written the sheet is harder to shut by mistake: a tap outside
+// only nudges it, a swipe down needs a longer pull (native-feel's
+// data-nf-firm), and closing it says the draft is kept.
 const _composeDrafts = new Map();
 function _composeDraftKey() { return currentTab + ':' + composeMode(); }
-function _keepComposeDraft() {
+function _snapCompose() {
   const ta = document.getElementById('compose-ta');
-  if (!ta) return;
-  if (ta.value.trim()) _composeDrafts.set(_composeDraftKey(), ta.value);
+  const box = document.getElementById('compose-poll');
+  const poll = box && box.style.display !== 'none'
+    ? [...box.querySelectorAll('.poll-opt-input')].map(i => i.value) : null;
+  const chk = id => !!(document.getElementById(id) || {}).checked;
+  return { text: ta ? ta.value : '', poll, ann: chk('compose-as-ann'),
+           noReact: chk('compose-no-reactions'), noComm: chk('compose-no-comments') };
+}
+function _draftHasWords(d) {
+  return !!d && (!!(d.text || '').trim() || (!!d.poll && d.poll.some(v => (v || '').trim())));
+}
+function _keepComposeDraft() {
+  const ov = document.getElementById('ov-compose');
+  if (!document.getElementById('compose-ta')) return;
+  const d = _snapCompose();
+  if (_draftHasWords(d)) _composeDrafts.set(_composeDraftKey(), d);
   else _composeDrafts.delete(_composeDraftKey());
+  if (ov) ov.dataset.nfFirm = _draftHasWords(d) ? '1' : '';
+}
+function _composeDraftNow() { return _composeDrafts.get(_composeDraftKey()) || null; }
+// Put a kept draft back after the sheet's resets. Old drafts were plain text.
+function _restoreCompose(d) {
+  if (typeof d === 'string') d = { text: d };
+  d = d || { text: '' };
+  const ann = _composeAnnBox();
+  if (d.ann && ann && document.getElementById('compose-ann-row').style.display !== 'none') {
+    ann.checked = true;
+    resetComposePoll(); resetComposePhoto(); resetComposeQuiet(); resetComposeSong();
+  }
+  document.getElementById('compose-ta').value = d.text || '';
+  if (d.poll && document.getElementById('compose-poll-toggle').style.display !== 'none') {
+    const box = document.getElementById('compose-poll');
+    const opts = document.getElementById('compose-poll-opts');
+    const n = Math.min(POLL_MAX_OPTIONS, Math.max(2, d.poll.length));
+    opts.innerHTML = Array.from({ length: n }, (_, i) => _pollOptionInput(i)).join('');
+    opts.querySelectorAll('.poll-opt-input').forEach((inp, i) => { inp.value = d.poll[i] || ''; });
+    document.getElementById('compose-poll-more').style.display = n >= POLL_MAX_OPTIONS ? 'none' : '';
+    box.style.display = '';
+    document.getElementById('compose-poll-toggle').textContent = _wt('anon.ux.pollRemove');
+  }
+  const q = document.getElementById('compose-quiet');
+  if (q && q.style.display !== 'none') {
+    document.getElementById('compose-no-reactions').checked = !!d.noReact;
+    document.getElementById('compose-no-comments').checked = !!d.noComm;
+  }
+  _keepComposeDraft();
 }
 
 // 'suggest' when a member composes on the announcements tab — only the admin
@@ -7021,7 +7076,25 @@ function setupCompose() {
   const post = document.getElementById('compose-post');
 
   _bindTextCount(ta);
-  ta.addEventListener('input', () => { post.disabled = !ta.value.trim(); _keepComposeDraft(); });
+  ta.addEventListener('input', () => { post.disabled = !ta.value.trim(); });
+  // Every change in the sheet (words, poll options, ticks, adding a poll or
+  // an option) keeps the draft. Element handlers run first, so this sees the
+  // sheet as they left it.
+  {
+    const ov = document.getElementById('ov-compose');
+    ['input', 'change', 'click'].forEach(ev => ov.addEventListener(ev, e => {
+      // Post and Cancel close the sheet first: what's left in it then is no draft.
+      if ((ev === 'click' && e.target === ov) || ov.classList.contains('hidden')) return;
+      _keepComposeDraft();
+    }));
+    // Shutting it with something written: say it's kept, and where.
+    let wasOpen = false;
+    new MutationObserver(() => {
+      const open = !ov.classList.contains('hidden');
+      if (wasOpen && !open && _draftHasWords(_composeDraftNow())) showHint(_wt('anon.ux.draftKept'));
+      wasOpen = open;
+    }).observe(ov, { attributes: true, attributeFilter: ['class'] });
+  }
 
   document.getElementById('compose-cancel').addEventListener('click', () => closeOv('ov-compose'));
 
@@ -7054,6 +7127,7 @@ function setupCompose() {
     _posting = true;
     post.disabled = true;
     const draftKey = _composeDraftKey();
+    const sentDraft = _snapCompose();
     _composeDrafts.delete(draftKey);   // sent: ✏️ opens empty next time
     closeOv('ov-compose');
 
@@ -7061,7 +7135,7 @@ function setupCompose() {
     // review instead of onto the board.
     if (composeMode() === 'suggest') {
       // Not sent: the words wait under ✏️ for another go.
-      if (!(await submitSuggestion(text))) _composeDrafts.set(draftKey, text);
+      if (!(await submitSuggestion(text))) _composeDrafts.set(draftKey, sentDraft);
       _posting = false;
       return;
     }
@@ -7165,7 +7239,7 @@ function setupCompose() {
         _postImgUrls.delete(optimisticId);   // the picture stays attached for another go
         ta.value = text;
         if (ta._updCount) ta._updCount();
-        _composeDrafts.set(draftKey, text);
+        _composeDrafts.set(draftKey, sentDraft);
         post.disabled = false;
         openOv('ov-compose');
         _posting = false;

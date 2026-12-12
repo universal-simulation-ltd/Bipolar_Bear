@@ -428,7 +428,10 @@
     var S = s; s = null;
     if (S.lock !== 'y') return;
     var v = S.dy / Math.max(1, Date.now() - S.t0);
-    if (S.dy < 110 && v < 0.6) { springBack(S.c); return; }
+    // data-nf-firm (a sheet holding something half written, e.g. the board's
+    // post being composed): twice the pull, and a flick alone won't do.
+    var firm = S.ov.dataset && S.ov.dataset.nfFirm === '1';
+    if (firm ? (S.dy < 220) : (S.dy < 110 && v < 0.6)) { springBack(S.c); return; }
     // A sheet with pages (Settings): down goes back one page, not out.
     if (S.ov._nfBack && S.ov._nfBack()) { haptic(); springBack(S.c); return; }
     if (S.ov._nfClose) {

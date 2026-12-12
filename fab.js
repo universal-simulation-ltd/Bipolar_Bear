@@ -422,8 +422,29 @@
     }
     /* Hold to hide (James, 2026-10-20): no iOS callout or text selection on a held dock button. */
     #chatFab, #quickNoteFab, #coffeeFab, .feedback-fab, #reviewFab, #gameFab, .bb-extra-fab {
-      -webkit-touch-callout: none; -webkit-user-select: none; user-select: none;
+      -webkit-touch-callout: none; -webkit-user-select: none; user-select: none; touch-action: none;
     }
+    /* Hold and drag (2026-12-12): the picked-up button, the slot it would go to, Remove from dock and Undo. */
+    .bb-dock-lifted { z-index: 10060 !important; transition: none !important; box-shadow: 0 8px 24px rgba(0,0,0,0.28) !important; }
+    .bb-dock-target { outline: 2.5px dashed var(--brand-ink, #c25e00); outline-offset: 3px; }
+    #bbDockRemove {
+      position: fixed; left: 50%; bottom: calc(96px + max(env(safe-area-inset-bottom, 0px), var(--safe-area-inset-bottom, 0px)));
+      transform: translateX(-50%) translateY(12px); opacity: 0; pointer-events: none; z-index: 10055;
+      background: #fff; color: #b42318; border: 2px dashed rgba(180,35,24,0.55); border-radius: 999px;
+      padding: 10px 18px; font-weight: 700; font-size: 0.9em; white-space: nowrap;
+      box-shadow: 0 6px 20px rgba(0,0,0,0.18); transition: opacity .15s, transform .15s, background .15s;
+    }
+    #bbDockRemove.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+    #bbDockRemove.over { background: #b42318; color: #fff; border-style: solid; transform: translateX(-50%) scale(1.06); }
+    #bbDockToast {
+      position: fixed; left: 16px; right: 16px; bottom: calc(96px + max(env(safe-area-inset-bottom, 0px), var(--safe-area-inset-bottom, 0px)));
+      max-width: 420px; margin: 0 auto; z-index: 10050; display: flex; align-items: center; gap: 12px;
+      background: #212529; color: #fff; border-radius: 12px; padding: 10px 12px 10px 14px; font-size: 0.88em;
+      box-shadow: 0 6px 24px rgba(0,0,0,.3);
+    }
+    #bbDockToast span { flex: 1; }
+    #bbDockToast button { background: none; border: none; color: #ffb35c; font: inherit; font-weight: 700; cursor: pointer; padding: 4px 6px; }
+    @media (prefers-reduced-motion: reduce) { #bbDockRemove { transition: none; } }
     /* The feedback switch's real checkbox is invisible; ring its track instead. */
     #bbFbNotify:focus-visible + #bbFbNotifyTrack { outline: 3px solid var(--focus-ring, #1f5fbf); outline-offset: 2px; }
     .bb-feedback-modal {
@@ -922,8 +943,11 @@
   let _placedDefaults = new Set();
   /** Ids of the `auto` extras (🏠 Home) docked by default on the last run. */
   let _placedAutoExtras = new Set();
+  /** What each slot showed on the last run: {kind, id, el} or {kind: 'empty', el} (the + dot). */
+  let _slotItems = {};
 
   function _applyFabDock() {
+    _slotItems = {};
     const _fabsUnlocked = BB.storage.get('FabsUnlocked') === '1';
     const _footer = document.querySelector('.fab-footer');
 
@@ -1052,7 +1076,7 @@
       if (!_el) return;
       const _slot = _defaultSlotMap[_def.id];
       _el.style.display = _slot ? (_def.id === 'feedback' ? '' : 'flex') : 'none';
-      if (_slot) _el.style.left = _slotPos[_slot];
+      if (_slot) { _el.style.left = _slotPos[_slot]; _slotItems[_slot] = { kind: 'default', id: _def.id, el: _el }; }
     });
 
     // Hide all extras first, then show the assigned ones
@@ -1062,7 +1086,7 @@
         const _assigned = BB.storage.get('FabSlot_' + s);
         if (_assigned && _extraMap[_assigned]) {
           const _ef = document.getElementById(_extraMap[_assigned]);
-          if (_ef) { _ef.style.display = 'flex'; _ef.style.left = _slotPos[s]; }
+          if (_ef) { _ef.style.display = 'flex'; _ef.style.left = _slotPos[s]; _slotItems[s] = { kind: 'extra', id: _assigned, el: _ef }; }
         }
       }
     }
@@ -1081,6 +1105,7 @@
       _ef.style.display = 'flex';
       _ef.style.left = _slotPos[s];
       _slotOccupied[s] = true;
+      _slotItems[s] = { kind: 'extra', id: _ex.id, el: _ef };
       _placedAutoExtras.add(_ex.id);
     });
 
@@ -1097,6 +1122,7 @@
       const _hasExtra = _assigned && _extraMap[_assigned] && !_slotOccupied[s];
       _ph.style.display = (!_slotOccupied[s] && !_hasExtra) ? 'flex' : 'none';
       _ph.style.left = _slotPos[s];
+      if (_ph.style.display === 'flex') _slotItems[s] = { kind: 'empty', el: _ph };
     }
   }
   window._applyFabDock = _applyFabDock;
@@ -1280,46 +1306,181 @@
     if (item) _dockHoldOpen(item);
   };
 
+  // ── Hold and drag (James, 2026-12-12: "follow the global rules, tap and
+  // hold to reorganise and tap and drag to a small 'remove from dock' space
+  // to remove it (put it just above the dock so easy to reach)"). Holding a
+  // dock button picks it up and shows "Remove from dock" just above the bar;
+  // dropping it on another slot swaps the two (an empty + slot takes it),
+  // dropping it on Remove takes it off with an Undo. Held and let go without
+  // moving, it asks "Hide … from the dock?" as before (also right-click).
+  const _DOCK_KEYS = ['bbWaFabHidden', 'bbQuickNoteFabHidden', 'bbCoffeeFabHidden', 'bbFeedbackFabHidden', 'bbReviewFabHidden', 'bbGameFabHidden', 'bbHomeFabHidden'];
+  function _dockSnapshot() {
+    const snap = {};
+    for (let s = 1; s <= 4; s++) snap['bbFabSlot_' + s] = localStorage.getItem('bbFabSlot_' + s);
+    _DOCK_KEYS.forEach(k => { snap[k] = localStorage.getItem(k); });
+    return snap;
+  }
+  function _dockRestore(snap) {
+    Object.keys(snap).forEach(k => { if (snap[k] == null) localStorage.removeItem(k); else localStorage.setItem(k, snap[k]); });
+    _applyFabDock();
+    _syncFabsToFirestore();
+  }
+  function _slotOfItem(item) {
+    for (let s = 1; s <= 4; s++) { const it = _slotItems[s]; if (it && it.kind === item.kind && it.id === item.id) return s; }
+    return null;
+  }
+  /** Move `item` to slot `to`; whatever was there takes the slot it left. */
+  function _dockMove(item, to) {
+    const from = _slotOfItem(item);
+    if (!from || from === to) return false;
+    const other = _slotItems[to] && _slotItems[to].kind !== 'empty' ? _slotItems[to] : null;
+    for (let s = 1; s <= 4; s++) {
+      const v = BB.storage.get('FabSlot_' + s);
+      if (v === item.id || (other && v === other.id)) BB.storage.remove('FabSlot_' + s);
+    }
+    BB.storage.set('FabSlot_' + to, item.id);
+    if (other) BB.storage.set('FabSlot_' + from, other.id);
+    _applyFabDock();
+    _syncFabsToFirestore();
+    return true;
+  }
+  window._dockMove = function (id, to) {
+    for (let s = 1; s <= 4; s++) { const it = _slotItems[s]; if (it && it.id === id) return _dockMove(it, to); }
+    return false;
+  };
+  function _dockRemove(item) {
+    const snap = _dockSnapshot();
+    if (item.kind === 'extra') window._hideExtraFab(item.id);
+    else window._showHidePermanently(_DEF_HIDE[item.id]);
+    const def = _dockItemDef(item);
+    const name = _bbT('fab.picker.' + item.id + 'Label', def.label);
+    _dockToast(_bbT('fab.dockHold.removed', name + ' removed from the dock', { name }), () => _dockRestore(snap));
+  }
+  window._dockRemove = function (id) {
+    for (let s = 1; s <= 4; s++) { const it = _slotItems[s]; if (it && it.id === id) return _dockRemove(it); }
+  };
+  function _dockToast(text, undo) {
+    let el = document.getElementById('bbDockToast');
+    if (el) el.remove();
+    el = document.createElement('div');
+    el.id = 'bbDockToast';
+    el.setAttribute('role', 'status');
+    const span = document.createElement('span');
+    span.textContent = text;
+    el.appendChild(span);
+    const b = document.createElement('button');
+    b.type = 'button';
+    b.textContent = _bbT('common.undo', 'Undo');
+    b.onclick = () => { el.remove(); undo(); };
+    el.appendChild(b);
+    document.body.appendChild(el);
+    setTimeout(() => { if (el.isConnected) el.remove(); }, 6000);
+  }
+  function _dockZone() {
+    let z = document.getElementById('bbDockRemove');
+    if (!z) {
+      z = document.createElement('div');
+      z.id = 'bbDockRemove';
+      z.setAttribute('aria-hidden', 'true');
+      document.body.appendChild(z);
+    }
+    z.textContent = '🗑️ ' + _bbT('fab.dockHold.remove', 'Remove from dock');
+    return z;
+  }
+  function _slotCentres() {
+    const c = {};
+    for (let s = 1; s <= 4; s++) {
+      const it = _slotItems[s];
+      if (!it || !it.el) continue;
+      const r = it.el.getBoundingClientRect();
+      if (r.width) c[s] = r.left + r.width / 2;
+    }
+    return c;
+  }
+
   (function () {
-    let timer = null, start = null, fired = 0;
-    const cancel = () => { if (timer) { clearTimeout(timer); timer = null; } start = null; };
+    let timer = null, start = null, fired = 0, drag = null;
+    const cancel = () => { if (timer) { clearTimeout(timer); timer = null; } if (!drag) start = null; };
+    function endDrag(drop) {
+      const d = drag; drag = null; start = null;
+      if (!d) return;
+      d.btn.classList.remove('bb-dock-lifted');
+      d.btn.style.transform = '';
+      if (d.target && d.target.el) d.target.el.classList.remove('bb-dock-target');
+      const z = document.getElementById('bbDockRemove');
+      const overZone = z && z.classList.contains('over');
+      if (z) z.classList.remove('show', 'over');
+      if (!drop) return;
+      if (!d.moved) { _dockHoldOpen(d.item); return; }
+      if (overZone) { try { if (BB.nf && BB.nf.haptic) BB.nf.haptic('medium'); } catch (_) {} _dockRemove(d.item); return; }
+      if (d.slot && d.slot !== d.from) { try { if (BB.nf && BB.nf.haptic) BB.nf.haptic('light'); } catch (_) {} _dockMove(d.item, d.slot); }
+    }
     document.addEventListener('pointerdown', e => {
       fired = 0; // a new press: only the release of a hold is swallowed
-      if (e.button) return;
+      if (e.button || drag) return;
       const item = _dockItemOf(e.target);
       if (!item) return;
       cancel();
       start = { x: e.clientX, y: e.clientY };
       timer = setTimeout(() => {
         timer = null;
+        if (BB.storage.get('FabsUnlocked') !== '1') return;
         fired = Date.now();
         try { if (BB.nf && BB.nf.haptic) BB.nf.haptic('medium'); } catch (_) {}
-        _dockHoldOpen(item);
+        const from = _slotOfItem(item);
+        drag = { item, btn: item.btn, from, slot: from, moved: false, target: null, centres: _slotCentres() };
+        item.btn.classList.add('bb-dock-lifted');
+        item.btn.style.transform = 'scale(1.18)';
+        _dockZone().classList.add('show');
       }, _HOLD_MS);
     }, true);
     document.addEventListener('pointermove', e => {
+      if (drag) {
+        e.preventDefault();
+        const dx = e.clientX - start.x, dy = e.clientY - start.y;
+        if (Math.hypot(dx, dy) > 10) drag.moved = true;
+        drag.btn.style.transform = 'translate(' + dx + 'px,' + dy + 'px) scale(1.18)';
+        const z = document.getElementById('bbDockRemove');
+        const r = z ? z.getBoundingClientRect() : null;
+        const over = !!r && e.clientX > r.left - 16 && e.clientX < r.right + 16 && e.clientY > r.top - 16 && e.clientY < r.bottom + 16;
+        if (z) z.classList.toggle('over', over);
+        let best = null, bd = Infinity;
+        if (!over) for (const k in drag.centres) { const dd = Math.abs(drag.centres[k] - e.clientX); if (dd < bd) { bd = dd; best = +k; } }
+        drag.slot = over ? null : best;
+        const t = best && best !== drag.from ? _slotItems[best] : null;
+        if (drag.target !== t) {
+          if (drag.target && drag.target.el) drag.target.el.classList.remove('bb-dock-target');
+          if (t && t.el) t.el.classList.add('bb-dock-target');
+          drag.target = t;
+        }
+        return;
+      }
       if (start && Math.hypot(e.clientX - start.x, e.clientY - start.y) > 10) cancel();
-    }, true);
-    ['pointerup', 'pointercancel'].forEach(t => document.addEventListener(t, cancel, true));
-    window.addEventListener('scroll', cancel, true);
+    }, { capture: true, passive: false });
+    document.addEventListener('pointerup', () => { if (drag) endDrag(true); else cancel(); }, true);
+    document.addEventListener('pointercancel', () => { if (drag) endDrag(false); else cancel(); }, true);
+    window.addEventListener('scroll', () => { if (!drag) cancel(); }, true);
     // The release after a hold is not a tap: it would open the button, or
     // land on the question's Cancel (now under the finger) and shut it.
     document.addEventListener('click', e => {
-      if (fired && Date.now() - fired < 1000) {
+      if (fired && Date.now() - fired < 1500) {
         e.preventDefault(); e.stopImmediatePropagation(); fired = 0;
       }
     }, true);
-    // Right-click / the long-press menu: the same question, never the browser's menu.
+    // Right-click / the long-press menu: the question, never the browser's menu.
     document.addEventListener('contextmenu', e => {
       const item = _dockItemOf(e.target);
       if (!item) return;
       e.preventDefault();
-      if (fired && Date.now() - fired < 1000) return;
+      if (fired && Date.now() - fired < 1500) return;
       cancel();
       _dockHoldOpen(item);
     }, true);
     document.addEventListener('keydown', e => {
-      if (e.key === 'Escape' && document.getElementById('bbDockHoldModal')?.classList.contains('open')) _dockHoldClose();
+      if (e.key === 'Escape') {
+        if (drag) endDrag(false);
+        else if (document.getElementById('bbDockHoldModal')?.classList.contains('open')) _dockHoldClose();
+      }
     });
   })();
 
@@ -1332,8 +1493,8 @@
     el.id = 'bbDockHoldHint';
     el.setAttribute('role', 'status');
     el.textContent = coarse
-      ? _bbT('fab.dockHold.hintTap', 'Tip: tap and hold a button on the dock to hide it.')
-      : _bbT('fab.dockHold.hintClick', 'Tip: click and hold (or right-click) a button on the dock to hide it.');
+      ? _bbT('fab.dockHold.hintTap', 'Tip: hold a button on the dock and drag it to move it, or onto Remove from dock to take it off.')
+      : _bbT('fab.dockHold.hintClick', 'Tip: hold a button on the dock and drag it to move it, or onto Remove from dock to take it off. Right-click to hide it.');
     el.style.cssText = 'position:fixed;left:16px;right:16px;bottom:calc(104px + env(safe-area-inset-bottom,0px));z-index:10050;max-width:420px;margin:0 auto;' +
       'background:#212529;color:#fff;border-radius:12px;padding:12px 14px;font-size:0.88em;line-height:1.4;text-align:center;box-shadow:0 6px 24px rgba(0,0,0,.3);cursor:pointer;';
     const gone = () => { el.remove(); };
