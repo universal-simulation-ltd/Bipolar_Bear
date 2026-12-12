@@ -98,6 +98,8 @@ async function drag(page, fromSel, to, { holdMs = 700 } = {}) {
   await page.mouse.up();
   await page.waitForTimeout(200);
 }
+// Within 3 px: a button the pointer still rests on has its hover scale.
+const near = (a, b) => assert.ok(a != null && b != null && Math.abs(a - b) <= 3, a + ' vs ' + b);
 const leftOf = (page, sel) => page.evaluate(s => { const el = document.querySelector(s); return el && getComputedStyle(el).display !== 'none' ? Math.round(el.getBoundingClientRect().left) : null; }, sel);
 
 // 🆘 slot 1, 🏠 slot 2, 📣 slot 4, and + in slot 3 (🧠 hidden: it docks itself on a device with entries).
@@ -123,13 +125,13 @@ console.log('Hold and drag');
   // Held and let go in place: the old question, nothing moved.
   assert.equal(await page.evaluate(() => !!document.querySelector('#bbDockHoldModal.open')), true);
   await page.click('#bbDockHoldCancel');
-  assert.equal(await leftOf(page, '#homeExtraFab'), homeL);
+  near(await leftOf(page, '#homeExtraFab'), homeL);
   ok('holding a button picks it up and shows "Remove from dock" just above the bar; let go in place, it asks as before');
 
   // Drag 🏠 onto 🆘: they swap.
   await drag(page, '#homeExtraFab', await centre(page, '#chatFab'));
-  assert.equal(await leftOf(page, '#homeExtraFab'), chatL);
-  assert.equal(await leftOf(page, '#chatFab'), homeL);
+  near(await leftOf(page, '#homeExtraFab'), chatL);
+  near(await leftOf(page, '#chatFab'), homeL);
   assert.equal(await page.evaluate(() => [localStorage.getItem('bbFabSlot_1'), localStorage.getItem('bbFabSlot_2')].join()), 'home,chat');
   assert.equal(await page.url().endsWith('/index.html'), true);
   ok('dragging 🏠 onto 🆘 swaps them, and the release opens neither');
@@ -137,7 +139,7 @@ console.log('Hold and drag');
   // Drag 🆘 to the empty + slot.
   const phL = await leftOf(page, '#fabPh3');
   await drag(page, '#chatFab', await centre(page, '#fabPh3'));
-  assert.equal(await leftOf(page, '#chatFab'), phL);
+  near(await leftOf(page, '#chatFab'), phL);
   assert.equal(await page.evaluate(() => localStorage.getItem('bbFabSlot_3')), 'chat');
   ok('dragging 🆘 onto an empty + slot moves it there');
 
@@ -211,8 +213,8 @@ console.log('On a phone (touch)');
   await tp('touchStart', a); await page.waitForTimeout(700);
   for (let i = 1; i <= 10; i++) await tp('touchMove', { x: a.x + (b.x - a.x) * i / 10, y: a.y + (b.y - a.y) * i / 10 });
   await tp('touchEnd'); await page.waitForTimeout(250);
-  assert.equal(await leftOf(page, '#homeExtraFab'), chatL);
-  assert.equal(await leftOf(page, '#chatFab'), homeL);
+  near(await leftOf(page, '#homeExtraFab'), chatL);
+  near(await leftOf(page, '#chatFab'), homeL);
   assert.equal(page.url().endsWith('/index.html'), true);
   ok('a finger held on 🏠 and dragged onto 🆘 swaps them');
   await ctx.close();
