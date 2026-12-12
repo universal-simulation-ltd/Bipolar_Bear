@@ -131,9 +131,23 @@ console.log('Bipolar Bear\'s home');
 {
   const { ctx, page } = await open('/index.html');
   await page.waitForFunction(() => typeof window._showAnonNewMsg === 'function', null, { timeout: 8000 });
-  await page.evaluate(() => window._showAnonNewMsg());
+  // First sight: not yet — the card just invites them, so it isn't a tutorial.
+  await page.evaluate(() => { localStorage.removeItem('bbAnonNewMsgFirstSeen'); sessionStorage.removeItem('bbAnonNewMsgFirstSession'); window._showAnonNewMsg(); });
   await page.waitForTimeout(600);
+  assert.equal(await page.textContent('#anonMessagesBadge'), '💬 Tap to join the community');
+  await page.evaluate(() => window._showAnonNewMsg());
+  assert.equal(await page.textContent('#anonMessagesBadge'), '💬 Tap to join the community');
+  ok('the first time the card is seen, and again in that same open: no message yet (negative control)');
+  // A later open of the app (a new session).
+  await page.evaluate(() => { sessionStorage.removeItem('bbAnonNewMsgFirstSession'); window._showAnonNewMsg(); });
   assert.equal(await page.textContent('#anonMessagesBadge'), '✉️ You have 1 new message');
+  ok('the next time the app is opened: "You have 1 new message"');
+  // Or three hours on, in the same open.
+  await page.evaluate(() => { sessionStorage.setItem('bbAnonNewMsgFirstSession', '1'); localStorage.setItem('bbAnonNewMsgFirstSeen', String(Date.now() - 2.9 * 3600e3)); window._showAnonNewMsg(); });
+  assert.equal(await page.textContent('#anonMessagesBadge'), '💬 Tap to join the community');
+  await page.evaluate(() => { localStorage.setItem('bbAnonNewMsgFirstSeen', String(Date.now() - 3.1 * 3600e3)); window._showAnonNewMsg(); });
+  assert.equal(await page.textContent('#anonMessagesBadge'), '✉️ You have 1 new message');
+  ok('or after 3 hours in the same open (not at 2.9)');
   assert.equal(await page.evaluate(() => document.getElementById('anonMessagesBadge').classList.contains('anon-newmsg')), true);
   ok('the Bipolar Anonymous card says "✉️ You have 1 new message"');
   await page.evaluate(() => { localStorage.setItem('bbLanguage', 'de'); BB.i18n.setLanguage('de'); window._showAnonNewMsg(); });

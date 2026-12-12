@@ -327,9 +327,35 @@ if (window.BB && BB.userCount && BB.userCount.suite) {
        * (James, 2026-12-12), and the welcome message is waiting for them on the
        * board once they choose a moniker (openWelcomeMessage, js/anonymous.js).
        */
+      // ⚠️ NOT THE FIRST TIME THEY SEE THE CARD (James, 2026-12-12: "have a
+      // delay ... so it doesn't look like a straight away tutorial ... the
+      // second time they open the app, or have a timer on it of a few hours").
+      // The first sighting is recorded (bbAnonNewMsgFirstSeen) and the card says
+      // "Tap to join the community" as before; the message arrives on a later
+      // open of the app (a new session) or once 3 hours have passed.
+      const ANON_NEWMSG_DELAY_MS = 3 * 60 * 60 * 1000;
+      function _anonNewMsgDue() {
+        const first = parseInt(BB.storage.get('AnonNewMsgFirstSeen') || '0', 10);
+        if (!first) {
+          BB.storage.set('AnonNewMsgFirstSeen', String(Date.now()));
+          try { sessionStorage.setItem('bbAnonNewMsgFirstSession', '1'); } catch (_) {}
+          return false;
+        }
+        let sameOpen = false;
+        try { sameOpen = sessionStorage.getItem('bbAnonNewMsgFirstSession') === '1'; } catch (_) {}
+        return !sameOpen || Date.now() - first >= ANON_NEWMSG_DELAY_MS;
+      }
+      window._anonNewMsgDue = _anonNewMsgDue;
       function _showAnonNewMsg(badge) {
         badge = badge || document.getElementById('anonMessagesBadge');
         if (!badge) return;
+        if (!_anonNewMsgDue()) {
+          badge.textContent = _tr('home.anonTapJoin', '💬 Tap to join the community');
+          badge.classList.remove('anon-newmsg');
+          badge.removeAttribute('aria-label'); badge.removeAttribute('title');
+          _revealBadge(badge, 'block');
+          return;
+        }
         badge.textContent = _tr('home.anonNewMsg', '✉️ You have 1 new message');
         badge.classList.add('anon-newmsg');
         badge.removeAttribute('aria-label'); badge.removeAttribute('title');

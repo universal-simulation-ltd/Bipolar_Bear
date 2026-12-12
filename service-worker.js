@@ -2281,7 +2281,10 @@
 //   the board (James, 2026-12-12). Refresh precached js/index.js, css/index.css,
 //   js/anonymous.js, css/anonymous.css, js/shared/i18n.js. In Bear 1.50 (72) and
 //   Anonymous 1.48 (56).
-const CACHE_NAME = 'bipolarbear-v467';
+// v468: Bear's home holds "You have 1 new message" back the first time the
+//   Bipolar Anonymous card is seen; it arrives on a later open or after 3 hours
+//   (James, 2026-12-12). Refresh precached js/index.js.
+const CACHE_NAME = 'bipolarbear-v468';
 
 /**
  * Files that should be available offline. Each entry is precached on `install`.
