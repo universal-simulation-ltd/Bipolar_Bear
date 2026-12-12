@@ -2245,7 +2245,9 @@
 //   New features sheet's 1.50 note thanks the member whose anonymous feedback
 //   started it. Refresh precached js/shared/bear-arcade.js, fab.js,
 //   js/shared/i18n.js, js/shared/whats-new.js.
-const CACHE_NAME = 'bipolarbear-v458';
+// v459: Release 1.50 (build 71; Android versionCode 71): _APP_VERSION 1.50 in
+//   brand-config.js, so the 1.50 New features note (Brain Exercises) shows.
+const CACHE_NAME = 'bipolarbear-v459';
 
 /**
  * Files that should be available offline. Each entry is precached on `install`.
