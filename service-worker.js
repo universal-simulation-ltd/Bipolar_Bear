@@ -2250,7 +2250,10 @@
 // v460: Brain Exercises: What's Missing? replaces Self-care Catch (James,
 //   2026-12-12: catching falling things didn't exercise memory). Refresh
 //   precached js/shared/bear-arcade.js, js/shared/i18n.js.
-const CACHE_NAME = 'bipolarbear-v460';
+// v461: Brain Exercises are all memory now: Bear Spots replaces Stay Stable and
+//   Same as Before? (n-back) replaces Sleep Guard (James, 2026-12-12). Refresh
+//   precached js/shared/bear-arcade.js, js/shared/i18n.js.
+const CACHE_NAME = 'bipolarbear-v461';
 
 /**
  * Files that should be available offline. Each entry is precached on `install`.

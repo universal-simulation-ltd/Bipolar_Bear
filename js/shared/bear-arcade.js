@@ -8,18 +8,17 @@
  * random game, never the one played last, drawn with the mood bears
  * (images/moods/sm/*) and the mood colours the journal uses:
  *
- *   balance — Stay Stable: hold to lift, let go to sink, while a growing mood
- *            swing and life events (☕ 🎉 ⚡ up, 🌧️ 🥀 📉 down, 💊 😴 calm) push
- *            the bear around a manic-to-depressed scale. Points for time in the
- *            green; too long at either extreme ends it. The bear's path draws a
- *            mood chart behind it.
+ *   spots  — Bear Spots: mood bears show on a grid for a moment; tap where
+ *            they were. One more each round (3 to 10), on a 3×3 to 5×5 grid.
+ *            Replaced Stay Stable on 2026-12-12.
  *   missing — What's Missing?: a few self-care things (💊 😴 💧 🥗 🚶 📔 🎧 …)
  *            show for a moment, then come back shuffled with one gone; pick it
  *            from four (the answer and three that were never there). One more
  *            each round, up to nine. Replaced Self-care Catch on 2026-12-12
  *            (James: catching falling things didn't exercise memory).
- *   sleep  — Sleep Guard: tap the things that would wake the sleeping bear
- *            (⏰ 📱 ☕ 🔔 💡 📺) before they reach it; 8 hours finishes a night.
+ *   nback  — Same as Before?: bedtime things one at a time; say whether each
+ *            matches the one before (two before after 10 answers). Self-paced.
+ *            Replaced Sleep Guard on 2026-12-12.
  *   says   — Bear Says: Simon with four mood bears; one more each round.
  *   pairs  — Mood Pairs: card-flip memory. A bear is lost only for a mismatch
  *            when the first card's partner had already been seen.
@@ -28,8 +27,8 @@
  *
  * Calmer since 2026-12-11. A member wrote that an app for bipolar people
  * shouldn't hold "a range of addictive casual games", and James agreed:
- *   - Bear Snake, Flappy Bear and Bear Bricks went; the six left are about
- *     moods and self-care, or memory;
+ *   - Bear Snake, Flappy Bear and Bear Bricks went; on 2026-12-12 Self-care
+ *     Catch, Stay Stable and Sleep Guard went too, so all six are memory tasks;
  *   - no best scores, no "New best!", and the game-over card's first button
  *     goes back to the app (Play again and Another game are smaller);
  *   - opening shows what the games are for (memory and attention, which
@@ -134,113 +133,80 @@
   const _clamp = (v, a, b) => Math.max(a, Math.min(b, v));
   const _rand = (a, b) => a + Math.random() * (b - a);
 
-  // ── Stay Stable ───────────────────────────────────────────────────────────
+  // ── Bear Spots ────────────────────────────────────────────────────────────
+  // Replaced Stay Stable on 2026-12-12 (James: "Same as stay stable", after
+  // Self-care Catch went for not exercising memory). Spatial memory.
 
-  function _balance(W, H) {
-    const s = H / 600;
-    // The mood scale, top to bottom, as fractions of the height.
-    const BANDS = [['manic', 0.14], ['elevated', 0.18], ['stable', 0.36], ['low', 0.18], ['depressed', 0.14]];
-    let edge = 0;
-    const bands = BANDS.map(b => { const top = edge * H; edge += b[1]; return { mood: b[0], top: top, bottom: edge * H }; });
-    const X = W * 0.32, R = 20 * s;
-    const LIFT = 820 * s, SINK = 620 * s, MAXV = 520 * s;
-    const PUSH = { up: ['☕', '🎉', '⚡'], down: ['🌧️', '🥀', '📉'], calm: ['💊', '😴'] };
-    let y = H / 2, vy = 0, t = 0, phase = 0, holding = false, calm = 0, steady = 1, inStable = 0, spawn = 1.2;
-    const events = [], trail = [];
+  function _spots(W, H) {
+    const s = Math.min(W / 360, H / 600);
+    let round = 0, lives = 3, mode = 'idle', timer = 0, showFor = 1, t = 0;
+    let dim = 3, cells = [], cell = 0, ox = 0, oy = 0, found = 0;
 
-    function bandAt(py) { return bands.find(b => py < b.bottom) || bands[bands.length - 1]; }
-    function speed() { return (140 + Math.min(t, 120) * 1.5) * s; }
-    function addEvent() {
-      const r = Math.random();
-      const kind = r < 0.2 ? 'calm' : r < 0.6 ? 'up' : 'down';
-      const list = PUSH[kind];
-      events.push({ x: W + 24 * s, y: _rand(0.08, 0.92) * H, kind: kind, ch: list[Math.floor(Math.random() * list.length)] });
+    function next() {
+      const n = Math.min(10, 3 + round);
+      dim = n <= 4 ? 3 : n <= 7 ? 4 : 5;
+      cell = Math.min((W - 32 * s) / dim, (H * 0.62) / dim);
+      ox = (W - cell * dim) / 2; oy = H * 0.2 + (H * 0.62 - cell * dim) / 2;
+      const idx = Array.from({ length: dim * dim }, (_, i) => i);
+      for (let i = idx.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [idx[i], idx[j]] = [idx[j], idx[i]]; }
+      const on = new Set(idx.slice(0, n));
+      cells = idx.map((_, i) => ({ bear: on.has(i) ? MOODS[Math.floor(Math.random() * 5)] : null, state: 'hidden' }));
+      found = 0;
+      showFor = Math.max(1.2, (1.0 + n * 0.35) * Math.pow(0.93, Math.max(0, round - 6)));
+      timer = showFor;
+      mode = 'show';
+      round++;
+    }
+    function tap(i) {
+      if (mode !== 'tap' || i < 0 || cells[i].state !== 'hidden') return;
+      if (cells[i].bear) {
+        cells[i].state = 'found'; found++; g.score++;
+        if (found === cells.filter(c => c.bear).length) { mode = 'pause'; timer = 0.9; }
+      } else {
+        cells[i].state = 'wrong'; lives--;
+        if (lives <= 0) { mode = 'end'; timer = 1.4; }
+      }
     }
 
     const g = {
       score: 0, over: false,
-      idle(dt) { t += dt * 0.25; y = H / 2 + Math.sin(t * 6) * 10 * s; },
-      start() { t = 0; phase = 0; },
+      idle(dt) { t += dt; },
+      start() { next(); },
       update(dt) {
         t += dt;
-        // A slow mood swing with a faster ripple on top. Both grow stronger and
-        // quicker the longer you play, until no one can hold it for ever.
-        const amp = Math.min(950, 140 + t * 9) * s * (calm > 0 ? 0.2 : 1);
-        phase += dt * (1 + Math.min(t, 150) / 120);
-        const swing = amp * Math.sin(phase * 0.85) + amp * 0.45 * Math.sin(phase * 2.2 + 1);
-        vy += ((holding ? -LIFT : SINK) * (calm > 0 ? 0.6 : 1) + swing) * dt;
-        vy *= 1 - Math.min(1, 1.6 * dt);
-        vy = _clamp(vy, -MAXV, MAXV);
-        y += vy * dt;
-        if (y < R) { y = R; vy = 0; }
-        if (y > H - R) { y = H - R; vy = 0; }
-        calm = Math.max(0, calm - dt);
-
-        const v = speed();
-        spawn -= dt;
-        if (spawn <= 0) { addEvent(); spawn = Math.max(0.55, 1.5 - t * 0.012) * _rand(0.7, 1.3); }
-        for (let i = events.length - 1; i >= 0; i--) {
-          const e = events[i];
-          e.x -= v * dt;
-          const dx = e.x - X, dy = e.y - y;
-          if (dx * dx + dy * dy < (R + 16 * s) * (R + 16 * s)) {
-            if (e.kind === 'calm') { calm = 3.5; vy *= 0.3; }
-            else vy += (e.kind === 'up' ? -1 : 1) * (380 + Math.min(t, 120) * 2) * s;
-            events.splice(i, 1);
-          } else if (e.x < -30 * s) {
-            events.splice(i, 1);
-          }
-        }
-        trail.forEach(p => { p[0] -= v * dt; });
-        trail.push([X, y]);
-        while (trail.length && trail[0][0] < 0) trail.shift();
-
-        const m = bandAt(y).mood;
-        if (m === 'stable') { inStable += dt; steady = Math.min(1, steady + dt / 6); }
-        else if (m === 'manic' || m === 'depressed') steady -= dt / 2.5;
-        g.score = Math.floor(inStable);
-        if (steady <= 0) { steady = 0; g.over = true; }
+        timer -= dt;
+        if (mode === 'show' && timer <= 0) mode = 'tap';
+        else if (mode === 'pause' && timer <= 0) next();
+        else if (mode === 'end' && timer <= 0) g.over = true;
       },
-      down() { holding = true; },
-      up() { holding = false; },
-      key(k) { if (k === ' ' || k === 'ArrowUp' || k === 'w' || k === 'W') { holding = true; return true; } return false; },
-      keyUp(k) { if (k === ' ' || k === 'ArrowUp' || k === 'w' || k === 'W') holding = false; },
+      down(x, y) {
+        const c = Math.floor((x - ox) / cell), r = Math.floor((y - oy) / cell);
+        if (c >= 0 && c < dim && r >= 0 && r < dim) tap(r * dim + c);
+      },
       draw(ctx) {
         ctx.fillStyle = BG; ctx.fillRect(0, 0, W, H);
-        bands.forEach(b => {
-          ctx.globalAlpha = b.mood === 'stable' ? 0.2 : 0.14;
-          ctx.fillStyle = COLORS[b.mood];
-          ctx.fillRect(0, b.top, W, b.bottom - b.top);
-          ctx.globalAlpha = 1;
-          _bear(ctx, b.mood, 16 * s, (b.top + b.bottom) / 2, 22 * s);
+        for (let i = 0; i < lives; i++) _bear(ctx, 'stable', 18 * s + i * 24 * s, 22 * s, 20 * s);
+        _text(ctx, _t('level', 'Level {n}', { n: Math.max(1, round) }), W - 12 * s, 22 * s, 13 * s, '#bdb6d6', 'right');
+        const title = mode === 'show' ? _t('spotsShow', 'Remember where they are…') : mode === 'tap' ? _t('spotsTap', 'Tap where they were') : '';
+        if (title) _text(ctx, title, W / 2, H * 0.12, 18 * s, mode === 'tap' ? COLORS.stable : '#f1edff');
+        if (mode === 'show') {
+          ctx.fillStyle = 'rgba(255,255,255,0.15)';
+          _rrect(ctx, W * 0.25, H * 0.16, W * 0.5, 6 * s, 3 * s); ctx.fill();
+          ctx.fillStyle = COLORS.elevated;
+          _rrect(ctx, W * 0.25, H * 0.16, W * 0.5 * Math.max(0, timer / showFor), 6 * s, 3 * s); ctx.fill();
+        }
+        const reveal = mode === 'show' || mode === 'end' || mode === 'pause';
+        cells.forEach((c, i) => {
+          const x = ox + (i % dim) * cell, y = oy + Math.floor(i / dim) * cell, pad = cell * 0.06;
+          ctx.fillStyle = c.state === 'wrong' ? 'rgba(255,68,68,0.35)' : '#1c1930';
+          _rrect(ctx, x + pad, y + pad, cell - pad * 2, cell - pad * 2, 12 * s); ctx.fill();
+          if (c.state === 'found') { ctx.lineWidth = 2; ctx.strokeStyle = COLORS.stable; ctx.stroke(); }
+          if (c.bear && (reveal || c.state === 'found')) {
+            ctx.globalAlpha = c.state === 'found' || mode === 'show' ? 1 : 0.45;
+            _bear(ctx, c.bear, x + cell / 2, y + cell / 2, cell * 0.72);
+            ctx.globalAlpha = 1;
+          }
         });
-        const st = bands[2];
-        ctx.strokeStyle = 'rgba(81,207,102,0.7)';
-        ctx.lineWidth = 2;
-        ctx.setLineDash([6 * s, 6 * s]);
-        ctx.beginPath(); ctx.moveTo(0, st.top); ctx.lineTo(W, st.top); ctx.moveTo(0, st.bottom); ctx.lineTo(W, st.bottom); ctx.stroke();
-        ctx.setLineDash([]);
-        if (trail.length > 1) {
-          ctx.strokeStyle = 'rgba(255,255,255,0.55)';
-          ctx.lineWidth = 3 * s;
-          ctx.lineJoin = 'round';
-          ctx.beginPath();
-          trail.forEach((p, i) => { if (i) ctx.lineTo(p[0], p[1]); else ctx.moveTo(p[0], p[1]); });
-          ctx.stroke();
-        }
-        events.forEach(e => _emoji(ctx, e.ch, e.x, e.y, 30 * s));
-        if (calm > 0) {
-          ctx.strokeStyle = 'rgba(81,207,102,' + (0.4 + 0.4 * Math.sin(t * 10)) + ')';
-          ctx.lineWidth = 3 * s;
-          ctx.beginPath(); ctx.arc(X, y, R * 1.45, 0, Math.PI * 2); ctx.stroke();
-        }
-        _bear(ctx, bandAt(y).mood, X, y, R * 2.5);
-        // Steadiness: drains at the extremes, refills in the green.
-        const bw = W * 0.34, bx = W - bw - 12 * s, by = 12 * s;
-        ctx.fillStyle = 'rgba(255,255,255,0.15)';
-        _rrect(ctx, bx, by, bw, 8 * s, 4 * s); ctx.fill();
-        ctx.fillStyle = steady > 0.35 ? COLORS.stable : COLORS.manic;
-        _rrect(ctx, bx, by, bw * steady, 8 * s, 4 * s); ctx.fill();
       },
     };
     return g;
@@ -339,98 +305,80 @@
     return g;
   }
 
-  // ── Sleep Guard ───────────────────────────────────────────────────────────
+  // ── Same as Before? ───────────────────────────────────────────────────────
+  // Replaced Sleep Guard on 2026-12-12 (James: "And maybe sleep guard too").
+  // An n-back working-memory task with bedtime things, at your own pace:
+  // one back for the first 10 answers, then two back.
 
-  function _sleep(W, H) {
+  function _nback(W, H) {
     const s = Math.min(W / 360, H / 600);
-    const WAKERS = ['⏰', '📱', '☕', '🔔', '💡', '📺'];
-    const cx = W / 2, cy = H * 0.56, BR = 36 * s, HOUR = 3.2, HIT = 34 * s;
-    const stars = Array.from({ length: 40 }, () => [Math.random() * W, Math.random() * H * 0.8, Math.random() * 6]);
-    let night = 1, hours = 0, lives = 3, speed = 55 * s, spawn = 1.2, t = 0, wake = 0, banner = 0;
-    const items = [], pops = [];
+    const ITEMS = ['😴', '🛁', '📖', '🌙', '🧸', '💡', '🎧', '🕯️'];
+    const bw = Math.min(150 * s, (W - 48 * s) / 2), bh = 64 * s, by = H * 0.78;
+    const bx = i => W / 2 + (i === 0 ? -bw - 8 * s : 8 * s);
+    let lives = 3, mode = 'idle', timer = 0, t = 0, answers = 0, flash = 0, flashOk = true, banner = 0;
+    const seq = [];
 
-    function addItem() {
-      if (Math.random() < 0.12) {
-        items.push({ sheep: true, ch: '🐑', x: -30 * s, y: _rand(0.12, 0.36) * H, vx: 70 * s, vy: 0 });
-        return;
-      }
-      const a = Math.random() * Math.PI * 2, d = Math.hypot(W, H) * 0.55;
-      const v = speed * _rand(0.8, 1.25);
-      items.push({ ch: WAKERS[Math.floor(Math.random() * WAKERS.length)], x: cx + Math.cos(a) * d, y: cy + Math.sin(a) * d,
-        vx: -Math.cos(a) * v, vy: -Math.sin(a) * v });
+    function back() { return answers < 10 ? 1 : 2; }
+    function add() {
+      const n = back();
+      const match = seq.length >= n && Math.random() < 0.35;
+      let ch;
+      if (match) ch = seq[seq.length - n];
+      else { do { ch = ITEMS[Math.floor(Math.random() * ITEMS.length)]; } while (seq.length >= n && ch === seq[seq.length - n]); }
+      seq.push(ch);
+      // Until there is something n back, the item just shows and moves on.
+      if (seq.length <= n) { mode = 'watch'; timer = 1.3; } else mode = 'ask';
+    }
+    function answer(same) {
+      if (mode !== 'ask') return;
+      const n = back(), truth = seq[seq.length - 1] === seq[seq.length - 1 - n];
+      flashOk = same === truth; flash = 0.5;
+      if (flashOk) g.score++; else lives--;
+      answers++;
+      if (lives <= 0) { mode = 'end'; timer = 1.2; return; }
+      if (answers === 10) { banner = 2; seq.length = 0; mode = 'gap'; timer = 2; return; }
+      mode = 'gap'; timer = 0.45;
     }
 
     const g = {
       score: 0, over: false,
       idle(dt) { t += dt; },
+      start() { add(); },
       update(dt) {
-        t += dt;
-        wake = Math.max(0, wake - dt);
-        pops.forEach(p => { p.t -= dt; p.y -= 40 * s * dt; });
-        while (pops.length && pops[0].t <= 0) pops.shift();
-        if (banner > 0) { banner -= dt; return; }
-        hours += dt / HOUR;
-        if (hours >= 8) {
-          banner = 1.8; items.length = 0; night++; hours = 0; speed *= 1.15;
-          g.score = (night - 1) * 8;
-          return;
-        }
-        g.score = Math.floor((night - 1) * 8 + hours);
-        spawn -= dt;
-        if (spawn <= 0) { addItem(); spawn = Math.max(0.4, 1.3 - night * 0.12 - hours * 0.03) * _rand(0.7, 1.3); }
-        for (let i = items.length - 1; i >= 0; i--) {
-          const it = items[i];
-          it.x += it.vx * dt; it.y += it.vy * dt;
-          if (it.sheep) { if (it.x > W + 30 * s) items.splice(i, 1); continue; }
-          if (Math.hypot(it.x - cx, it.y - cy) < BR + 8 * s) {
-            items.splice(i, 1);
-            lives--; wake = 1;
-            pops.push({ x: cx, y: cy - BR * 1.6, txt: '!', c: COLORS.manic, t: 0.8 });
-            if (lives <= 0) g.over = true;
-          }
-        }
+        t += dt; timer -= dt; flash = Math.max(0, flash - dt); banner = Math.max(0, banner - dt);
+        // A short blank between every two items, so a repeat still reads as a new one.
+        if (mode === 'watch' && timer <= 0) { mode = 'gap'; timer = 0.35; }
+        else if (mode === 'gap' && timer <= 0) add();
+        else if (mode === 'end' && timer <= 0) g.over = true;
       },
       down(x, y) {
-        let best = -1, bd = HIT;
-        items.forEach((it, i) => { const d = Math.hypot(it.x - x, it.y - y); if (d < bd) { bd = d; best = i; } });
-        if (best < 0) return;
-        const it = items.splice(best, 1)[0];
-        if (it.sheep) { hours = Math.min(7.99, hours + 0.5); pops.push({ x: it.x, y: it.y, txt: '+½', c: '#ffd43b', t: 0.8 }); }
-        else pops.push({ x: it.x, y: it.y, txt: '✓', c: COLORS.stable, t: 0.6 });
+        if (Math.abs(y - by) > bh / 2 + 6 * s) return;
+        for (let i = 0; i < 2; i++) if (x >= bx(i) && x <= bx(i) + bw) { answer(i === 0); return; }
+      },
+      key(k) {
+        if (k === '1' || k === 's' || k === 'S' || k === 'ArrowLeft') { answer(true); return true; }
+        if (k === '2' || k === 'd' || k === 'D' || k === 'ArrowRight') { answer(false); return true; }
+        return false;
       },
       draw(ctx) {
-        const sky = ctx.createLinearGradient(0, 0, 0, H);
-        sky.addColorStop(0, '#0d1030'); sky.addColorStop(1, BG);
-        ctx.fillStyle = sky; ctx.fillRect(0, 0, W, H);
-        stars.forEach(st => {
-          ctx.fillStyle = 'rgba(255,255,255,' + (0.35 + 0.35 * Math.sin(t * 1.5 + st[2])) + ')';
-          ctx.fillRect(st[0], st[1], 2, 2);
+        ctx.fillStyle = BG; ctx.fillRect(0, 0, W, H);
+        for (let i = 0; i < lives; i++) _bear(ctx, 'stable', 18 * s + i * 24 * s, 22 * s, 20 * s);
+        const n = back();
+        const q = banner > 0 ? _t('nbackNowTwo', 'Now: two before') : mode === 'watch' ? _t('nbackWatch', 'Remember this…')
+          : n === 1 ? _t('nbackOne', 'Same as the one before?') : _t('nbackTwo', 'Same as two before?');
+        _text(ctx, q, W / 2, H * 0.16, 18 * s, banner > 0 ? COLORS.elevated : '#f1edff');
+        const cur = seq[seq.length - 1];
+        const size = Math.min(W * 0.5, H * 0.3);
+        ctx.fillStyle = flash > 0 ? (flashOk ? 'rgba(81,207,102,0.25)' : 'rgba(255,68,68,0.3)') : '#1c1930';
+        _rrect(ctx, W / 2 - size / 2, H * 0.44 - size / 2, size, size, 24 * s); ctx.fill();
+        if (cur && mode !== 'gap') _emoji(ctx, cur, W / 2, H * 0.44, size * 0.55);
+        [_t('nbackSame', 'Same'), _t('nbackDiff', 'Different')].forEach((label, i) => {
+          ctx.globalAlpha = mode === 'ask' ? 1 : 0.35;
+          ctx.fillStyle = i === 0 ? COLORS.stable : '#2a2540';
+          _rrect(ctx, bx(i), by - bh / 2, bw, bh, 18 * s); ctx.fill();
+          _text(ctx, label, bx(i) + bw / 2, by, 18 * s, i === 0 ? BG : '#f1edff');
+          ctx.globalAlpha = 1;
         });
-        // The moon fills its ring as the night's 8 hours go by.
-        const mx = W - 44 * s, my = 46 * s;
-        ctx.fillStyle = '#ffe9a8';
-        ctx.beginPath(); ctx.arc(mx, my, 18 * s, 0, Math.PI * 2); ctx.fill();
-        ctx.fillStyle = '#0d1030';
-        ctx.beginPath(); ctx.arc(mx + 8 * s, my - 5 * s, 15 * s, 0, Math.PI * 2); ctx.fill();
-        ctx.strokeStyle = 'rgba(255,255,255,0.15)'; ctx.lineWidth = 4 * s;
-        ctx.beginPath(); ctx.arc(mx, my, 26 * s, 0, Math.PI * 2); ctx.stroke();
-        ctx.strokeStyle = '#ffd43b';
-        ctx.beginPath(); ctx.arc(mx, my, 26 * s, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * Math.min(1, hours / 8)); ctx.stroke();
-        for (let i = 0; i < lives; i++) _bear(ctx, 'stable', 18 * s + i * 24 * s, 20 * s, 20 * s);
-        _text(ctx, _t('night', 'Night {n}', { n: night }), 12 * s, 46 * s, 13 * s, '#bdb6d6', 'left');
-        ctx.fillStyle = 'rgba(132,94,247,0.18)';
-        ctx.beginPath(); ctx.arc(cx, cy, BR * 1.9, 0, Math.PI * 2); ctx.fill();
-        _bear(ctx, wake > 0 ? 'elevated' : 'stable', cx + (wake > 0 ? Math.sin(t * 50) * 3 * s : 0), cy, BR * 2.2);
-        if (wake <= 0) _emoji(ctx, '💤', cx + BR * 1.1, cy - BR * 1.1 - Math.sin(t * 2) * 5 * s, 24 * s);
-        items.forEach(it => {
-          if (!it.sheep) {
-            ctx.fillStyle = 'rgba(255,68,68,0.2)';
-            ctx.beginPath(); ctx.arc(it.x, it.y, 20 * s, 0, Math.PI * 2); ctx.fill();
-          }
-          _emoji(ctx, it.ch, it.x, it.y, 30 * s);
-        });
-        pops.forEach(p => { ctx.globalAlpha = Math.max(0, p.t / 0.8); _text(ctx, p.txt, p.x, p.y, 20 * s, p.c); ctx.globalAlpha = 1; });
-        if (banner > 0) _text(ctx, _t('nightDone', 'Night {n} slept 🌙', { n: night - 1 }), W / 2, H * 0.28, 20 * s, '#ffd43b');
       },
     };
     return g;
@@ -683,9 +631,9 @@
   }
 
   const GAMES = [
-    { id: 'balance', mood: 'stable',  make: _balance, name: () => _t('balance', 'Stay Stable'), how: () => _t('balanceHow', 'Hold to lift, let go to sink. Life pushes you up and down: keep the bear in the green as long as you can. 💊 and 😴 calm things down.') },
+    { id: 'spots',   mood: 'stable',  make: _spots,  name: () => _t('spots', 'Bear Spots'), how: () => _t('spotsHow', 'Bears appear on the grid for a moment. Tap where they were. One more each round.') },
     { id: 'missing', mood: 'low',     make: _missing, name: () => _t('missing', "What's Missing?"), how: () => _t('missingHow', "Remember the self-care things, then spot the one that's gone. One more each round.") },
-    { id: 'sleep',  mood: 'stable',   make: _sleep,  name: () => _t('sleep', 'Sleep Guard'), how: () => _t('sleepHow', 'Tap the things that keep the bear awake before they reach it. Sleep 8 hours to finish the night. Tap 🐑 for a bonus.') },
+    { id: 'nback',   mood: 'stable',  make: _nback,  name: () => _t('nback', 'Same as Before?'), how: () => _t('nbackHow', 'Bedtime things appear one at a time. Is each the same as the one before? Later, two before.') },
     { id: 'says',   mood: 'elevated', make: _says,   name: () => _t('says', 'Bear Says'), how: () => _t('saysHow', 'Watch the bears light up, then tap them in the same order. One more each round.') },
     { id: 'pairs',  mood: 'stable',   make: _pairs,  name: () => _t('pairs', 'Mood Pairs'), how: () => _t('pairsHow', "Turn the cards two at a time to find the pairs. You only lose a bear if you'd already seen the match.") },
     { id: 'week',   mood: 'low',      make: _week,   name: () => _t('week', 'Mood Week'), how: () => _t('weekHow', "Watch the week's moods, then fill them back in, in order. The weeks get longer.") },

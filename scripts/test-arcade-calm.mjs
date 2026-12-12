@@ -15,7 +15,8 @@
  *     goes back to the app, and Carry on resumes; opening again inside the
  *     half hour asks first; after 23:00 opening suggests winding down;
  *   - game over leads with Back to the app and shows no best score;
- *   - What's Missing? (Self-care Catch's replacement) scores the gone item.
+ *   - What's Missing?, Bear Spots and Same as Before? (replacing Self-care
+ *     Catch, Stay Stable and Sleep Guard, 2026-12-12) score right answers.
  *
  *   PLAYWRIGHT_MODULE=file:///…/node_modules/playwright/index.mjs node scripts/test-arcade-calm.mjs
  */
@@ -224,7 +225,7 @@ console.log('The cards');
   ok('after half an hour without play the count starts again (negative control)');
 
   // Game over: Bear Says with Math.random pinned so the sequence is pad 2; tap pad 0.
-  await page.evaluate(() => { BB.arcade.close(); const d = JSON.parse(localStorage.getItem('bbArcade')); d.last = 'balance'; localStorage.setItem('bbArcade', JSON.stringify(d)); window.__rnd = Math.random; Math.random = () => 0.5; });
+  await page.evaluate(() => { BB.arcade.close(); const d = JSON.parse(localStorage.getItem('bbArcade')); d.last = 'spots'; localStorage.setItem('bbArcade', JSON.stringify(d)); window.__rnd = Math.random; Math.random = () => 0.5; });
   await openArcade(page);
   assert.match(await page.evaluate(() => document.getElementById('bbaTitle').textContent), /🧠 Bear Says/);
   await page.click('#bbaCard [data-act="play"]');
@@ -244,7 +245,7 @@ console.log('The cards');
 
   // What's Missing? (replaced Self-care Catch, 2026-12-12). Math.random pinned
   // to 0 makes the first round 😴 💧 🥗 with 😴 gone, offered 4th of 🚶 📔 🎧 😴.
-  await page.evaluate(() => { const d = JSON.parse(localStorage.getItem('bbArcade')); d.last = 'balance'; localStorage.setItem('bbArcade', JSON.stringify(d)); Math.random = () => 0; });
+  await page.evaluate(() => { const d = JSON.parse(localStorage.getItem('bbArcade')); d.last = 'spots'; localStorage.setItem('bbArcade', JSON.stringify(d)); Math.random = () => 0; });
   await openArcade(page);
   assert.match(await page.evaluate(() => document.getElementById('bbaTitle').textContent), /🧠 What's Missing\?/);
   await page.click('#bbaCard [data-act="play"]');
@@ -258,6 +259,45 @@ console.log('The cards');
   await page.waitForTimeout(300);
   assert.equal(await page.evaluate(() => document.getElementById('bbaScore').textContent), '1');
   ok("What's Missing?: the gone item scores, and a pick while it's still showing doesn't (negative control)");
+  await page.evaluate(() => BB.arcade.close());
+
+  // Bear Spots (replaced Stay Stable). Math.random 0 puts the first 3 bears in cells 1, 2 and 3 of the 3×3.
+  const score = () => page.evaluate(() => document.getElementById('bbaScore').textContent);
+  await page.evaluate(() => { const d = JSON.parse(localStorage.getItem('bbArcade')); d.last = 'missing'; localStorage.setItem('bbArcade', JSON.stringify(d)); Math.random = () => 0; });
+  await openArcade(page);
+  assert.match(await page.evaluate(() => document.getElementById('bbaTitle').textContent), /🧠 Bear Spots/);
+  await page.click('#bbaCard [data-act="play"]');
+  await page.waitForTimeout(300);
+  await page.evaluate(() => { Math.random = window.__rnd; });
+  {
+    const b = await page.locator('#bbaStage').boundingBox();
+    const s = Math.min(b.width / 360, b.height / 600), cell = Math.min((b.width - 32 * s) / 3, (b.height * 0.62) / 3);
+    const ox = (b.width - cell * 3) / 2, oy = b.height * 0.2 + (b.height * 0.62 - cell * 3) / 2;
+    const at = i => page.mouse.click(b.x + ox + (i % 3 + 0.5) * cell, b.y + oy + (Math.floor(i / 3) + 0.5) * cell);
+    await at(1);
+    assert.equal(await score(), '0');
+    await page.waitForTimeout(2200);
+    await at(1); await at(2); await at(3);
+    await page.waitForTimeout(200);
+    assert.equal(await score(), '3');
+  }
+  ok('Bear Spots: tapping where the bears were scores, and a tap while they still show does not (negative control)');
+  await page.evaluate(() => BB.arcade.close());
+
+  // Same as Before? (replaced Sleep Guard). Math.random 0.25 picks it, shows 📖, then 📖 again.
+  await page.evaluate(() => { const d = JSON.parse(localStorage.getItem('bbArcade')); d.last = 'spots'; localStorage.setItem('bbArcade', JSON.stringify(d)); Math.random = () => 0.25; });
+  await openArcade(page);
+  assert.match(await page.evaluate(() => document.getElementById('bbaTitle').textContent), /🧠 Same as Before\?/);
+  await page.click('#bbaCard [data-act="play"]');
+  await page.keyboard.press('1');
+  await page.waitForTimeout(200);
+  assert.equal(await score(), '0');
+  await page.waitForTimeout(1900);
+  await page.evaluate(() => { Math.random = window.__rnd; });
+  await page.keyboard.press('1');
+  await page.waitForTimeout(200);
+  assert.equal(await score(), '1');
+  ok('Same as Before?: Same on a repeat scores, and an answer before there is anything to compare does not (negative control)');
   await page.evaluate(() => BB.arcade.close());
   await ctx.close();
 }
