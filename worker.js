@@ -107,6 +107,13 @@ export default {
   async fetch(request, env) {
     const url = new URL(request.url);
 
+    // Google Search Console's verification file, at its exact path (the
+    // assets store would 307 it to the address without .html).
+    if (url.pathname === '/google308c7af39ecfeead.html') {
+      return new Response('google-site-verification: google308c7af39ecfeead.html',
+        { headers: { 'Content-Type': 'text/html; charset=utf-8' } });
+    }
+
     if (url.pathname === '/' || url.pathname === '' || url.pathname === '/welcome') {
       const landing = HOST_LANDING_MAP[url.hostname] || DEFAULT_LANDING;
       const target = new URL(url);
