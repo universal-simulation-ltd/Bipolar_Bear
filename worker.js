@@ -114,11 +114,19 @@ export default {
       return env.ASSETS.fetch(new Request(target.toString(), request));
     }
 
-    const hostFiles = HOST_FILE_MAP[url.hostname];
-    if (hostFiles && hostFiles[url.pathname]) {
+    // robots.txt, sitemap.xml and llms.txt: the per-site copy where there is
+    // one, and a UTF-8 charset on the text files (llms.txt says UNI·SIM; a
+    // bare text/plain makes some browsers guess another encoding).
+    if (url.pathname === '/robots.txt' || url.pathname === '/sitemap.xml' || url.pathname === '/llms.txt') {
+      const hostFiles = HOST_FILE_MAP[url.hostname];
       const target = new URL(url);
-      target.pathname = hostFiles[url.pathname];
-      return env.ASSETS.fetch(new Request(target.toString(), request));
+      if (hostFiles && hostFiles[url.pathname]) target.pathname = hostFiles[url.pathname];
+      const res = await env.ASSETS.fetch(new Request(target.toString(), request));
+      const type = res.headers.get('content-type') || '';
+      if (!/^text\/plain/.test(type) || /charset/i.test(type)) return res;
+      const headers = new Headers(res.headers);
+      headers.set('content-type', 'text/plain; charset=utf-8');
+      return new Response(res.body, { status: res.status, headers });
     }
 
     // /index.html is the web app itself. Left to the asset binding, the
