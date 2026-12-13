@@ -32,7 +32,8 @@
  * Configured by wrangler.json. Two settings there are load-bearing — do not
  * remove them or this whole file becomes dead code:
  *   - assets.binding = "ASSETS"          — wires up env.ASSETS (used below).
- *   - assets.run_worker_first = ["/", "/welcome", "/index.html", "/version.json"]
+ *   - assets.run_worker_first = ["/", "/welcome", "/index.html", "/version.json",
+ *         "/robots.txt", "/sitemap.xml", "/llms.txt"]
  *         By default Cloudflare serves a matching static asset BEFORE the
  *         Worker, so `/` would resolve straight to index.html (the app) and
  *         `/welcome` straight to welcome.html (always the Bear page), and this
@@ -77,6 +78,24 @@ const HOST_LANDING_MAP = {
  */
 const DEFAULT_LANDING = '/welcome';
 
+/**
+ * Crawler files that differ per site. Both sites share one set of assets, so
+ * without this bipolaranonymous.app/robots.txt pointed search engines at the
+ * Bipolar Bear sitemap. Hosts not listed here get the files at their own path
+ * (robots.txt, sitemap.xml and llms.txt are Bipolar Bear's). Each path is in
+ * wrangler.json's run_worker_first, or the asset would be served before this
+ * Worker runs. The targets keep their extensions: html_handling only
+ * redirects .html requests.
+ */
+const HOST_FILE_MAP = {
+  'bipolaranonymous.app': {
+    '/robots.txt':  '/robots-anonymous.txt',
+    '/sitemap.xml': '/sitemap-anonymous.xml',
+    '/llms.txt':    '/llms-anonymous.txt',
+  },
+};
+HOST_FILE_MAP['www.bipolaranonymous.app'] = HOST_FILE_MAP['bipolaranonymous.app'];
+
 export default {
   /**
    * @param {Request} request    Incoming HTTP request.
@@ -92,6 +111,13 @@ export default {
       const landing = HOST_LANDING_MAP[url.hostname] || DEFAULT_LANDING;
       const target = new URL(url);
       target.pathname = landing;
+      return env.ASSETS.fetch(new Request(target.toString(), request));
+    }
+
+    const hostFiles = HOST_FILE_MAP[url.hostname];
+    if (hostFiles && hostFiles[url.pathname]) {
+      const target = new URL(url);
+      target.pathname = hostFiles[url.pathname];
       return env.ASSETS.fetch(new Request(target.toString(), request));
     }
 

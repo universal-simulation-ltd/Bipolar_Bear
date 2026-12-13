@@ -335,4 +335,23 @@
       if (a.getAttribute('href') === '#') e.preventDefault();
     });
   });
+
+  /* ──────────────── 7. The right button for the device ──────────────── */
+  // Android phones get Google Play first (iPhones already get the App Store
+  // first, the order in the HTML). On a computer neither store installs
+  // anything, so html.is-desktop turns the hero's web link into the main
+  // button (css/welcome.css). iPadOS reports itself as a Mac: touch points
+  // tell them apart.
+  var ua = navigator.userAgent || '';
+  var isAndroid = /Android/i.test(ua);
+  var isIOS = /iPhone|iPad|iPod/i.test(ua) ||
+    (/Macintosh/.test(ua) && navigator.maxTouchPoints > 1);
+  if (isAndroid) {
+    [].slice.call(document.querySelectorAll('.store-badges')).forEach(function (row) {
+      var play = row.querySelector('.store-badge[data-store^="googleplay"]');
+      if (play && row.firstElementChild !== play) row.insertBefore(play, row.firstElementChild);
+    });
+  } else if (!isIOS) {
+    document.documentElement.classList.add('is-desktop');
+  }
 })();

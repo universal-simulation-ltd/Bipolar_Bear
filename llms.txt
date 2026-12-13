@@ -1,0 +1,34 @@
+# Bipolar Bear
+
+> Bipolar Bear is a free, private mood journal and survival kit for people living with bipolar disorder, on iPhone, Android and the web. It is made by UNI·SIM (Universal Simulation Ltd), a company in the UK.
+
+## What it does
+
+- A daily journal: mood, energy, sleep, medication, anxiety and trackers you add yourself, with notes.
+- Charts and personalised insights over time, worked out on your device.
+- A survival kit: coping strategies, crisis contacts, medications, goals and memories in one place, plus a safety plan.
+- A PDF summary to share with your care team.
+- Optional: Bipolar Anonymous, an anonymous peer community for adults (18+), from inside the app.
+
+## Price and privacy
+
+- Free, with no ads. Data is never sold.
+- Journal entries are encrypted on your device before they leave it. In a Standard journal we keep a spare key so the journal opens on a new phone; in a Private journal only you can read it.
+- It works without an account, in which case the journal stays on your phone.
+- Languages: English, Spanish, French, German, Italian, Portuguese, Dutch, Polish, Swedish and Chinese (Simplified).
+
+## Not a medical device
+
+Bipolar Bear is a self-help tool. It is not a medical device, does not give medical advice and is not a crisis service. Anyone in crisis should contact their local emergency services or a crisis line.
+
+## Links
+
+- Website: https://www.bipolarbear.app/
+- Web app: https://www.bipolarbear.app/index.html
+- App Store: https://apps.apple.com/gb/app/bipolar-bear/id6766637453
+- Google Play: https://play.google.com/store/apps/details?id=com.bipolarbear.app
+- Privacy policy: https://www.bipolarbear.app/privacy
+- Companion app, Bipolar Anonymous: https://www.bipolaranonymous.app/
+- Contact: bipolar@unisim.co.uk
+- Founder: James Markey MBE, https://www.jamesmarkey.co.uk
+- Hosted by UNI·SIM: https://www.unisim.co.uk/

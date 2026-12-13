@@ -1,0 +1,33 @@
+# Bipolar Anonymous
+
+> Bipolar Anonymous is a free, anonymous peer community for adults (18+) living with bipolar disorder, on iPhone, Android and the web. Members post under a moniker they choose, never their real name. It is made by UNI·SIM (Universal Simulation Ltd), a company in the UK.
+
+## What it does
+
+- Post, reply and react; a daily discussion topic; polls.
+- A built-in wiki in plain language: medications, conditions, therapies, lifestyle, warning signs, hospital, workplace, pregnancy and a section for loved ones.
+- Moderated: members can report posts, mute people and send an SOS flag to the moderators. A post that reads like someone in crisis gets an automatic reply with crisis lines.
+- Optional automatic translation of posts for members reading in another language.
+
+## Price and privacy
+
+- Free, with no ads.
+- Your email is used only to send your sign-in code, and is deleted as soon as the code is used.
+- Posts show your moniker, carry no account ID and are not end-to-end encrypted. They are deleted after 7 days without activity.
+- Languages: English, Spanish, French, German, Italian, Portuguese, Dutch, Polish, Swedish and Chinese (Simplified).
+
+## Not a medical service
+
+Bipolar Anonymous is a peer-support community. It does not provide diagnosis, treatment or professional care and is not a crisis service. Anyone in crisis should contact their local emergency services or a crisis line.
+
+## Links
+
+- Website: https://www.bipolaranonymous.app/
+- Open the community in a browser: https://www.bipolaranonymous.app/anonymous
+- App Store: https://apps.apple.com/gb/app/bipolar-anonymous/id6768005853
+- Google Play: https://play.google.com/store/apps/details?id=com.bipolaranonymous.app
+- Privacy policy: https://www.bipolarbear.app/privacy
+- Companion app, Bipolar Bear (mood journal): https://www.bipolarbear.app/
+- Contact: bipolar@unisim.co.uk
+- Founder: James Markey MBE, https://www.jamesmarkey.co.uk
+- Hosted by UNI·SIM: https://www.unisim.co.uk/

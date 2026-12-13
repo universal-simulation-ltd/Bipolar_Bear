@@ -4,8 +4,8 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-  <title>Bipolar Bear &amp; Bipolar Anonymous — mood tracking &amp; anonymous peer support</title>
-  <meta name="description" content="Bipolar Bear is a free, private mood journal and survival kit for living with bipolar disorder. Plus Bipolar Anonymous — an anonymous peer-support community. iOS, Android and web.">
+  <title>Bipolar Bear: free, private mood journal for bipolar</title>
+  <meta name="description" content="A free, private mood journal and survival kit for people living with bipolar. Track mood, sleep and meds, encrypted on your device. iPhone, Android, web.">
   <meta name="robots" content="index, follow">
   <meta name="theme-color" content="#ff9500">
   <meta name="color-scheme" content="light">
@@ -22,7 +22,7 @@
   <meta property="og:url" content="https://www.bipolarbear.app/">
   <meta property="og:site_name" content="Bipolar Bear">
   <meta property="og:title" content="Bipolar Bear &amp; Bipolar Anonymous">
-  <meta property="og:description" content="A free mood journal and survival kit for living with bipolar disorder — plus an anonymous peer-support community.">
+  <meta property="og:description" content="A free, private mood journal and survival kit for people living with bipolar disorder, plus an anonymous peer-support community.">
   <meta property="og:image" content="https://www.bipolarbear.app/images/og-card.png">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
@@ -47,7 +47,7 @@
         "@id": "https://www.bipolarbear.app/#website",
         "url": "https://www.bipolarbear.app/",
         "name": "Bipolar Bear",
-        "description": "A free, private mood journal and survival kit for living with bipolar disorder — plus Bipolar Anonymous, an anonymous peer-support community.",
+        "description": "A free, private mood journal and survival kit for people living with bipolar disorder, plus Bipolar Anonymous, an anonymous peer-support community.",
         "inLanguage": "en-GB",
         "publisher": { "@id": "https://www.bipolarbear.app/#organization" },
         "image": [
@@ -70,17 +70,32 @@
       },
       {
         "@type": "MobileApplication",
+        "@id": "https://www.bipolarbear.app/#app",
         "name": "Bipolar Bear",
         "url": "https://www.bipolarbear.app/",
         "applicationCategory": "HealthApplication",
         "operatingSystem": "iOS, Android, Web",
-        "description": "A free, private mood journal and survival kit for living with bipolar disorder — plus Bipolar Anonymous, an anonymous peer-support community.",
+        "description": "A free, private mood journal and survival kit for people living with bipolar disorder, plus Bipolar Anonymous, an anonymous peer-support community.",
         "image": [
           "https://www.bipolarbear.app/images/search/bipolarbear-1x1.jpg",
           "https://www.bipolarbear.app/images/search/bipolarbear-4x3.jpg",
           "https://www.bipolarbear.app/images/search/bipolarbear-16x9.jpg"
         ],
-        "offers": { "@type": "Offer", "price": "0", "priceCurrency": "GBP" }
+        "offers": { "@type": "Offer", "price": "0", "priceCurrency": "GBP" },
+        "isAccessibleForFree": true,
+        "inLanguage": ["en", "es", "fr", "de", "it", "pt", "nl", "pl", "sv", "zh-Hans"],
+        "publisher": { "@id": "https://www.unisim.co.uk/#organization" },
+        "sameAs": [
+          "https://apps.apple.com/gb/app/bipolar-bear/id6766637453",
+          "https://play.google.com/store/apps/details?id=com.bipolarbear.app"
+        ]
+      },
+      {
+        "@type": "Organization",
+        "@id": "https://www.unisim.co.uk/#organization",
+        "name": "UNI·SIM",
+        "legalName": "Universal Simulation Ltd",
+        "url": "https://www.unisim.co.uk/"
       }
     ]
   }
@@ -165,9 +180,7 @@
         <span class="eyebrow" data-i18n="lp.hero.eyebrow">🐻 Free · iOS · Android · Web</span>
         <h1 data-i18n-html="lp.hero.h1">Every high.<br>Every low.<br><span class="swing">One bear that gets it.</span></h1>
         <p class="hero-sub" data-i18n="lp.hero.sub">
-          Bipolar Bear is a free, private mood journal and survival kit built for the
-          swing of bipolar disorder. Track mood, energy, sleep and meds — then spot the
-          patterns before they spot you.
+          Bipolar Bear is a free, private mood journal and survival kit built for the swing of bipolar disorder. Track mood, energy, sleep and meds, and see your own patterns over time.
         </p>
         <div class="hero-cta" id="get">
           <div class="store-badges">
@@ -205,7 +218,7 @@
         </div>
         <div class="mood-readout">
           <div class="mood-name" id="moodName" data-i18n="lp.meter.stable.name">Stable</div>
-          <div class="mood-tag" id="moodTag" data-i18n="lp.meter.stable.tag">Even keel — steady</div>
+          <div class="mood-tag" id="moodTag" data-i18n="lp.meter.stable.tag">Even keel, steady</div>
         </div>
         <div class="mood-track" id="moodTrack">
           <svg class="mood-wave" viewBox="0 0 600 96" preserveAspectRatio="none" aria-hidden="true">
@@ -226,7 +239,7 @@
           <div class="mood-handle" id="moodHandle"></div>
         </div>
         <div class="mood-scale"><span data-i18n="lp.meter.scaleDepressed">Depressed</span><span data-i18n="lp.meter.scaleStable">Stable</span><span data-i18n="lp.meter.scaleManic">Manic</span></div>
-        <div class="mood-hint" data-i18n-html="lp.meter.hint"><b>Drag</b> the bear along the wave — that’s a month of bipolar in five seconds.</div>
+        <div class="mood-hint" data-i18n-html="lp.meter.hint"><b>Drag</b> the bear along the wave: that’s a month of bipolar in five seconds.</div>
       </div>
     </div>
 
@@ -254,7 +267,7 @@
         <div class="feature-card reveal d1">
           <div class="feature-ic">🆘</div>
           <h3 data-i18n="lp.features.f2Title">Your survival kit</h3>
-          <p data-i18n="lp.features.f2Desc">Coping strategies, crisis contacts and reasons to stay — built calm, ready for when it isn’t.</p>
+          <p data-i18n="lp.features.f2Desc">Coping strategies, crisis contacts and reasons to stay, built calm, ready for when it isn’t.</p>
         </div>
         <div class="feature-card reveal d2">
           <div class="feature-ic">📈</div>
@@ -274,7 +287,7 @@
         <div class="feature-card reveal d2">
           <div class="feature-ic">💬</div>
           <h3 data-i18n="lp.features.f6Title">Never alone</h3>
-          <p data-i18n="lp.features.f6Desc">Step into Bipolar Anonymous — an anonymous peer community — right from the app.</p>
+          <p data-i18n="lp.features.f6Desc">Step into Bipolar Anonymous, an anonymous peer community, right from the app.</p>
         </div>
       </div>
     </div>
@@ -293,12 +306,12 @@
             </div>
           </div>
           <h2 data-i18n="lp.bear.heading">Your mind, in your pocket.</h2>
-          <p data-i18n="lp.bear.body">The everyday companion for living well with bipolar — quietly tracking the things that matter so you can see yourself clearly.</p>
+          <p data-i18n="lp.bear.body">The everyday companion for life with bipolar, quietly keeping track of the things that matter to you.</p>
           <ul class="showcase-list">
             <li><span class="tick">✓</span> <span data-i18n-html="lp.bear.li1">Mood, energy, sleep, meds &amp; free-text notes</span></li>
             <li><span class="tick">✓</span> <span data-i18n="lp.bear.li2">Personalised insights, computed privately on your device</span></li>
             <li><span class="tick">✓</span> <span data-i18n="lp.bear.li3">Export a clean PDF to share with your care team</span></li>
-            <li><span class="tick">✓</span> <span data-i18n="lp.bear.li4">Works offline — your journal is always there</span></li>
+            <li><span class="tick">✓</span> <span data-i18n="lp.bear.li4">Works offline: your journal is always there</span></li>
           </ul>
           <div class="store-badges" style="margin-bottom:18px">
             <a class="store-badge" data-store="appstore-bear" href="https://apps.apple.com/gb/app/bipolar-bear/id6766637453" target="_blank" rel="noopener" title="Download Bipolar Bear on the App Store" aria-label="Download Bipolar Bear on the App Store">
@@ -344,10 +357,10 @@
           <h2 data-i18n-html="lp.anon.heading">Share your thoughts,<br>not your identity.</h2>
           <p data-i18n="lp.anon.body">A separate, standalone app: an anonymous peer community for people living with bipolar. Pick a moniker, post what’s real, and find people who actually get it.</p>
           <ul class="showcase-list">
-            <li><span class="tick">✓</span> <span data-i18n="lp.anon.li1">No real name — just a moniker you choose</span></li>
+            <li><span class="tick">✓</span> <span data-i18n="lp.anon.li1">No real name, just a moniker you choose</span></li>
             <li><span class="tick">✓</span> <span data-i18n="lp.anon.li2">Posts to relate to, not perform for</span></li>
             <li><span class="tick">✓</span> <span data-i18n="lp.anon.li3">Recognised across all your devices</span></li>
-            <li><span class="tick">✓</span> <span data-i18n="lp.anon.li4">Your email is only ever stored as a hash</span></li>
+            <li><span class="tick">✓</span> <span data-i18n="lp.anon.li4">Your email is deleted as soon as your sign-in code is used</span></li>
           </ul>
           <div class="store-badges" style="margin-bottom:18px">
             <a class="store-badge" data-store="appstore-anon" href="https://apps.apple.com/gb/app/bipolar-anonymous/id6768005853" target="_blank" rel="noopener" title="Download Bipolar Anonymous on the App Store" aria-label="Download Bipolar Anonymous on the App Store">
@@ -387,7 +400,7 @@
       <div class="founder-copy reveal d1">
         <span class="eyebrow" data-i18n="lp.founder.eyebrow">The human behind the bear</span>
         <h2 data-i18n="lp.founder.heading">Built by James Markey MBE</h2>
-        <p data-i18n="lp.founder.body">Bipolar Bear began as one person’s tool for living with bipolar — and grew into a free app for everyone who needs one. James builds in the open and shares the whole journey, highs and lows included.</p>
+        <p data-i18n="lp.founder.body">Bipolar Bear began as one person’s tool for living with bipolar, and grew into a free app for everyone who needs one. James builds in the open and shares the whole journey, highs and lows included.</p>
         <p class="signoff" data-i18n="lp.founder.signoff">No investors. No data harvesting. Just a tool he wished existed.</p>
         <a class="btn-pill" href="https://www.jamesmarkey.co.uk" target="_blank" rel="noopener noreferrer" data-i18n="lp.founder.visit">
           Visit jamesmarkey.co.uk →
@@ -404,7 +417,7 @@
         <img src="images/marketing/unisim-logo.png" alt="UNI SIM">
         <div class="host-text">
           <b>UNI SIM</b>
-          <span data-i18n="lp.hosting.body">Both apps are hosted free of charge by UNI SIM — so every penny goes to the people who need them, not the servers.</span>
+          <span data-i18n="lp.hosting.body">Both apps are hosted free of charge by UNI SIM, so every penny goes to the people who need them, not the servers.</span>
         </div>
       </a>
     </div>
@@ -419,7 +432,7 @@
             <img src="icons/AppIcon.png" alt="">
             <b>Bipolar Bear</b>
           </div>
-          <p data-i18n="lp.foot.brandDesc">A free, private mood journal and survival kit for living with bipolar disorder — and an anonymous community for the days you’d rather not be alone.</p>
+          <p data-i18n="lp.foot.brandDesc">A free, private mood journal and survival kit for living with bipolar disorder, and an anonymous community for the days you’d rather not be alone.</p>
         </div>
         <div class="foot-col">
           <h4 data-i18n="lp.foot.appsHeading">The apps</h4>

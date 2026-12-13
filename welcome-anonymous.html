@@ -4,8 +4,8 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-  <title>Bipolar Anonymous — anonymous peer support for living with bipolar</title>
-  <meta name="description" content="Bipolar Anonymous is a free, anonymous peer community for people living with bipolar. Pick a moniker, share what's real, and find people who actually get it. Plus Bipolar Bear — a private mood journal & survival kit. iOS, Android and web.">
+  <title>Bipolar Anonymous: free, anonymous bipolar peer support</title>
+  <meta name="description" content="A free, anonymous peer community for people living with bipolar. Pick a moniker, post what's real and talk with people who get it. iPhone, Android and web.">
   <meta name="robots" content="index, follow">
   <meta name="theme-color" content="#f5c800">
   <meta name="color-scheme" content="light">
@@ -20,7 +20,7 @@
   <meta property="og:type" content="website">
   <meta property="og:url" content="https://www.bipolaranonymous.app/">
   <meta property="og:site_name" content="Bipolar Anonymous">
-  <meta property="og:title" content="Bipolar Anonymous — share your thoughts, not your identity">
+  <meta property="og:title" content="Bipolar Anonymous: share your thoughts, not your identity">
   <meta property="og:description" content="A free, anonymous peer community for people living with bipolar. Pick a moniker and find people who actually get it.">
   <meta property="og:image" content="https://www.bipolaranonymous.app/images/og-card-anonymous.png">
   <meta property="og:image:width" content="1200">
@@ -69,6 +69,7 @@
       },
       {
         "@type": "MobileApplication",
+        "@id": "https://www.bipolaranonymous.app/#app",
         "name": "Bipolar Anonymous",
         "url": "https://www.bipolaranonymous.app/",
         "applicationCategory": "HealthApplication",
@@ -79,7 +80,21 @@
           "https://www.bipolaranonymous.app/images/search/anonymous-4x3.jpg",
           "https://www.bipolaranonymous.app/images/search/anonymous-16x9.jpg"
         ],
-        "offers": { "@type": "Offer", "price": "0", "priceCurrency": "GBP" }
+        "offers": { "@type": "Offer", "price": "0", "priceCurrency": "GBP" },
+        "isAccessibleForFree": true,
+        "inLanguage": ["en", "es", "fr", "de", "it", "pt", "nl", "pl", "sv", "zh-Hans"],
+        "publisher": { "@id": "https://www.unisim.co.uk/#organization" },
+        "sameAs": [
+          "https://apps.apple.com/gb/app/bipolar-anonymous/id6768005853",
+          "https://play.google.com/store/apps/details?id=com.bipolaranonymous.app"
+        ]
+      },
+      {
+        "@type": "Organization",
+        "@id": "https://www.unisim.co.uk/#organization",
+        "name": "UNI·SIM",
+        "legalName": "Universal Simulation Ltd",
+        "url": "https://www.unisim.co.uk/"
       }
     ]
   }
@@ -149,8 +164,7 @@
         <span class="eyebrow" data-i18n="lp.anonpage.heroEyebrow">🫂 Free · 100% anonymous</span>
         <h1 data-i18n-html="lp.anonpage.heroH1">Share your thoughts,<br><span class="swing">not your identity.</span></h1>
         <p class="hero-sub" data-i18n="lp.anonpage.heroSub">
-          Bipolar Anonymous is a free, anonymous peer community for people living with bipolar.
-          Pick a moniker, post what’s real, and find people who actually get it — no real name, ever.
+          Bipolar Anonymous is a free, anonymous peer community for people living with bipolar. Pick a moniker, post what’s real, and find people who actually get it, no real name, ever.
         </p>
         <div class="hero-cta" id="get">
           <div class="store-badges">
@@ -198,7 +212,7 @@
           <div class="monika-post-react">🤍 47 · 💬 12</div>
         </div>
         <button class="monika-shuffle" id="monikaShuffle" type="button" data-i18n="lp.anonpage.shuffleBtn">🎲 Shuffle my identity</button>
-        <div class="monika-hint" data-i18n-html="lp.anonpage.monikaHint">Pick a <b>moniker</b> — your real name never leaves your head.</div>
+        <div class="monika-hint" data-i18n-html="lp.anonpage.monikaHint">Pick a <b>moniker</b>: your real name never leaves your head.</div>
       </div>
       </div><!-- /.monika-stage -->
     </div>
@@ -225,10 +239,10 @@
           <h2 data-i18n="lp.anonpage.scHeading">Real talk. No real names.</h2>
           <p data-i18n="lp.anonpage.scBody">An anonymous peer community for the things you can’t always say out loud. Pick a moniker, post what’s real, and find people living the same swing.</p>
           <ul class="showcase-list">
-            <li><span class="tick">✓</span> <span data-i18n="lp.anonpage.scLi1">No real name — just a moniker you choose</span></li>
+            <li><span class="tick">✓</span> <span data-i18n="lp.anonpage.scLi1">No real name, just a moniker you choose</span></li>
             <li><span class="tick">✓</span> <span data-i18n="lp.anonpage.scLi2">Posts to relate to, not perform for</span></li>
             <li><span class="tick">✓</span> <span data-i18n="lp.anonpage.scLi3">A community wiki, written by people who get it</span></li>
-            <li><span class="tick">✓</span> <span data-i18n="lp.anonpage.scLi4">Your email is only ever stored as a hash</span></li>
+            <li><span class="tick">✓</span> <span data-i18n="lp.anonpage.scLi4">Your email is deleted as soon as your sign-in code is used</span></li>
           </ul>
           <div class="store-badges" style="margin-bottom:18px">
             <a class="store-badge" data-store="appstore-anon" href="https://apps.apple.com/gb/app/bipolar-anonymous/id6768005853" target="_blank" rel="noopener" title="Download Bipolar Anonymous on the App Store" aria-label="Download Bipolar Anonymous on the App Store">
@@ -272,12 +286,12 @@
             </div>
           </div>
           <h2 data-i18n="lp.anonpage.bearHeading">Track the rest with Bipolar Bear.</h2>
-          <p data-i18n="lp.anonpage.bearBody">The companion app from the same team — a free, private mood journal and survival kit for the day-to-day of living with bipolar.</p>
+          <p data-i18n="lp.anonpage.bearBody">The companion app from the same team: a free, private mood journal and survival kit for the day-to-day of living with bipolar.</p>
           <ul class="showcase-list">
             <li><span class="tick">✓</span> <span data-i18n-html="lp.anonpage.bearLi1">Mood, energy, sleep, meds &amp; free-text notes</span></li>
             <li><span class="tick">✓</span> <span data-i18n="lp.anonpage.bearLi2">Personalised insights, computed privately on your device</span></li>
             <li><span class="tick">✓</span> <span data-i18n="lp.anonpage.bearLi3">Encrypted on your device, and with Private journal not even we can read it</span></li>
-            <li><span class="tick">✓</span> <span data-i18n="lp.anonpage.bearLi4">Works offline — your journal is always there</span></li>
+            <li><span class="tick">✓</span> <span data-i18n="lp.anonpage.bearLi4">Works offline: your journal is always there</span></li>
           </ul>
           <div class="store-badges" style="margin-bottom:18px">
             <a class="store-badge" data-store="appstore-bear" href="https://apps.apple.com/gb/app/bipolar-bear/id6766637453" target="_blank" rel="noopener" title="Download Bipolar Bear on the App Store" aria-label="Download Bipolar Bear on the App Store">
@@ -317,7 +331,7 @@
       <div class="founder-copy reveal d1">
         <span class="eyebrow" data-i18n="lp.anonpage.founderEyebrow">The human behind the apps</span>
         <h2 data-i18n="lp.founder.heading">Built by James Markey MBE</h2>
-        <p data-i18n="lp.anonpage.founderBody">Bipolar Anonymous and Bipolar Bear both grew out of one person’s experience of living with bipolar — and a belief that nobody should have to face it alone or pay to get help. James builds in the open and shares the whole journey.</p>
+        <p data-i18n="lp.anonpage.founderBody">Bipolar Anonymous and Bipolar Bear both grew out of one person’s experience of living with bipolar, and a belief that nobody should have to face it alone or pay to get help. James builds in the open and shares the whole journey.</p>
         <p class="signoff" data-i18n="lp.anonpage.founderSignoff">No investors. No data harvesting. Just tools he wished existed.</p>
         <a class="btn-pill" href="https://www.jamesmarkey.co.uk" target="_blank" rel="noopener noreferrer" data-i18n="lp.founder.visit">
           Visit jamesmarkey.co.uk →
@@ -334,7 +348,7 @@
         <img src="images/marketing/unisim-logo.png" alt="UNI SIM">
         <div class="host-text">
           <b>UNI SIM</b>
-          <span data-i18n="lp.hosting.body">Both apps are hosted free of charge by UNI SIM — so every penny goes to the people who need them, not the servers.</span>
+          <span data-i18n="lp.hosting.body">Both apps are hosted free of charge by UNI SIM, so every penny goes to the people who need them, not the servers.</span>
         </div>
       </a>
     </div>
@@ -349,7 +363,7 @@
             <img src="icons/AppIcon_anonymous_1024_store.png" alt="">
             <b>Bipolar Anonymous</b>
           </div>
-          <p data-i18n="lp.anonpage.footBrandDesc">A free, anonymous peer community for people living with bipolar — plus Bipolar Bear, a private mood journal and survival kit for the rest of it.</p>
+          <p data-i18n="lp.anonpage.footBrandDesc">A free, anonymous peer community for people living with bipolar, plus Bipolar Bear, a private mood journal and survival kit for the rest of it.</p>
         </div>
         <div class="foot-col">
           <h4 data-i18n="lp.foot.appsHeading">The apps</h4>

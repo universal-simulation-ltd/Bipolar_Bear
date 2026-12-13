@@ -12,7 +12,10 @@
       "/",
       "/welcome",
       "/index.html",
-      "/version.json"
+      "/version.json",
+      "/robots.txt",
+      "/sitemap.xml",
+      "/llms.txt"
     ]
   },
   "compatibility_flags": [
