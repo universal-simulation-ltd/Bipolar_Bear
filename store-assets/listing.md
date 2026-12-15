@@ -47,7 +47,7 @@ BUILD YOUR SURVIVAL KIT
 Keep the strategies, medications, goals, memories and crisis resources that help you through hard times, all in one place. Add the Safety plan widget to your lock screen to keep your support number close.
 
 BRAIN EXERCISES
-Six calm exercises for memory and attention, with no high scores: ten minutes of play, then a twelve-hour break.
+Six calm memory exercises, with no high scores: ten minutes of play, then a twelve-hour break.
 
 SHARE WITH YOUR CARE TEAM
 Export a clean PDF summary for your doctor or psychiatrist.
@@ -85,7 +85,7 @@ BUILD YOUR SURVIVAL KIT
 Keep the strategies, medications, goals, memories and crisis resources that help you through hard times, all in one place. A home-screen widget puts a call to your support contact one tap away.
 
 BRAIN EXERCISES
-Six calm exercises for memory and attention, with no high scores: ten minutes of play, then a twelve-hour break.
+Six calm memory exercises, with no high scores: ten minutes of play, then a twelve-hour break.
 
 SHARE WITH YOUR CARE TEAM
 Export a clean PDF summary for your doctor or psychiatrist.
@@ -102,6 +102,13 @@ Bipolar Bear is not a medical device and does not give medical advice. It's a to
 
 Built by James Markey MBE and hosted by UNI·SIM.
 ```
+
+### Google Play title and short description (en-GB, max 30 / 80)
+```
+Bipolar Bear: Mood Tracker
+A private mood tracker and journal for bipolar: mood, sleep, energy and meds.
+```
+Other languages: `screens-i18n/play_listings.json`.
 
 ### Support email (Play contact email)
 ```
@@ -196,6 +203,13 @@ Download Bipolar Anonymous and join a community that understands.
 
 Built by James Markey MBE and hosted by UNI·SIM.
 ```
+
+### Google Play title and short description (en-GB, max 30 / 80)
+```
+Bipolar Anonymous: Community
+Anonymous peer support for bipolar: you're not alone here
+```
+Other languages: `screens-i18n/play_listings.json`.
 
 ### Support URL
 ```
