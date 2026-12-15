@@ -3,7 +3,7 @@
 Paste-ready metadata for both apps. Character limits noted per field (Apple's
 are the tight ones). The English blocks below match `screens-i18n/listing_*.json`
 "en", which `asc-upload.mjs` pushes (2026-10-04 store-listing pass: the name
-carries "Mood Tracker", keywords never repeat a word already in the name or
+carries "Mood Tracker" (Anonymous: "Community" since 2026-12-15), keywords never repeat a word already in the name or
 subtitle, and the description ends with the credit line).
 
 ---
@@ -22,7 +22,7 @@ Mood journal & survival kit
 
 ### Promotional text  (max 170 chars, editable any time without review)
 ```
-Log mood, energy and sleep in under a minute, see what shapes tomorrow’s mood, and keep a survival kit for the hard days. Journal entries are encrypted on your device.
+Log mood, energy and sleep in under a minute, see how your days line up with tomorrow's mood, and keep a survival kit for hard days. Entries are encrypted on your device.
 ```
 
 ### Keywords  (max 100 chars, comma-separated, no spaces after commas)
@@ -32,19 +32,22 @@ depression,mania,hypomania,manic,mental health,wellbeing,diary,sleep,energy,medi
 
 ### Description  (max 4000 chars)
 ```
-Bipolar Bear is a free, private mood journal and mood tracker built for people living with bipolar disorder. Log your moods, energy and sleep day by day, spot the patterns that matter, and keep a survival kit for the hard days.
+Bipolar Bear is a free, private mood journal and mood tracker built for people living with bipolar disorder. Log your moods, energy, sleep and medications day by day, see your patterns over time, and keep a survival kit for the hard days.
 
 TRACK WHAT MATTERS
-Log your mood, energy, sleep, anxiety and custom fields every day. It takes less than a minute, and gentle reminders and streaks help you keep the habit without the pressure. Focus mode takes you through each entry one question at a time.
+Log your mood, energy, sleep, anxiety and medications every day, plus trackers of your own, answered yes or no or on a scale. It takes less than a minute, and gentle reminders and streaks help you keep the habit without the pressure. Focus mode takes you through each entry one question at a time.
 
-UNDERSTAND YOUR PATTERNS
-See your mood over time with charts and personalised insights. Spot what's affecting your next-day mood — sleep, alcohol, exercise and more — worked out privately on your device.
+SEE YOUR PATTERNS
+See your mood over time with charts, a life chart and personalised insights. See how sleep, alcohol, exercise and more line up with your next-day mood, worked out privately on your device. Compare your entries from before and after a change of medication.
 
 SYNC WITH APPLE HEALTH
 Bring your sleep and steps in from Apple Health, so your journal fills itself in.
 
 BUILD YOUR SURVIVAL KIT
 Keep the strategies, medications, goals, memories and crisis resources that help you through hard times, all in one place. Add the Safety plan widget to your lock screen to keep your support number close.
+
+BRAIN EXERCISES
+Six calm exercises for memory and attention, with no high scores: ten minutes of play, then a twelve-hour break.
 
 SHARE WITH YOUR CARE TEAM
 Export a clean PDF summary for your doctor or psychiatrist.
@@ -67,19 +70,22 @@ Play has its own en-GB copy: Health Connect instead of Apple Health, and the
 home-screen "Call for support" widget instead of the lock-screen one.
 `play-upload.mjs` never touches en-GB; it went up with the Play API on 2026-10-16.
 ```
-Bipolar Bear is a free, private mood journal and mood tracker built for people living with bipolar disorder. Log your moods, energy, sleep and medications day by day, spot the patterns that matter, and keep a survival kit for the hard days.
+Bipolar Bear is a free, private mood journal and mood tracker built for people living with bipolar disorder. Log your moods, energy, sleep and medications day by day, see your patterns over time, and keep a survival kit for the hard days.
 
 TRACK WHAT MATTERS
-Log your mood, energy, sleep, anxiety and custom fields every day. It takes less than a minute, and gentle reminders and streaks help you keep the habit without the pressure. Focus mode takes you through each entry one question at a time.
+Log your mood, energy, sleep, anxiety and medications every day, plus trackers of your own, answered yes or no or on a scale. It takes less than a minute, and gentle reminders and streaks help you keep the habit without the pressure. Focus mode takes you through each entry one question at a time.
 
-UNDERSTAND YOUR PATTERNS
-See your mood over time with charts and personalised insights. Spot what's affecting your next-day mood — sleep, alcohol, exercise and more — worked out privately on your device.
+SEE YOUR PATTERNS
+See your mood over time with charts, a life chart and personalised insights. See how sleep, alcohol, exercise and more line up with your next-day mood, worked out privately on your device. Compare your entries from before and after a change of medication.
 
 SYNC WITH HEALTH CONNECT
 Bring your sleep and steps in from Health Connect, so your journal fills itself in.
 
 BUILD YOUR SURVIVAL KIT
 Keep the strategies, medications, goals, memories and crisis resources that help you through hard times, all in one place. A home-screen widget puts a call to your support contact one tap away.
+
+BRAIN EXERCISES
+Six calm exercises for memory and attention, with no high scores: ten minutes of play, then a twelve-hour break.
 
 SHARE WITH YOUR CARE TEAM
 Export a clean PDF summary for your doctor or psychiatrist.
@@ -123,37 +129,37 @@ https://www.bipolarbear.app/privacy.html
 
 ### App name  (max 30 chars)
 ```
-Bipolar Anonymous
+Bipolar Anonymous: Community
 ```
 
 ### Subtitle  (max 30 chars)
 ```
-Anonymous peer support
+Peer support group & wiki
 ```
 
 ### Promotional text  (max 170 chars)
 ```
-Talk to people who know what the highs and lows feel like. No real names, no profiles, no likes to chase — just a calm, anonymous place to be heard.
+Talk to people who know what the highs and lows feel like. No real names and no profiles: just a calm, anonymous place to be heard, for adults aged 18 and over.
 ```
 
 ### Keywords  (max 100 chars)
 ```
-mania,depression,manic,mood,mental,health,community,recovery,disorder,swings,forum,wiki,wellbeing
+mania,depression,manic,hypomania,mood,mental,health,disorder,swings,forum,wellbeing,chat,talk,lonely
 ```
 
 ### Description  (max 4000 chars)
 ```
-Bipolar Anonymous is a calm, anonymous peer community for people living with bipolar disorder — a place to share what you're going through, ask questions, and connect with others who genuinely understand, without using your real name.
+Bipolar Anonymous is a calm, anonymous peer community for people living with bipolar disorder, a place to share what you're going through, ask questions, and connect with others who genuinely understand, without using your real name.
 
-Living with bipolar can feel isolating. Highs, lows, medication changes, sleepless nights, difficult days at work, and the worry of telling the people around you — it helps to talk to others who've been there. Bipolar Anonymous gives you that space, anytime, from your phone.
+Living with bipolar can feel isolating. Highs, lows, medication changes, sleepless nights, difficult days at work, and the worry of telling the people around you. Bipolar Anonymous is a space to talk with others who've been there, anytime, from your phone.
 
 WHY PEOPLE USE IT
 
-• Anonymous by design — you choose a Moniker, a private nickname, not your real identity. There are no profiles to fill in and no real names on display.
-• Real peer support — post about how you're doing, reply to others, and offer encouragement. Everyone here gets it.
-• A fresh daily topic — a rotating discussion prompt gives the community something new to talk about each day.
-• Look out for each other — if someone's post worries you, send an SOS flag and the moderators are told. A post that reads like someone in crisis gets an automatic reply with crisis lines within seconds.
-• A community you can shape — mute anyone you'd rather not see, and report posts that cross the line. Posts are moderated, and you can delete your own at any time.
+• Anonymous by design: you choose a Moniker, a private nickname, not your real identity. There are no profiles to fill in and no real names on display.
+• Real peer support: post about how you're doing, reply to others, and offer encouragement. Everyone here gets it.
+• A fresh daily topic: a rotating discussion prompt gives the community something new to talk about each day.
+• Look out for each other: if someone's post worries you, send an SOS flag and the moderators are told. A post that reads like someone in crisis gets an automatic reply with crisis lines within seconds.
+• A community you can shape: mute anyone you'd rather not see, and report posts that cross the line. Posts are moderated, and you can delete your own at any time.
 
 A BUILT-IN WIKI
 

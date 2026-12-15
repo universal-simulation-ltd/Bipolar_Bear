@@ -4,43 +4,43 @@
   "listing": {
    "es": {
     "title": "Bipolar Bear (Diario de ánimo)",
-    "shortDescription": "Registra ánimo, sueño y energía. Entiende tu mente bipolar."
+    "shortDescription": "Diario de ánimo privado para el bipolar: ánimo, sueño, energía y medicación."
    },
    "fr": {
     "title": "Bipolar Bear (suivi d'humeur)",
-    "shortDescription": "Suis ton humeur, ton sommeil et ton énergie. Comprends ton esprit bipolaire."
+    "shortDescription": "Journal d'humeur privé (bipolaire) : humeur, sommeil, énergie et médicaments."
    },
    "de": {
     "title": "Bipolar Bear (Stimmungs-App)",
-    "shortDescription": "Stimmung, Schlaf & Energie erfassen – und deine Bipolarität verstehen."
+    "shortDescription": "Privates Stimmungstagebuch bei Bipolarität: Stimmung, Schlaf und Medikamente."
    },
    "it": {
     "title": "Bipolar Bear (Diario umore)",
-    "shortDescription": "Registra umore, sonno ed energia. Capisci la tua mente bipolare."
+    "shortDescription": "Diario dell'umore privato per il bipolare: umore, sonno, energia e farmaci."
    },
    "pt": {
     "title": "Bipolar Bear (Diário de humor)",
-    "shortDescription": "Regista humor, sono e energia. Compreende a tua mente bipolar."
+    "shortDescription": "Diário de humor privado para o bipolar: humor, sono, energia e medicação."
    },
    "nl": {
     "title": "Bipolar Bear (Humeurdagboek)",
-    "shortDescription": "Volg je stemming, slaap en energie. Begrijp je bipolaire brein."
+    "shortDescription": "Privé stemmingsdagboek bij bipolair: stemming, slaap, energie en medicatie."
    },
    "pl": {
     "title": "Bipolar Bear Dziennik nastroju",
-    "shortDescription": "Śledź nastrój, sen i energię. Zrozum swój dwubiegunowy umysł."
+    "shortDescription": "Prywatny dziennik nastroju przy dwubiegunowej: nastrój, sen, energia i leki."
    },
    "sv": {
     "title": "Bipolar Bear (Humördagbok)",
-    "shortDescription": "Följ humör, sömn och energi. Förstå ditt bipolära sinne."
+    "shortDescription": "Privat humördagbok vid bipolär sjukdom: humör, sömn, energi och mediciner."
    },
    "zh": {
     "title": "Bipolar Bear（情绪日记）",
-    "shortDescription": "记录情绪、睡眠与精力，读懂你的双相心绪。"
+    "shortDescription": "双相情感障碍的私密情绪日记：记录情绪、睡眠、精力和用药。"
    },
    "pt-BR": {
     "title": "Bipolar Bear (Diário de humor)",
-    "shortDescription": "Registre humor, sono e energia. Entenda sua mente bipolar."
+    "shortDescription": "Diário de humor privado para o bipolar: humor, sono, energia e medicação."
    }
   },
   "releaseNotes": {
@@ -61,44 +61,44 @@
   "releaseName": "42 (1.41)",
   "listing": {
    "es": {
-    "title": "Bipolar Anonymous",
+    "title": "Bipolar Anonymous: Comunidad",
     "shortDescription": "Apoyo anónimo entre iguales para el bipolar: aquí no estás solo"
    },
    "fr": {
-    "title": "Bipolar Anonymous",
-    "shortDescription": "Entraide anonyme autour du trouble bipolaire – ici, tu n'es pas seul"
+    "title": "Bipolar Anonymous : Communauté",
+    "shortDescription": "Entraide anonyme autour du trouble bipolaire : ici, tu n'es pas seul"
    },
    "de": {
-    "title": "Bipolar Anonymous",
-    "shortDescription": "Anonyme Unterstützung bei Bipolarität – hier bist du nicht allein"
+    "title": "Bipolar Anonymous: Community",
+    "shortDescription": "Anonyme Unterstützung bei Bipolarität: hier bist du nicht allein"
    },
    "it": {
-    "title": "Bipolar Anonymous",
+    "title": "Bipolar Anonymous: Comunità",
     "shortDescription": "Supporto anonimo tra pari per il bipolare: qui non sei solo"
    },
    "pt": {
-    "title": "Bipolar Anonymous",
-    "shortDescription": "Apoio anónimo entre pares para a bipolaridade – aqui não estás só"
+    "title": "Bipolar Anonymous: Comunidade",
+    "shortDescription": "Apoio anónimo entre pares para a bipolaridade: aqui não estás só"
    },
    "nl": {
-    "title": "Bipolar Anonymous",
-    "shortDescription": "Anonieme steun van lotgenoten bij bipolariteit – je bent niet alleen"
+    "title": "Bipolar Anonymous: Community",
+    "shortDescription": "Anonieme steun van lotgenoten bij bipolariteit: je bent niet alleen"
    },
    "pl": {
-    "title": "Bipolar Anonymous",
-    "shortDescription": "Anonimowe wsparcie w chorobie dwubiegunowej – nie jesteś tu sam"
+    "title": "Bipolar Anonymous: Społeczność",
+    "shortDescription": "Anonimowe wsparcie w chorobie dwubiegunowej: nie jesteś tu sam"
    },
    "sv": {
-    "title": "Bipolar Anonymous",
-    "shortDescription": "Anonymt kamratstöd vid bipolär sjukdom – här är du inte ensam"
+    "title": "Bipolar Anonymous: Community",
+    "shortDescription": "Anonymt kamratstöd vid bipolär sjukdom: här är du inte ensam"
    },
    "zh": {
-    "title": "Bipolar Anonymous",
-    "shortDescription": "双相情感障碍匿名同伴互助——在这里你并不孤单"
+    "title": "Bipolar Anonymous：社区",
+    "shortDescription": "双相情感障碍匿名同伴互助：在这里你并不孤单"
    },
    "pt-BR": {
-    "title": "Bipolar Anonymous",
-    "shortDescription": "Apoio anônimo entre pares para a bipolaridade – aqui você não está só"
+    "title": "Bipolar Anonymous: Comunidade",
+    "shortDescription": "Apoio anônimo entre pares para a bipolaridade: aqui você não está só"
    }
   },
   "releaseNotes": {

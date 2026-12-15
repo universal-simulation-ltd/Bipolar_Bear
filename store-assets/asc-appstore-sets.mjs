@@ -24,7 +24,7 @@ const APPLY = argv.includes('--apply')
 const ONLY = argv.includes('--only') ? argv[argv.indexOf('--only') + 1].split(',') : null
 const APPS = {
   bear: { id: '6766637453', version: '1.43', iphone: 'out/appstore/iphone/bear', ipad: 'out/localized-ipad' },
-  anon: { id: '6768005853', version: '1.41', iphone: 'out/appstore/iphone/anon', ipad: 'out/localized-ipad-anon' },
+  anon: { id: '6768005853', version: '1.49', iphone: 'out/appstore/iphone/anon', ipad: 'out/localized-ipad-anon' },
 }
 if (!APPS[APP]) { console.error('usage: asc-appstore-sets.mjs bear|anon [--apply] [--only <locales>]'); process.exit(1) }
 const LOCALES = { 'en-GB': 'en', 'es-ES': 'es', 'fr-FR': 'fr', 'de-DE': 'de', it: 'it', 'pt-PT': 'pt', 'pt-BR': 'pt-BR',
