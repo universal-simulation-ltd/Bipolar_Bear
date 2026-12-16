@@ -2295,7 +2295,10 @@
 //   is solid pale yellow instead of see-through, so the snow and blue no longer
 //   make it hard to read (James, 2026-12-16). Refresh precached
 //   js/shared/awareness.js.
-const CACHE_NAME = 'bipolarbear-v471';
+// v472: Release Bipolar Bear 1.51 (74) and Bipolar Anonymous 1.49 (58), web
+//   v471 (announcements hidden, solid topic card on themed boards):
+//   _APP_VERSION 1.51. Refresh precached js/shared/brand-config.js.
+const CACHE_NAME = 'bipolarbear-v472';
 
 /**
  * Files that should be available offline. Each entry is precached on `install`.
