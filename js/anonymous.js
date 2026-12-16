@@ -60,6 +60,12 @@ const COLOR_PRESETS = [
 
 let db = null;
 let currentTab      = 'general';
+// Announcements at the top of General, all hidden for now (James, 2026-12-16:
+// "doesn't look good with all the announcements top of feed, get rid of all of
+// them for now"): the admin's posts and the built-in cards both. Set back to
+// true to bring them back; while false the admin's "📢 Post as an
+// announcement" tickbox is hidden too, so nothing is posted where nobody sees it.
+const SHOW_ANNOUNCEMENTS = false;
 let unsubTabListeners = { announcements: null, general: null };
 let postsByTab        = { announcements: [], general: [] };
 let suggestions       = [];   // announcement suggestions awaiting the admin
@@ -3119,7 +3125,7 @@ function tabHasUnseen(tab) {
 // Posts on either tab with something unread (✉️ in the Your Moniker sheet,
 // matching the home card's count).
 function unseenPostCount() {
-  return ['announcements', 'general'].reduce((n, tab) =>
+  return (SHOW_ANNOUNCEMENTS ? ['announcements', 'general'] : ['general']).reduce((n, tab) =>
     n + postsByTab[tab].filter(p => _postIsUnseen(p, tab)).length, 0);
 }
 
@@ -3149,7 +3155,7 @@ function _postIsUnseen(p, tab) {
 
 function renderTabBadges() {
   // One dot, on 💬: announcements live at the top of General (2026-12-12).
-  const on = currentTab !== 'general' && (tabHasUnseen('general') || tabHasUnseen('announcements'));
+  const on = currentTab !== 'general' && (tabHasUnseen('general') || (SHOW_ANNOUNCEMENTS && tabHasUnseen('announcements')));
   const fab = document.getElementById('fab-gen');
   if (fab) fab.classList.toggle('has-badge', on);
 }
@@ -4701,7 +4707,9 @@ function assembleGeneralPosts(realPosts) {
 // the top of the General chat. The members' suggestion queue isn't shown any
 // more; the admin posts an announcement from General with "📢 Post as an
 // announcement" in the compose sheet (_composeTab).
+// Hidden for now: see SHOW_ANNOUNCEMENTS at the top of the file.
 function pinnedAnnouncements() {
+  if (!SHOW_ANNOUNCEMENTS) return [];
   const real = postsByTab.announcements || [];
   return [...sortAnnouncements(real), ...builtInAnnouncements()];
 }
@@ -6795,7 +6803,7 @@ function _composeTab() {
 function resetComposeAnn() {
   const row = document.getElementById('compose-ann-row'), box = _composeAnnBox();
   if (box) box.checked = false;
-  if (row) row.style.display = profile.isAdmin && composeMode() === 'post' ? '' : 'none';
+  if (row) row.style.display = SHOW_ANNOUNCEMENTS && profile.isAdmin && composeMode() === 'post' ? '' : 'none';
 }
 
 // Dress the compose sheet for the mode it's about to open in.

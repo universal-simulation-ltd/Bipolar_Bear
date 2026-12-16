@@ -2288,7 +2288,10 @@
 //   12 hours with only Back to the app (James, 2026-12-12; was a suggested
 //   break with Carry on). Refresh precached js/shared/bear-arcade.js,
 //   js/shared/i18n.js.
-const CACHE_NAME = 'bipolarbear-v469';
+// v470: Bipolar Anonymous hides every announcement at the top of General for
+//   now, the admin's and the built-in cards (James, 2026-12-16;
+//   SHOW_ANNOUNCEMENTS in js/anonymous.js). Refresh precached js/anonymous.js.
+const CACHE_NAME = 'bipolarbear-v470';
 
 /**
  * Files that should be available offline. Each entry is precached on `install`.
