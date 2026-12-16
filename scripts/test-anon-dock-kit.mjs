@@ -107,7 +107,28 @@ await page.evaluate(() => {
   postsByTab.general = [{ id: 'g1', tab: 'general', name: 'Otter', text: 'A chat post', timestamp: { toMillis: () => t } }];
   setTab('general');
 });
+// Announcements hidden for now (James, 2026-12-16: SHOW_ANNOUNCEMENTS in js/anonymous.js).
+const SHOWN = await page.evaluate(() => SHOW_ANNOUNCEMENTS);
 const feed = await page.evaluate(() => document.getElementById('post-list').innerText);
+if (!SHOWN) {
+  assert.ok(feed.includes('A chat post'));
+  assert.ok(!feed.includes('Hello from the admin'), 'no admin announcement on General');
+  assert.doesNotMatch(feed, /Welcome/i);
+  ok('announcements hidden: neither the admin\'s nor the built-in cards show on General, the chat does');
+  await page.evaluate(() => {
+    setTab('wiki');
+    postsByTab.announcements = [{ id: 'a2', tab: 'announcements', name: 'x', text: 'New one', timestamp: { toMillis: () => Date.now() + 5000 } }, ...postsByTab.announcements];
+    renderTabBadges();
+  });
+  assert.equal(await page.evaluate(() => document.getElementById('fab-gen').classList.contains('has-badge')), false);
+  await page.evaluate(() => {
+    postsByTab.general = [{ id: 'g2', tab: 'general', name: 'Badger', text: 'Newer chat', timestamp: { toMillis: () => Date.now() + 5000 } }, ...postsByTab.general];
+    renderTabBadges();
+  });
+  assert.equal(await page.evaluate(() => document.getElementById('fab-gen').classList.contains('has-badge')), true);
+  await page.evaluate(() => setTab('general'));
+  ok('a hidden announcement doesn\'t dot 💬 (control: a new chat post does)');
+} else {
 assert.ok(feed.includes('Hello from the admin') && feed.includes('A chat post'));
 assert.ok(feed.indexOf('Hello from the admin') < feed.indexOf('A chat post'), 'the newer chat post stays below the announcement');
 assert.match(feed, /Welcome/i);
@@ -121,6 +142,7 @@ assert.equal(await page.evaluate(() => document.getElementById('fab-gen').classL
 await page.evaluate(() => setTab('general'));
 assert.equal(await page.evaluate(() => document.getElementById('fab-gen').classList.contains('has-badge')), false);
 ok('a new announcement dots 💬, and seeing General clears it');
+}
 
 console.log('🧰 Survival Kit');
 await page.click('#fab-kit');
@@ -145,6 +167,16 @@ assert.equal(await page.evaluate(() => _composeTab()), 'general');
 ok('a member has no "Post as an announcement" (negative control)');
 await page.evaluate(() => { closeOv('ov-compose'); BB.storage.set('Anon_isAdmin', 'true'); });
 await openCompose();
+if (!SHOWN) {
+  assert.equal(await visible('#compose-ann-row'), false);
+  assert.equal(await page.evaluate(() => _composeTab()), 'general');
+  ok('announcements hidden: the admin has no "Post as an announcement" either');
+  assert.deepEqual(errors, []);
+  console.log(`\n${passed} passed`);
+  await browser.close();
+  server.close();
+  process.exit(0);
+}
 assert.equal(await visible('#compose-ann-row'), true);
 assert.equal(await page.isChecked('#compose-as-ann'), false);
 assert.equal(await visible('#compose-photo-toggle'), false);
