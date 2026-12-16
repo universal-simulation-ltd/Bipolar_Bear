@@ -303,6 +303,11 @@
       'radial-gradient(circle at 25% 20%,rgba(255,255,255,.95) 0 2.5px,transparent 3.5px) 0 0/130px 150px,' +
       'radial-gradient(circle at 75% 65%,rgba(255,255,255,.8) 0 1.5px,transparent 2.5px) 0 0/85px 105px,' +
       'linear-gradient(165deg,#fff9db 0%,#ffe066 55%,#fab005 100%)}' +
+    // The see-through cards (Today's topic, announcements) go solid on a themed
+    // board: on Christmas the snow and blue showed through and the topic was
+    // hard to read (James, 2026-12-16). Same pale yellow as on the plain board.
+    'html.bb-aware-board:not(.theme-dark):is(.bb-aware-wbd,.bb-aware-wmhd,.bb-aware-hal,.bb-aware-xmas,.bb-aware-ny) :is(.topic-card,.ann-card){background:#fff9e0;border-color:rgba(230,180,0,.7)}' +
+    'html.bb-aware-board:not(.theme-dark):is(.bb-aware-wbd,.bb-aware-wmhd,.bb-aware-hal,.bb-aware-xmas,.bb-aware-ny) .topic-card.has-unread{background:#fff3c4;border-color:rgba(230,180,0,.95)}' +
     // …and the day's emoji tucked on the logo's corner, light and dark.
     'html.bb-aware-near .logo-bounce-wrapper{position:relative}' +
     'html.bb-aware-near .logo-bounce-wrapper::after{content:attr(data-aware-emoji);position:absolute;right:-14px;top:-10px;font-size:40px;line-height:1;' +

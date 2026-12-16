@@ -2291,7 +2291,11 @@
 // v470: Bipolar Anonymous hides every announcement at the top of General for
 //   now, the admin's and the built-in cards (James, 2026-12-16;
 //   SHOW_ANNOUNCEMENTS in js/anonymous.js). Refresh precached js/anonymous.js.
-const CACHE_NAME = 'bipolarbear-v470';
+// v471: on a themed board (Christmas and the other days) Today's topic card
+//   is solid pale yellow instead of see-through, so the snow and blue no longer
+//   make it hard to read (James, 2026-12-16). Refresh precached
+//   js/shared/awareness.js.
+const CACHE_NAME = 'bipolarbear-v471';
 
 /**
  * Files that should be available offline. Each entry is precached on `install`.
