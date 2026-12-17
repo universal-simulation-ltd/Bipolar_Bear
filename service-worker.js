@@ -2302,7 +2302,11 @@
 //   person (this device) until someone comments on it again (James,
 //   2026-12-17; bbAnon_pinHidden). Refresh precached js/anonymous.js and
 //   css/anonymous.css.
-const CACHE_NAME = 'bipolarbear-v473';
+// v474: Bipolar Anonymous: the admin's Post as an announcement is back; the
+//   newest announcement shows first in General until each person has seen it
+//   once, one card only (James, 2026-12-17; bbAnon_annSeen). Refresh
+//   precached js/anonymous.js.
+const CACHE_NAME = 'bipolarbear-v474';
 
 /**
  * Files that should be available offline. Each entry is precached on `install`.

@@ -65,6 +65,8 @@ let currentTab      = 'general';
 // them for now"): the admin's posts and the built-in cards both. Set back to
 // true to bring them back; while false the admin's "📢 Post as an
 // announcement" tickbox is hidden too, so nothing is posted where nobody sees it.
+// The tickbox is back (2026-12-17): see latestAnnouncement(), the one card that
+// shows while this stays false.
 const SHOW_ANNOUNCEMENTS = false;
 let unsubTabListeners = { announcements: null, general: null };
 let postsByTab        = { announcements: [], general: [] };
@@ -3157,7 +3159,7 @@ function _postIsUnseen(p, tab) {
 
 function renderTabBadges() {
   // One dot, on 💬: announcements live at the top of General (2026-12-12).
-  const on = currentTab !== 'general' && (tabHasUnseen('general') || (SHOW_ANNOUNCEMENTS && tabHasUnseen('announcements')));
+  const on = currentTab !== 'general' && (tabHasUnseen('general') || (SHOW_ANNOUNCEMENTS && tabHasUnseen('announcements')) || !!_unseenAnnouncement());
   const fab = document.getElementById('fab-gen');
   if (fab) fab.classList.toggle('has-badge', on);
 }
@@ -4711,9 +4713,59 @@ function assembleGeneralPosts(realPosts) {
 // announcement" in the compose sheet (_composeTab).
 // Hidden for now: see SHOW_ANNOUNCEMENTS at the top of the file.
 function pinnedAnnouncements() {
-  if (!SHOW_ANNOUNCEMENTS) return [];
+  if (!SHOW_ANNOUNCEMENTS) return latestAnnouncement();
   const real = postsByTab.announcements || [];
   return [...sortAnnouncements(real), ...builtInAnnouncements()];
+}
+
+// The admin's newest announcement, first in General for everyone until they
+// have seen it once (James, 2026-12-17: "create a post and tick announcement,
+// and for that post make it the first post that appears for everybody. But
+// once they've seen it, then don't show it to that person again", then "Only
+// show the latest announcement, don't stack them eg for new people joining").
+// Only ever ONE: the newest, so someone joining sees one card, not a pile.
+// Seen = it was on screen in General; it stays for the rest of that visit
+// (no card vanishing under someone reading it) and not after. Kept on this
+// device (ANN_SEEN_KEY, the id of the last one seen). Announcements posted
+// before this came back stay away (ANN_SINCE_MS), so the old ones James took
+// down on 2026-12-16 don't return.
+const ANN_SEEN_KEY = 'Anon_annSeen';
+const ANN_SINCE_MS = Date.UTC(2026, 11, 17, 18, 0, 0);
+let _annShowingId = null; // shown on this visit: it stays until the board is opened again
+function _newestAnnouncement() {
+  const ms = p => p.timestamp == null ? Number.MAX_SAFE_INTEGER // still being written: the newest
+    : (p.timestamp.toMillis?.() ?? (p.timestamp instanceof Date ? p.timestamp.getTime() : 0));
+  let newest = null;
+  for (const p of postsByTab.announcements || []) {
+    if (!p || p.deleted || p.isSuggestion || ms(p) < ANN_SINCE_MS) continue;
+    if (!newest || ms(p) > ms(newest)) newest = p;
+  }
+  return newest;
+}
+/** The newest announcement if this person hasn't seen it yet (no marking). */
+function _unseenAnnouncement() {
+  const p = _newestAnnouncement();
+  return p && p.id !== _annShowingId && BB.storage.get(ANN_SEEN_KEY) !== p.id ? p : null;
+}
+// Drawn while the app was in the background: it counts as seen once it's back in front.
+document.addEventListener('visibilitychange', () => {
+  if (document.visibilityState !== 'visible' || currentTab !== 'general') return;
+  const p = _newestAnnouncement();
+  if (p && p.id !== _annShowingId && document.querySelector(`#post-list .post-card[data-pid="${CSS.escape(p.id)}"]`)) {
+    _annShowingId = p.id;
+    BB.storage.set(ANN_SEEN_KEY, p.id);
+  }
+});
+function latestAnnouncement() {
+  const p = _newestAnnouncement();
+  if (!p) return [];
+  if (p.id === _annShowingId) return [p];
+  if (BB.storage.get(ANN_SEEN_KEY) === p.id) return [];
+  // Only counts as seen when General is really in front of them.
+  if (currentTab !== 'general' || document.visibilityState === 'hidden') return [p];
+  _annShowingId = p.id;
+  BB.storage.set(ANN_SEEN_KEY, p.id);
+  return [p];
 }
 
 // Defensive: only ever surface ONE "Today's topic". Firestore can transiently
@@ -6601,8 +6653,11 @@ function renderPost(p) {
     ? `<div class="pinned-badge">📌 ${esc(_wt('anon.modbtn.pinnedBadge'))}</div><button class="pin-hide" data-pin-hide="${esc(p.id)}" aria-label="${esc(_wt('a11y.close'))}">✕</button>`
     : '';
   const postBday     = _birthdayCompact(p.joinedAt || '');
+  // The admin's announcement, first in General once (latestAnnouncement): said so.
+  const annBadge     = p.tab === 'announcements' && !p.pinned
+    ? `<div class="pinned-badge">📢 ${esc(_wt('anon.tips.announcements'))}</div>` : '';
   return `<div class="post-card${p.pinned ? ' post-pinned' : ''}" data-pid="${esc(p.id)}">
-    ${pinnedBadge}
+    ${pinnedBadge}${annBadge}
     <div class="post-header">
       <div class="post-avatar">
         <div class="post-av-circle" style="background:${_avBg(g1, g2)};color:${_avInk(g1, g2)};">${esc(av)}</div>
@@ -6851,7 +6906,8 @@ function _composeTab() {
 function resetComposeAnn() {
   const row = document.getElementById('compose-ann-row'), box = _composeAnnBox();
   if (box) box.checked = false;
-  if (row) row.style.display = SHOW_ANNOUNCEMENTS && profile.isAdmin && composeMode() === 'post' ? '' : 'none';
+  // Back for the admin (2026-12-17): the newest one shows once to everyone (latestAnnouncement).
+  if (row) row.style.display = profile.isAdmin && composeMode() === 'post' ? '' : 'none';
 }
 
 // Dress the compose sheet for the mode it's about to open in.
