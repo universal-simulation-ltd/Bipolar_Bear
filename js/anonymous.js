@@ -1804,6 +1804,8 @@ function setupInteractions() {
     if (v) { votePoll(v.dataset.pid, parseInt(v.dataset.vote, 10)); return; }
     if (_greetingSwiped) { _greetingSwiped = false; return; }   // the end of a swipe isn't a tap
     if (e.target.closest('[data-sys-hide]')) { hideGreeting(); return; }
+    const ph = e.target.closest('[data-pin-hide]');
+    if (ph) { e.stopPropagation(); hidePinned(ph.dataset.pinHide); return; }
     const ch = e.target.closest('[data-mood-change]');
     if (ch) { changeMood(ch.dataset.moodChange); return; }
     const m = e.target.closest('[data-mood]');
@@ -6233,6 +6235,10 @@ function renderPosts(posts) {
   // snapshot, which may hold several topic docs. Deduping here — the single choke
   // point every render funnels through — makes duplicate topic cards impossible.
   posts = dedupeTopics(posts);
+  // Pinned posts this person has put away with their ✕, until a new comment.
+  const pinHidden = _pinHiddenMap();
+  _prunePinHidden(posts, pinHidden);
+  posts = posts.filter(p => !isPinHidden(p, pinHidden));
   if (!posts.length) {
     list.innerHTML = _emptyHtml(_wt('anon.ui.noPosts'));
     return;
@@ -6394,6 +6400,46 @@ function hideGreeting() {
   if (card) card.remove();
 }
 
+// A pinned post's ✕ hides it for this person until somebody comments on it
+// again (James, 2026-12-17: "add an X on any pinned messages, and that will
+// hide the post for that user until there is another comment left on that
+// pinned post"). Kept on this device as { postId: { c, t } }: the comment
+// count and the last activity when it was hidden. A comment bumps both
+// (lastActivity is only ever written by a comment); either one moving on
+// brings the post back. A deleted comment lowers the count but not the time,
+// so it doesn't.
+const PIN_HIDE_KEY = 'Anon_pinHidden';
+function _pinHiddenMap() {
+  try { return JSON.parse(BB.storage.get(PIN_HIDE_KEY) || '{}') || {}; } catch (e) { return {}; }
+}
+function _pinActivityMs(p) {
+  const la = p.lastActivity?.toMillis?.() ?? (p.lastActivity instanceof Date ? p.lastActivity.getTime() : 0);
+  const ts = p.timestamp?.toMillis?.()    ?? (p.timestamp    instanceof Date ? p.timestamp.getTime()    : 0);
+  return Math.max(la || 0, ts || 0);
+}
+function isPinHidden(p, map) {
+  const h = p && p.pinned && map[p.id];
+  if (!h) return false;
+  return num(p.commentCount, 0) <= num(h.c, 0) && _pinActivityMs(p) <= num(h.t, 0);
+}
+/** Forget the hidden posts that have come back or are no longer pinned, so the list never grows. */
+function _prunePinHidden(posts, map) {
+  let changed = false;
+  for (const p of posts) {
+    if (map[p.id] && !isPinHidden(p, map)) { delete map[p.id]; changed = true; }
+  }
+  if (changed) BB.storage.set(PIN_HIDE_KEY, JSON.stringify(map));
+}
+function hidePinned(postId) {
+  const all = Object.values(postsByTab).flat();
+  const p = all.find(x => x && x.id === postId);
+  const map = _pinHiddenMap();
+  map[postId] = { c: num(p && p.commentCount, 0), t: p ? _pinActivityMs(p) : Date.now() };
+  BB.storage.set(PIN_HIDE_KEY, JSON.stringify(map));
+  const card = document.querySelector(`#post-list .post-card[data-pid="${CSS.escape(postId)}"]`);
+  if (card) card.remove();
+}
+
 function renderSystem(p) {
   const daily = p.id === 'sys_daily';
   if (daily && _greetingHidden()) return '';
@@ -6551,7 +6597,9 @@ function renderPost(p) {
   const selfDeleteBtn = !profile.isAdmin && p.name === profile.monika && isSelfDeleteEligible(p)
     ? `<button class="icon-btn" data-selfdelete="${esc(p.id)}" title="${esc(_wt('anon.modbtn.selfDeletePost'))}" style="opacity:0.4;">🗑️</button>` : '';
   const commentBtn   = commentBtnHtml(p, commentCount);
-  const pinnedBadge  = p.pinned ? `<div class="pinned-badge">📌 ${esc(_wt('anon.modbtn.pinnedBadge'))}</div>` : '';
+  const pinnedBadge  = p.pinned
+    ? `<div class="pinned-badge">📌 ${esc(_wt('anon.modbtn.pinnedBadge'))}</div><button class="pin-hide" data-pin-hide="${esc(p.id)}" aria-label="${esc(_wt('a11y.close'))}">✕</button>`
+    : '';
   const postBday     = _birthdayCompact(p.joinedAt || '');
   return `<div class="post-card${p.pinned ? ' post-pinned' : ''}" data-pid="${esc(p.id)}">
     ${pinnedBadge}

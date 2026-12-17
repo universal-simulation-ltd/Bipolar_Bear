@@ -691,6 +691,13 @@
 
     /* ── Pinned posts ── */
     .post-pinned { background: var(--yellow-bg); border: 1.5px solid rgba(245,200,0,0.45); }
+    /* A pinned post's ✕: hides it here until someone comments on it again. */
+    .post-pinned { position: relative; }
+    .pin-hide {
+      position: absolute; top: 4px; right: 4px; width: 32px; height: 32px; border-radius: 50%;
+      border: none; background: transparent; color: var(--muted); opacity: 0.75;
+      font-size: 0.875rem; line-height: 1; cursor: pointer; font-family: inherit; touch-action: manipulation;
+    }
     .pinned-badge { font-size: 0.6875rem; font-weight: 700; color: var(--muted); margin-bottom: 8px; letter-spacing: 0.2px; }
     .pin-active { opacity: 1 !important; color: var(--yellow-dark); }
 
