@@ -2306,7 +2306,10 @@
 //   newest announcement shows first in General until each person has seen it
 //   once, one card only (James, 2026-12-17; bbAnon_annSeen). Refresh
 //   precached js/anonymous.js.
-const CACHE_NAME = 'bipolarbear-v474';
+// v475: journal: with yesterday and just one more day missing, no "Auto-fill
+//   all" for a single day; saving yesterday asks "Continue with <that day>?"
+//   (James, 2026-12-19). Refresh precached js/journal.js.
+const CACHE_NAME = 'bipolarbear-v475';
 
 /**
  * Files that should be available offline. Each entry is precached on `install`.

@@ -15858,6 +15858,10 @@ ${BB.t('t143.j.labelColon', { label: BB.t('journal.label.medication') })} ${_esc
       if (keys.length < 2 || keys[0] !== currentKey) return;
       // Quick check-in: let the mood land first, ask after the save.
       if (_fmDeepLinkMood) { _mmAfterCheckin = keys; return; }
+      // Just one more day besides this one: no "Auto-fill all" for a single
+      // day (James, 2026-12-19: "it's only one, so it might as well be
+      // manual"). Saving this day asks "Continue with <that day>?" instead.
+      if (keys.length === 2) { _mmQueue = keys.slice(); return; }
       _whenHintsDone(() => setTimeout(() => {
         // Something else got there first (a tutorial step, the journal
         // password, What's new): don't stack on it. It asks again next time.
@@ -15958,6 +15962,9 @@ ${BB.t('t143.j.labelColon', { label: BB.t('journal.label.medication') })} ${_esc
         const keys = _mmAfterCheckin.filter(k => k !== savedKey);
         _mmAfterCheckin = null;
         if (!keys.length) return;
+        // One day left: "Continue with <that day>?", as by hand, never
+        // "Auto-fill all" for a single day (James, 2026-12-19).
+        if (keys.length === 1) return _mmAskContinue(keys);
         _reviewCandidateMood = null; // one question at a time
         _whenHintsDone(() => setTimeout(() => {
           // Another dialog got there first: don't stack on it. The journal
@@ -15971,10 +15978,16 @@ ${BB.t('t143.j.labelColon', { label: BB.t('journal.label.medication') })} ${_esc
       if (!_mmQueue) return;
       _mmQueue = _mmQueue.filter(k => k !== savedKey);
       if (!_mmQueue.length) { _mmQueue = null; return; }
+      const q = _mmQueue;
+      _mmQueue = null;
+      _mmAskContinue(q);
+    }
+
+    /** "Continue with <next day>?" or "Stop there", for the days in `queue`. */
+    function _mmAskContinue(queue) {
       // This is a run of days, not one win: no store-review prompt mid-way.
       _reviewCandidateMood = null;
-      _mmPending = _mmQueue;
-      _mmQueue = null;
+      _mmPending = queue;
       const left = _mmPending.length, next = _mmLong(_mmPending[0]);
       _whenHintsDone(() => setTimeout(() => {
         if (!_mmPending) return;
