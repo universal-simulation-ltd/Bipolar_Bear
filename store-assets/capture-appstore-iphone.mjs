@@ -98,6 +98,9 @@ function storage(lang, tz) {
     bbHealthSyncEnabled: '1',
     bbSafetyPlan: { v: 1, updatedAt: Date.now() - 6 * 86400000, ...plan },
     bbSafetyPlanOnLock: '1', bbSafetyPlanMeds: '1', bbSafetyPlanPhoneLock: '1',
+    // No event theme (Christmas trees, a countdown card): a store image is
+    // seen all year, whatever day it was captured on (2026-12-19).
+    bbAwareThemeOff: ['all'],
   }
   const entries = bearEntries(s ? s.notes : undefined)
   for (const e of Object.values(entries)) e.recordedTz = tz
@@ -242,7 +245,9 @@ async function captureAnon(browser, lang) {
   const out = path.join(here, 'out/appstore/raw/anon', lang)
   mkdirSync(out, { recursive: true })
   const { docs, translations, topic } = anonDocs(lang)
-  const { ctx, page, cleanup } = await open('anonymous', { browser, device: IPHONE, lang: appLang, locale, timezoneId: tz, docs, translations })
+  // No event theme: see storage() above.
+  const { ctx, page, cleanup } = await open('anonymous', { browser, device: IPHONE, lang: appLang, locale, timezoneId: tz, docs, translations,
+    storage: { bbAwareThemeOff: ['all'] } })
   await ctx.clock.setSystemTime(nineFortyOne(tz))
   const shot = async (name) => {
     await page.waitForTimeout(300)
