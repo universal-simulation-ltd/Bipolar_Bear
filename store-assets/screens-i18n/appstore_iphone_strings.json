@@ -31,11 +31,11 @@
       "Steps"
      ]
     ],
-    "foot": "Insights stay private — computed on your device"
+    "foot": "Insights stay private, computed on your device"
    },
    "04-health": {
     "head": "Sleep and steps,<br>from Apple Health",
-    "label": "Filled in for you — just confirm",
+    "label": "Filled in for you, just confirm",
     "chips": [
      [
       "😴",
@@ -54,7 +54,7 @@
    },
    "05-survivalkit": {
     "head": "Build your own<br>survival kit",
-    "label": "One kit — all your tools",
+    "label": "One kit, all your tools",
     "chips": [
      [
       "🧠",
@@ -85,7 +85,7 @@
       "Crisis help"
      ]
     ],
-    "foot": "Build it your way — 100% customisable"
+    "foot": "Build it your way, 100% customisable"
    },
    "06-safetyplan": {
     "head": "Your safety plan,<br>ready for hard days",
@@ -305,7 +305,7 @@
    },
    "04-health": {
     "head": "Sommeil et pas,<br>depuis Apple Santé",
-    "label": "Rempli pour toi — il suffit de confirmer",
+    "label": "Rempli pour toi, il suffit de confirmer",
     "chips": [
      [
       "😴",
@@ -706,11 +706,11 @@
       "Passos"
      ]
     ],
-    "foot": "As análises ficam privadas — calculadas no teu dispositivo"
+    "foot": "As análises ficam privadas, calculadas no teu dispositivo"
    },
    "04-health": {
     "head": "Sono e passos,<br>da app Saúde",
-    "label": "Preenchido por ti — só tens de confirmar",
+    "label": "Preenchido por ti, só tens de confirmar",
     "chips": [
      [
       "😴",
@@ -760,7 +760,7 @@
       "Ajuda em crise"
      ]
     ],
-    "foot": "À tua maneira — 100% personalizável"
+    "foot": "À tua maneira, 100% personalizável"
    },
    "06-safetyplan": {
     "head": "O teu plano de segurança,<br>pronto para os dias difíceis",
@@ -841,11 +841,11 @@
       "Passos"
      ]
     ],
-    "foot": "As análises ficam privadas — calculadas no seu aparelho"
+    "foot": "As análises ficam privadas, calculadas no seu aparelho"
    },
    "04-health": {
     "head": "Sono e passos,<br>do app Saúde",
-    "label": "Preenchido para você — é só confirmar",
+    "label": "Preenchido para você, é só confirmar",
     "chips": [
      [
       "😴",
@@ -895,7 +895,7 @@
       "Ajuda na crise"
      ]
     ],
-    "foot": "Do seu jeito — 100% personalizável"
+    "foot": "Do seu jeito, 100% personalizável"
    },
    "06-safetyplan": {
     "head": "Seu plano de segurança,<br>pronto para os dias difíceis",
@@ -976,11 +976,11 @@
       "Stappen"
      ]
     ],
-    "foot": "Inzichten blijven privé — berekend op je apparaat"
+    "foot": "Inzichten blijven privé, berekend op je apparaat"
    },
    "04-health": {
     "head": "Slaap en stappen<br>uit Apple Gezondheid",
-    "label": "Voor je ingevuld — even bevestigen",
+    "label": "Voor je ingevuld, even bevestigen",
     "chips": [
      [
       "😴",
@@ -999,7 +999,7 @@
    },
    "05-survivalkit": {
     "head": "Bouw je eigen<br>overlevingskit",
-    "label": "Eén kit — al je hulpmiddelen",
+    "label": "Eén kit, al je hulpmiddelen",
     "chips": [
      [
       "🧠",
@@ -1030,7 +1030,7 @@
       "Crisishulp"
      ]
     ],
-    "foot": "Op jouw manier — 100% aan te passen"
+    "foot": "Op jouw manier, 100% aan te passen"
    },
    "06-safetyplan": {
     "head": "Je veiligheidsplan,<br>klaar voor zware dagen",
@@ -1111,11 +1111,11 @@
       "Kroki"
      ]
     ],
-    "foot": "Wnioski pozostają prywatne — liczone na Twoim urządzeniu"
+    "foot": "Wnioski pozostają prywatne, liczone na Twoim urządzeniu"
    },
    "04-health": {
     "head": "Sen i kroki<br>z aplikacji Zdrowie",
-    "label": "Uzupełnione za Ciebie — wystarczy potwierdzić",
+    "label": "Uzupełnione za Ciebie, wystarczy potwierdzić",
     "chips": [
      [
       "😴",
@@ -1134,7 +1134,7 @@
    },
    "05-survivalkit": {
     "head": "Stwórz własny<br>zestaw przetrwania",
-    "label": "Jeden zestaw — wszystkie narzędzia",
+    "label": "Jeden zestaw, wszystkie narzędzia",
     "chips": [
      [
       "🧠",
@@ -1165,11 +1165,11 @@
       "Pomoc w kryzysie"
      ]
     ],
-    "foot": "Po swojemu — w 100% do dopasowania"
+    "foot": "Po swojemu, w 100% do dopasowania"
    },
    "06-safetyplan": {
     "head": "Twój plan bezpieczeństwa<br>na trudne dni",
-    "label": "Piszesz go, gdy czujesz się dobrze — jest, gdy jest źle",
+    "label": "Piszesz go, gdy czujesz się dobrze, jest, gdy jest źle",
     "chips": [
      [
       "🌦️",
@@ -1246,11 +1246,11 @@
       "Steg"
      ]
     ],
-    "foot": "Insikter förblir privata — beräknas på din enhet"
+    "foot": "Insikter förblir privata, beräknas på din enhet"
    },
    "04-health": {
     "head": "Sömn och steg<br>från Apple Hälsa",
-    "label": "Ifyllt åt dig — bekräfta bara",
+    "label": "Ifyllt åt dig, bekräfta bara",
     "chips": [
      [
       "😴",
@@ -1269,7 +1269,7 @@
    },
    "05-survivalkit": {
     "head": "Bygg ditt eget<br>överlevnadskit",
-    "label": "Ett kit — alla dina verktyg",
+    "label": "Ett kit, alla dina verktyg",
     "chips": [
      [
       "🧠",
@@ -1300,7 +1300,7 @@
       "Krishjälp"
      ]
     ],
-    "foot": "Bygg det som du vill — 100 % anpassningsbart"
+    "foot": "Bygg det som du vill, 100 % anpassningsbart"
    },
    "06-safetyplan": {
     "head": "Din säkerhetsplan,<br>redo för tunga dagar",
@@ -1381,11 +1381,11 @@
       "步数"
      ]
     ],
-    "foot": "分析始终私密——在你的设备上完成"
+    "foot": "分析始终私密，在你的设备上完成"
    },
    "04-health": {
     "head": "睡眠和步数，<br>来自 Apple 健康",
-    "label": "自动为你填好——确认即可",
+    "label": "自动为你填好，确认即可",
     "chips": [
      [
       "😴",
@@ -1435,7 +1435,7 @@
       "危机求助"
      ]
     ],
-    "foot": "随你打造——100% 可定制"
+    "foot": "随你打造，100% 可定制"
    },
    "06-safetyplan": {
     "head": "你的安全计划，<br>为艰难的日子准备",

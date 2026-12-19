@@ -101,6 +101,8 @@ function storage(lang, tz) {
     // No event theme (Christmas trees, a countdown card): a store image is
     // seen all year, whatever day it was captured on (2026-12-19).
     bbAwareThemeOff: ['all'],
+    // No New features sheet over the home screen (seen, for every release to come).
+    bbWhatsNewSeen: '99.0',
   }
   const entries = bearEntries(s ? s.notes : undefined)
   for (const e of Object.values(entries)) e.recordedTz = tz
