@@ -365,9 +365,22 @@
       menu.hidden = !open;
       btn.setAttribute('aria-expanded', open ? 'true' : 'false');
     }
+    // A mouse opens it on hover and shuts it shortly after leaving both;
+    // touch and keyboard use the button.
+    var shut = null;
+    function enter(e) { if (e.pointerType !== 'mouse') return; clearTimeout(shut); setOpen(true); }
+    function leave(e) {
+      if (e.pointerType !== 'mouse') return;
+      clearTimeout(shut);
+      shut = setTimeout(function () { setOpen(false); }, 250);
+    }
+    [btn, menu].forEach(function (el) {
+      el.addEventListener('pointerenter', enter);
+      el.addEventListener('pointerleave', leave);
+    });
     btn.addEventListener('click', function (e) {
       e.preventDefault();
-      setOpen(menu.hidden);
+      if (e.pointerType === 'mouse') setOpen(true); else setOpen(menu.hidden);
     });
     document.addEventListener('click', function (e) {
       if (!menu.hidden && !menu.contains(e.target) && !btn.contains(e.target)) setOpen(false);
