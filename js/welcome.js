@@ -354,4 +354,29 @@
   } else if (!isIOS) {
     document.documentElement.classList.add('is-desktop');
   }
+
+  // ── "Get the app" opens a small download menu (phone badges + web) ──
+  // Without JS the link still jumps to the hero's #get badges.
+  (function downloadMenu() {
+    var btn = document.querySelector('.dlm-btn');
+    var menu = document.getElementById('dlm');
+    if (!btn || !menu) return;
+    function setOpen(open) {
+      menu.hidden = !open;
+      btn.setAttribute('aria-expanded', open ? 'true' : 'false');
+    }
+    btn.addEventListener('click', function (e) {
+      e.preventDefault();
+      setOpen(menu.hidden);
+    });
+    document.addEventListener('click', function (e) {
+      if (!menu.hidden && !menu.contains(e.target) && !btn.contains(e.target)) setOpen(false);
+    });
+    document.addEventListener('keydown', function (e) {
+      if (e.key === 'Escape' && !menu.hidden) { setOpen(false); btn.focus(); }
+    });
+    menu.addEventListener('click', function (e) {
+      if (e.target.closest('a')) setOpen(false);
+    });
+  })();
 })();

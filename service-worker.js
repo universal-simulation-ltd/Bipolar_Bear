@@ -2309,7 +2309,10 @@
 // v475: journal: with yesterday and just one more day missing, no "Auto-fill
 //   all" for a single day; saving yesterday asks "Continue with <that day>?"
 //   (James, 2026-12-19). Refresh precached js/journal.js.
-const CACHE_NAME = 'bipolarbear-v475';
+// v476: welcome pages: "Get the app" opens a Download menu (App Store,
+//      Google Play, web). Touches welcome.html, welcome-anonymous.html,
+//      css/welcome.css, js/welcome.js, js/shared/i18n.js.
+const CACHE_NAME = 'bipolarbear-v476';
 
 /**
  * Files that should be available offline. Each entry is precached on `install`.

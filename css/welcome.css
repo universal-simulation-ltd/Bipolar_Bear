@@ -562,3 +562,23 @@ section{position:relative;}
   .mood-face{width:128px;height:128px;}
   .shot{width:210px;}
 }
+
+/* ───────────────── Get the app: download menu ───────────────── */
+.nav-links a.dlm-btn{display:inline-flex;align-items:center;gap:6px;cursor:pointer;white-space:nowrap;}
+.dlm-chev{width:15px;height:15px;flex:none;transition:transform .2s ease;}
+.dlm-btn[aria-expanded="true"] .dlm-chev{transform:rotate(180deg);}
+.dlm{position:absolute;top:calc(100% + 6px);right:24px;width:min(540px,calc(100vw - 32px));
+  background:#fff;color:var(--ink);border-radius:20px;padding:22px 24px;
+  box-shadow:var(--card-shadow),0 0 0 1px var(--line);}
+.dlm[hidden]{display:none;}
+.dlm-grid{display:grid;grid-template-columns:1fr 1fr;gap:26px;}
+.dlm-col h3{display:flex;align-items:center;gap:8px;font-size:1.02rem;font-weight:900;margin-bottom:12px;color:var(--ink);}
+.dlm-ico{width:22px;height:22px;flex:none;color:var(--orange-ink);}
+.dlm-badges{display:flex;flex-direction:column;align-items:flex-start;gap:10px;}
+.dlm .store-badge svg{height:48px;}
+.dlm .store-badge:hover{transform:translateY(-2px);}
+.dlm-col p{font-size:.92rem;color:var(--muted);margin-bottom:12px;}
+.dlm-web{display:inline-block;font-weight:800;font-size:.95rem;color:var(--orange-ink);padding:10px 16px;border-radius:999px;
+  background:var(--orange-tint);border:1.5px solid rgba(255,107,0,0.18);}
+.dlm-web:hover{background:#ffeedd;}
+@media(max-width:560px){.dlm{left:16px;right:16px;width:auto;padding:20px;}.dlm-grid{grid-template-columns:1fr;gap:20px;}}

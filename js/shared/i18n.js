@@ -1701,7 +1701,10 @@
       },
       lp: {
         "nav": {
-          "getApp": "Get the app"
+          "getApp": "Get the app",
+          "phone": "Phone and tablet",
+          "web": "Web",
+          "webSub": "Any computer, nothing to install"
         },
         "hero": {
           "eyebrow": "🐻 Free · iOS · Android · Web",
@@ -3907,6 +3910,9 @@
       lp: {
         nav: {
           getApp: 'Descarga la app',
+          phone: "Móvil y tableta",
+          web: "Web",
+          webSub: "Cualquier ordenador, sin instalar nada",
         },
         hero: {
           eyebrow: '🐻 Gratis · iOS · Android · Web',
@@ -6052,7 +6058,10 @@
       },
       lp: {
         "nav": {
-          "getApp": "Télécharger l’app"
+          "getApp": "Télécharger l’app",
+          "phone": "Téléphone et tablette",
+          "web": "Web",
+          "webSub": "N’importe quel ordinateur, rien à installer"
         },
         "hero": {
           "eyebrow": "🐻 Gratuit · iOS · Android · Web",
@@ -8183,6 +8192,9 @@
       lp: {
         nav: {
           getApp: 'App holen',
+          phone: "Smartphone und Tablet",
+          web: "Web",
+          webSub: "Jeder Computer, nichts zu installieren",
         },
         hero: {
           eyebrow: '🐻 Kostenlos · iOS · Android · Web',
@@ -10313,6 +10325,9 @@
       lp: {
         nav: {
           getApp: "Scarica l'app",
+          phone: "Telefono e tablet",
+          web: "Web",
+          webSub: "Qualsiasi computer, niente da installare",
         },
         hero: {
           eyebrow: '🐻 Gratis · iOS · Android · Web',
@@ -12443,6 +12458,9 @@
       lp: {
         nav: {
           getApp: 'Obter a app',
+          phone: "Telemóvel e tablet",
+          web: "Web",
+          webSub: "Qualquer computador, nada para instalar",
         },
         hero: {
           eyebrow: '🐻 Gratuito · iOS · Android · Web',
@@ -14573,6 +14591,9 @@
       lp: {
         nav: {
           getApp: 'Download de app',
+          phone: "Telefoon en tablet",
+          web: "Web",
+          webSub: "Elke computer, niets te installeren",
         },
         hero: {
           eyebrow: '🐻 Gratis · iOS · Android · Web',
@@ -16711,6 +16732,9 @@
       lp: {
         nav: {
           getApp: 'Pobierz aplikację',
+          phone: "Telefon i tablet",
+          web: "Przeglądarka",
+          webSub: "Dowolny komputer, bez instalacji",
         },
         hero: {
           eyebrow: '🐻 Bezpłatnie · iOS · Android · Web',
@@ -18841,6 +18865,9 @@
       lp: {
         nav: {
           getApp: 'Hämta appen',
+          phone: "Telefon och surfplatta",
+          web: "Webb",
+          webSub: "Vilken dator som helst, inget att installera",
         },
         hero: {
           eyebrow: '🐻 Gratis · iOS · Android · Webb',
@@ -20967,6 +20994,9 @@
       lp: {
         nav: {
           getApp: '获取应用',
+          phone: "手机和平板",
+          web: "网页版",
+          webSub: "任何电脑，无需安装",
         },
         hero: {
           eyebrow: '🐻 免费 · iOS · Android · 网页版',
