@@ -1656,8 +1656,8 @@ date (`bbLowMoodDue`); the home page reads that and never sees moods.
 
 The card (`#lowMoodSupportSlot` on home and in the journal) is calm and
 dismissible: "It looks like things have been hard lately", up to two of the
-person's own contacts (or the Personal Details emergency contact), then up to
-two crisis lines for the country, a button to open or make the plan, **Not
+person's own contacts (or the Personal Details emergency contact), then
+every crisis line for the country, a button to open or make the plan, **Not
 now** and **Don't suggest this again**. Never a pop-up, never a push. At most
 once every 4 days: once shown it stays for the rest of that day until
 closed, then not again for 4 days. Never drawn while a PIN overlay is up.
@@ -1968,7 +1968,7 @@ bear is answering them.
 **Rendering:** `renderComment()` → `_crisisBotBody()` ignores the stored text.
 It draws the intro from `anon.bot.*` in i18n and the rows from `BB.crisis.get()`
 (§ crisis.js). Every reader sees lines for their own country, in their own
-language, and UK readers also get NHS 111, as the Help sheet does.
+language, the same ones the Help sheet shows.
 It renders as a `<details>` folded to one line ("🛟 Support lines, if you need
 them ▾", `anon.bot.crisisSummary`), so a mistaken match costs one quiet line.
 Which ones are open is kept in `_botOpen`, because the comments list re-renders

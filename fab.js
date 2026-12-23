@@ -205,7 +205,7 @@
    * existing users' FABs — slot persistence is keyed on `id` via bbFabSlot_*.
    */
   const _FAB_DEFAULTS = [
-    { id: 'chat',     icon: '🆘', label: 'Crisis Support',  desc: 'Samaritans & community chat', hiddenKey: 'bbWaFabHidden',        slotNum: 1, auto: true },
+    { id: 'chat',     icon: '🆘', label: 'Crisis Support',  desc: 'Crisis lines where you are', hiddenKey: 'bbWaFabHidden',        slotNum: 1, auto: true },
     // Picker-only since 2026-12-11 (bear-arcade.js header), except on devices that had used the app (`_isAuto`).
     { id: 'game',     icon: '🧠', label: 'Brain Exercises', desc: 'Short exercises for memory and attention', hiddenKey: 'bbGameFabHidden', slotNum: 3, auto: false },
     { id: 'feedback', icon: '📣', label: 'Send Feedback',   desc: 'Help us make it better',      hiddenKey: 'bbFeedbackFabHidden',   slotNum: 4, auto: true },
@@ -566,21 +566,21 @@
             <span style="font-size:1.6em;line-height:1;">💬</span>
             <div>
               <div style="font-weight:700;font-size:0.95em;">Shout</div>
-              <div style="color:var(--text-muted-ink);font-size:0.82em;margin-top:1px;">Text SHOUT to 85258 · free, 24/7</div>
+              <div style="color:var(--text-muted-ink);font-size:0.82em;margin-top:1px;" data-i18n="anon.ux.shoutSub">Text SHOUT to 85258 · free, 24/7</div>
             </div>
           </a>
           <a href="tel:111" style="display:flex;align-items:center;gap:12px;padding:13px 14px;background:#f8f9fa;border-radius:12px;text-decoration:none;color:#212529;margin-bottom:10px;text-align:left;">
             <span style="font-size:1.6em;line-height:1;">📞</span>
             <div>
-              <div style="font-weight:700;font-size:0.95em;">NHS 111 · mental health</div>
-              <div style="color:var(--text-muted-ink);font-size:0.82em;margin-top:1px;">Call 111, option 2 · 24/7</div>
+              <div style="font-weight:700;font-size:0.95em;" data-i18n="fix143.nhs111">NHS 111 · mental health</div>
+              <div style="color:var(--text-muted-ink);font-size:0.82em;margin-top:1px;" data-i18n="anon.ux.nhs111Sub">Call 111 and select the mental health option</div>
             </div>
           </a>
           <a href="tel:999" style="display:flex;align-items:center;gap:12px;padding:13px 14px;background:#f8f9fa;border-radius:12px;text-decoration:none;color:#212529;margin-bottom:14px;text-align:left;">
             <span style="font-size:1.6em;line-height:1;">🚑</span>
             <div>
-              <div style="font-weight:700;font-size:0.95em;">Emergency</div>
-              <div style="color:var(--text-muted-ink);font-size:0.82em;margin-top:1px;">Call 999</div>
+              <div style="font-weight:700;font-size:0.95em;" data-i18n="anon.ux.emergency">Emergency</div>
+              <div style="color:var(--text-muted-ink);font-size:0.82em;margin-top:1px;" data-i18n="anon.ux.emergencySub">Call 999</div>
             </div>
           </a>
           </div>
@@ -1510,10 +1510,10 @@
 
   /** @returns {void} */
   /**
-   * Opens the 🆘 sheet. Its markup is the UK's (Samaritans); on a phone
-   * anywhere else the row is swapped for that country's crisis lines plus its
-   * emergency number (js/shared/crisis.js), or findahelpline.com where the
-   * country isn't listed. `fromLock` is the PIN lock screen's "Need help now?"
+   * Opens the 🆘 sheet. Its markup is the UK's (Samaritans, Shout, NHS 111,
+   * 999) in case crisis.js didn't load; otherwise the rows are swapped for the
+   * country's crisis lines plus its emergency number (js/shared/crisis.js), or
+   * findahelpline.com where the country isn't listed. `fromLock` is the PIN lock screen's "Need help now?"
    * link: the sheet then sits above the lock overlay and drops the
    * "Hide this button" option, which means nothing there. It is dropped while
    * the dock is still locked too: the 🆘 FAB is then the only crisis link on
@@ -1527,7 +1527,7 @@
     if (C && box) {
       const g = C.get();
       // Every country, the UK too: the static markup above is only the
-      // fallback for when crisis.js didn't load (it had Samaritans alone).
+      // fallback for when crisis.js didn't load.
       {
         const cls = {
           rowStyle: 'display:flex;align-items:center;gap:12px;padding:13px 14px;background:#f8f9fa;border-radius:12px;text-decoration:none;color:#212529;margin-bottom:10px;text-align:left;',

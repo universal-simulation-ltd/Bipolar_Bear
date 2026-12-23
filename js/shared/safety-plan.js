@@ -566,7 +566,12 @@
     var out = [];
     var g = null;
     try { g = root.BB && BB.crisis && BB.crisis.get(); } catch (_) {}
-    if (!g) return out;
+    // crisis.js didn't load: the UK's lines, as on every other crisis surface.
+    if (!g) g = { emergency: '999', lines: [
+      { name: 'Samaritans', href: 'tel:116123', icon: '📞', sub: tAny('anon.ux.samaritansSub', 'Call 116 123 · free, day or night') },
+      { name: 'Shout', href: 'sms:85258?&body=SHOUT', icon: '💬', sub: tAny('anon.ux.shoutSub', 'Text SHOUT to 85258 · free, 24/7') },
+      { name: tAny('fix143.nhs111', 'NHS 111 · mental health'), href: 'tel:111', icon: '📞', sub: tAny('anon.ux.nhs111Sub', 'Call 111 and select the mental health option') },
+    ] };
     g.lines.forEach(function (l) { out.push(callRow(l.name, l.sub, l.href, l.icon, l.external)); });
     if (withEmergency && g.emergency) {
       out.push(callRow(tAny('crisis.emergency', 'Emergency'), tAny('crisis.callN', 'Call {n}').replace('{n}', g.emergency), 'tel:' + g.emergency, '🚑'));
@@ -975,7 +980,7 @@
       people.forEach(function (c) { card.appendChild(contactRow(c)); });
     }
     card.appendChild(h('h3', { text: tr('plan.crisisHeading') }));
-    crisisRows(false).slice(0, 2).forEach(function (r) { card.appendChild(r); });
+    crisisRows(false).forEach(function (r) { card.appendChild(r); });
 
     var planBtn = h('button', { type: 'button', class: 'bbsp-btn primary',
       text: hasContent(plan) ? tr('low.openPlan') : tr('low.makePlan'),

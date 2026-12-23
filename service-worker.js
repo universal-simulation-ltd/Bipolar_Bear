@@ -2321,7 +2321,13 @@
 // v479: welcome pages: the picture carousels use their own copies in
 //       images/landing/ (three had gone missing when the store pictures were
 //       renamed). scripts/test-landing-images.mjs checks every picture exists.
-const CACHE_NAME = 'bipolarbear-v479';
+// v480: the UK's crisis lines (Samaritans, Shout, NHS 111) everywhere, with the
+//      NHS's own wording for 111; the Depressed descriptions name the lines for
+//      the reader's country. Touches journal.html, survival-kit.html,
+//      anonymous.html, fab.js, js/journal.js, js/survival-kit.js,
+//      js/anonymous.js, js/shared/crisis.js, js/shared/safety-plan.js,
+//      js/shared/i18n.js.
+const CACHE_NAME = 'bipolarbear-v480';
 
 /**
  * Files that should be available offline. Each entry is precached on `install`.

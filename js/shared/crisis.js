@@ -30,6 +30,8 @@
  * Exposes window.BB.crisis:
  *   country()   → 'GB' | 'FR' | … | null (null = not a listed country)
  *   get()       → { cc, uk, emergency, lines:[{name, number, href, sub, icon}], findUrl }
+ *   inline()    → "999 / Samaritans 116 123 / …" for the end of a sentence
+ *   label(line) → one line in a few words, for a button
  *   dangerSub() → the "if you are in danger, call N…" line for here
  *
  * Loaded after js/shared/i18n.js. Strings live under `crisis.*` there.
@@ -47,8 +49,9 @@
     GB: { emergency: '999', lines: [
       { name: 'Samaritans', tel: '116123', n: '116 123', kind: 'callFree' },
       { name: 'Shout', sms: '85258', body: 'SHOUT', n: '85258', kw: 'SHOUT', kind: 'textFree' },
-      // NHS 111, option 2: the NHS mental health crisis line (England, 24/7).
-      { name: 'NHS 111', nameKey: 'fix143.nhs111', tel: '111', n: '111', o: '2', kind: 'callOption' },
+      // "Call 111 and select the mental health option" is the NHS's own wording
+      // (nhs.uk, 2026-12-23).
+      { name: 'NHS 111', nameKey: 'fix143.nhs111', tel: '111', n: '111', subKey: 'anon.ux.nhs111Sub' },
     ] },
     IE: { emergency: '112', lines: [
       { name: 'Samaritans', tel: '116123', n: '116 123', kind: 'callFree' },
@@ -177,7 +180,9 @@
       number: l.n,
       href: href,
       icon: l.tel ? '📞' : '💬',
-      sub: _t(l.kind, { n: l.n, kw: l.kw || '', o: l.o || '' }),
+      sub: l.subKey && window.BB && typeof BB.t === 'function' ? BB.t(l.subKey)
+        : _t(l.kind, { n: l.n, kw: l.kw || '', o: l.o || '' }),
+      keyword: l.kw || '',
     };
   }
 
@@ -199,6 +204,27 @@
   function dangerSub() {
     var g = get();
     return g.emergency ? _t('dangerSub', { n: g.emergency }) : _t('dangerSubLocal');
+  }
+
+  /**
+   * One line in a few words, where there is no room for its own sub-line:
+   * "Samaritans 116 123", "Shout · Text SHOUT to 85258". The number is left
+   * out when the name already carries it (988, 113, NHS 111…).
+   */
+  function label(line) {
+    // A text line says so: Australia's Lifeline has one number for calls and one for texts.
+    if (line.keyword || String(line.href || '').indexOf('sms:') === 0) return line.name + ' · ' + line.sub.split(' · ')[0];
+    var digits = function (x) { return String(x || '').replace(/\D/g, ''); };
+    var showNum = line.number && digits(line.name).indexOf(digits(line.number)) < 0;
+    return line.name + (showNum ? ' ' + line.number : '');
+  }
+
+  /** Every line for here on one line of text, for a sentence that ends in them. */
+  function inline() {
+    var g = get();
+    var out = g.lines.map(function (l) { return l.external ? 'findahelpline.com' : label(l); });
+    if (g.emergency) out.unshift(g.emergency);
+    return out.join(' / ');
   }
 
   /**
@@ -233,5 +259,5 @@
   }
 
   window.BB = window.BB || {};
-  window.BB.crisis = { country: country, get: get, dangerSub: dangerSub, row: row, FIND_URL: FIND_URL };
+  window.BB.crisis = { country: country, get: get, dangerSub: dangerSub, label: label, inline: inline, row: row, FIND_URL: FIND_URL };
 })();

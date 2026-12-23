@@ -1685,7 +1685,7 @@ function _tt(k, vars, fallback) {
     }
     // The "You matter" card's crisis lines: all of the ones for the country the
     // phone is in (js/shared/crisis.js), or findahelpline.com. The markup's
-    // Samaritans row is only what shows if that script didn't load.
+    // UK rows are only what shows if that script didn't load.
     function _applyDepressedCrisisLines() {
       const C = window.BB && BB.crisis;
       const box = document.getElementById('depressedCrisisLines');
@@ -2068,7 +2068,7 @@ function _tt(k, vars, fallback) {
       stable:   { color: '#51cf66', text: 'Self-esteem good, optimistic, sociable, and articulate, good decisions. Mood in balance, no symptoms of depression or mania.' },
       good:     { color: '#51cf66', text: 'Self-esteem good, optimistic, sociable, and articulate, good decisions. Mood in balance, no symptoms of depression or mania.' }, // legacy alias
       low:      { color: '#845ef7', text: 'Feelings of panic and anxiety, concentration difficult and memory poor, some comfort in routine. Slow thinking, no appetite, need to be alone, sleep excessive or difficult, everything a struggle.' },
-      depressed:{ color: '#5c7cfa', text: 'Feelings of hopelessness and guilt, thoughts of suicide, little movement, impossible to do anything. Everything is bleak — please reach out to someone you trust or call Samaritans 116 123.' },
+      depressed:{ color: '#5c7cfa', text: 'Feelings of hopelessness and guilt, thoughts of suicide, little movement, impossible to do anything. Everything is bleak — please reach out to someone you trust, or get help now:', crisis: true },
     };
 
     // ── Full mood spectrum (0–10) ────────────────────────────────────────
@@ -2336,7 +2336,10 @@ function _tt(k, vars, fallback) {
       // Bipolar UK definition text is kept in English — it's sourced from Bipolar UK
       // and translating it would produce unofficial medical content. The UI chrome
       // around it (toggle button, link label) is translated below.
-      const _bipolarHtml = `${def.text}<br><a href="${_bipolarUkUrl}" target="_blank" style="color:var(--brand-ink);font-size:0.82em;white-space:nowrap;">${_t('journal.moodInfo.bipolarUkLink')}</a>`;
+      // The lines for the country the phone is in; the UK's if crisis.js didn't load.
+      const _crisisText = !def.crisis ? '' : ' ' + _esc(window.BB && BB.crisis && BB.crisis.inline ? BB.crisis.inline()
+        : '999 / Samaritans 116 123 / Shout · Text SHOUT to 85258 / NHS 111 · mental health');
+      const _bipolarHtml = `${def.text}${_crisisText}<br><a href="${_bipolarUkUrl}" target="_blank" style="color:var(--brand-ink);font-size:0.82em;white-space:nowrap;">${_t('journal.moodInfo.bipolarUkLink')}</a>`;
       if (_personalDef) {
         // Initial state: body collapsed → button shows the "click here" prompt.
         document.getElementById('moodInfoBody').innerHTML = `<button onclick="window._toggleBipolarDef(this)" style="background:none;border:none;color:var(--text-muted-ink);font-size:0.82em;cursor:pointer;padding:0;text-decoration:underline;text-underline-offset:2px;-webkit-tap-highlight-color:transparent;">${_t('journal.moodInfo.bipolarUkToggleOpen')}</button><div id="_moodBipBody" style="display:none;margin-top:6px;font-size:0.9em;color:#495057;line-height:1.65;">${_bipolarHtml}</div>`;

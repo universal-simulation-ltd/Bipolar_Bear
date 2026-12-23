@@ -3934,7 +3934,7 @@ const _WARNING_SIGNS = [
   {
     keys: ['crisis line', 'samaritans', 'shout', 'crisis', '111'],
     title: 'When to Call a Crisis Line',
-    body: 'For active distress, suicidal thoughts, or "I don\'t know what to do right now": Samaritans 116 123 (free, 24/7, any reason), Shout text 85258 (text-based, 24/7), NHS 111 option 2 (urgent mental health), or your local CMHT\'s crisis line if you have one. Bipolar UK\'s eCommunity and peer support line are also worth saving in your phone before you need them.',
+    body: 'For active distress, suicidal thoughts, or "I don\'t know what to do right now": Samaritans 116 123 (free, 24/7, any reason), Shout (text SHOUT to 85258, 24/7), NHS 111 (select the mental health option), or your local CMHT\'s crisis line if you have one. Bipolar UK\'s eCommunity and peer support line are also worth saving in your phone before you need them.',
     link: 'https://www.samaritans.org/'
   },
   {
@@ -4288,7 +4288,7 @@ const _LOVED_ONES = [
   {
     keys: ['when to call', 'crisis carer', 'urgent help', 'emergency family', 'calling 999'],
     title: 'When to Call for Help',
-    body: 'Call the CMHT or crisis team if warning signs are building, sleep is being lost, or your loved one is talking about harm. Call 999 or take them to A&E if they are about to act on suicidal thoughts, have harmed themselves seriously, are out of touch with reality, or you can\'t keep them safe. As a carer in your own right, Samaritans (116 123), Bipolar UK\'s Family Line, and your own GP are available to you separately — you don\'t need to be the patient to make the call.',
+    body: 'Call the CMHT or crisis team if warning signs are building, sleep is being lost, or your loved one is talking about harm. Call 999 or take them to A&E if they are about to act on suicidal thoughts, have harmed themselves seriously, are out of touch with reality, or you can\'t keep them safe. As a carer in your own right, Samaritans (116 123), Shout (text SHOUT to 85258), NHS 111 (select the mental health option), Bipolar UK\'s Family Line, and your own GP are available to you separately — you don\'t need to be the patient to make the call.',
     link: 'https://www.nhs.uk/mental-health/advice-for-life-situations-and-events/help-for-suicidal-thoughts/'
   }
 ];
@@ -5606,7 +5606,6 @@ function _crisisBotBody(c) {
   if (!C) return `<div class="comment-text">${esc(c.text)}</div>`;
   const g = C.get();
   const rows = g.lines.map(l => ({ ...l }));
-  if (g.uk) rows.push({ name: _wt('anon.ux.nhs111'), href: 'tel:111', icon: '🩺', sub: _wt('anon.ux.nhs111Sub') });
   if (g.emergency) rows.push({ name: _wt('crisis.emergency'), href: 'tel:' + g.emergency, icon: '🚑',
     sub: _wt('crisis.callN', { n: g.emergency }), urgent: true });
   const rowHtml = rows.map(l => `<a class="help-row${l.urgent ? ' help-urgent' : ''}" href="${esc(l.href)}"${l.external ? ' target="_blank" rel="noopener"' : ''}>

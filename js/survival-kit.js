@@ -296,7 +296,7 @@ function _skLocale() {
     function _skApplyCrisisLines() {
       const C = window.BB && BB.crisis;
       const box = document.getElementById('skCrisisLines');
-      if (!C || !box) return;
+      if (!C || !C.label || !box) return;
       const g = C.get();
       box.textContent = '';
       g.lines.forEach(l => {
@@ -304,13 +304,13 @@ function _skLocale() {
         a.className = 'crisis-btn';
         a.href = l.href;
         if (l.external) { a.target = '_blank'; a.rel = 'noopener'; }
-        // Number after the name unless the name already carries it (988, 113…).
-        const digits = (x) => String(x || '').replace(/\D/g, '');
-        const showNum = l.number && digits(l.name).indexOf(digits(l.number)) < 0;
-        a.textContent = l.icon + ' ' + l.name + (showNum ? ' ' + l.number : '');
+        a.textContent = l.icon + ' ' + C.label(l);
         a.title = l.sub;
         box.appendChild(a);
       });
+      // The same lines at the end of the Depressed mood's description.
+      const moodLines = document.getElementById('skMoodCrisisLines');
+      if (moodLines) moodLines.textContent = C.inline();
       const n111 = document.getElementById('skCrisis111');
       if (n111) n111.style.display = 'none';
       const em = document.getElementById('skCrisisEmergency');
