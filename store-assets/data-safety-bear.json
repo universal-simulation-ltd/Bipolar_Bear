@@ -1,0 +1,86 @@
+{
+  "_about": "Bipolar Bear's Play Data safety answers. Checked against privacy.html (December 2026), listing.md's App Privacy table and the code, 2026-12-23. Everything is optional: the journal works without an account and then stays on the phone. A Standard journal counts as collected because UNI·SIM keeps a spare key. Other messages = the feedback form; Photos = the screenshot a person can attach to it. Other info = date of birth, medical number and diagnosis for the PDF. Device ID = the push token, only once board notifications are on. Nothing is shared: Google, Resend and Cloudflare work for us as processors, and board posts are published by the person. No analytics.",
+  "accountCreation": [
+    "PSL_ACM_USER_ID_PASSWORD",
+    "PSL_ACM_USER_ID_OTHER_AUTH",
+    "PSL_ACM_OAUTH"
+  ],
+  "deletionUrl": "https://www.bipolarbear.app/privacy.html",
+  "partialDeletion": false,
+  "types": {
+    "PSL_NAME": {
+      "required": false,
+      "purposes": [
+        "PSL_APP_FUNCTIONALITY"
+      ]
+    },
+    "PSL_EMAIL": {
+      "required": false,
+      "purposes": [
+        "PSL_APP_FUNCTIONALITY",
+        "PSL_ACCOUNT_MANAGEMENT"
+      ]
+    },
+    "PSL_USER_ACCOUNT": {
+      "required": false,
+      "purposes": [
+        "PSL_APP_FUNCTIONALITY",
+        "PSL_ACCOUNT_MANAGEMENT"
+      ]
+    },
+    "PSL_ADDRESS": {
+      "required": false,
+      "purposes": [
+        "PSL_APP_FUNCTIONALITY"
+      ]
+    },
+    "PSL_PHONE": {
+      "required": false,
+      "purposes": [
+        "PSL_APP_FUNCTIONALITY"
+      ]
+    },
+    "PSL_OTHER_PERSONAL": {
+      "required": false,
+      "purposes": [
+        "PSL_APP_FUNCTIONALITY"
+      ]
+    },
+    "PSL_OTHER_MESSAGES": {
+      "required": false,
+      "purposes": [
+        "PSL_APP_FUNCTIONALITY"
+      ]
+    },
+    "PSL_PHOTOS": {
+      "required": false,
+      "purposes": [
+        "PSL_APP_FUNCTIONALITY"
+      ]
+    },
+    "PSL_HEALTH": {
+      "required": false,
+      "purposes": [
+        "PSL_APP_FUNCTIONALITY"
+      ]
+    },
+    "PSL_FITNESS": {
+      "required": false,
+      "purposes": [
+        "PSL_APP_FUNCTIONALITY"
+      ]
+    },
+    "PSL_USER_GENERATED_CONTENT": {
+      "required": false,
+      "purposes": [
+        "PSL_APP_FUNCTIONALITY"
+      ]
+    },
+    "PSL_DEVICE_ID": {
+      "required": false,
+      "purposes": [
+        "PSL_APP_FUNCTIONALITY"
+      ]
+    }
+  }
+}

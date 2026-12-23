@@ -226,7 +226,8 @@ https://bipolaranonymous.app/privacy.html
 # App Privacy "nutrition label"  (Apple) / Data Safety  (Google)
 
 Answer these honestly in App Store Connect → App Privacy and Play Console →
-Data safety. Matches the code after the 2026-10-12 privacy round (DOCS.md
+Data safety. The Play answers as submitted on 2026-12-23 are in
+`data-safety-bear.json` and `data-safety-anonymous.json`. Matches the code after the 2026-10-12 privacy round (DOCS.md
 §2.20) and the app-level `PrivacyInfo.xcprivacy` in each native project.
 No tracking, no advertising data, no analytics, no crash reporting, no
 location, no contacts, in either app. Purpose for everything below: **App
@@ -247,7 +248,7 @@ unreadable to us. Don't claim end-to-end for Standard.
 | Health & Fitness → Health; Fitness | Health and fitness → Health info; Fitness info | Yes | Yes | Mood/sleep/energy journal, diagnosis, medications, HealthKit / Health Connect steps and sleep imported into encrypted entries |
 | Sensitive Info | Personal info → Other info (diagnosis) | Yes (optional) | Yes | Diagnosis in personal details, encrypted on the device |
 | User Content → Other User Content | App activity → Other user-generated content | Yes | Yes | Journal notes, safety plan, survival-kit lists (all encrypted on the device); feedback messages |
-| User Content → Customer Support | App info and performance → Other (feedback) | Yes (optional) | Yes | The in-app feedback form (message, optional email) |
+| User Content → Customer Support | Messages → Other in-app messages; Photos (an attached screenshot) | Yes (optional) | Yes | The in-app feedback form (message, optional email, optional screenshot) |
 | Identifiers → User ID | App activity / Device or other IDs → User IDs | Yes | Yes | Firebase uid |
 | Identifiers → Device ID | Device or other IDs | Yes (opt-in) | No | FCM push token, only after the member switches on Bipolar Anonymous notifications |
 

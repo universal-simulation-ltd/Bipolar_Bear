@@ -1,0 +1,41 @@
+{
+  "_about": "Bipolar Anonymous's Play Data safety answers. Checked against privacy.html (December 2026), listing.md's App Privacy table and the code, 2026-12-23. The email address (for the sign-in code) and the anonymous account ID are needed to use the board. Posts are not encrypted and every member can read them: that is the person publishing, not us sharing. Health = the medications or stability streak a member chooses to show. Device ID = the push token, only once notifications are on. Poll votes and the daily check-in are kept as totals. No analytics. Members can delete their own posts and replies, so deleting some data without the account is a yes.",
+  "accountCreation": [
+    "PSL_ACM_USER_ID_OTHER_AUTH"
+  ],
+  "deletionUrl": "https://www.bipolaranonymous.app/privacy.html#delete-account",
+  "types": {
+    "PSL_EMAIL": {
+      "required": true,
+      "purposes": [
+        "PSL_APP_FUNCTIONALITY",
+        "PSL_ACCOUNT_MANAGEMENT"
+      ]
+    },
+    "PSL_USER_ACCOUNT": {
+      "required": true,
+      "purposes": [
+        "PSL_APP_FUNCTIONALITY",
+        "PSL_ACCOUNT_MANAGEMENT"
+      ]
+    },
+    "PSL_HEALTH": {
+      "required": false,
+      "purposes": [
+        "PSL_APP_FUNCTIONALITY"
+      ]
+    },
+    "PSL_USER_GENERATED_CONTENT": {
+      "required": false,
+      "purposes": [
+        "PSL_APP_FUNCTIONALITY"
+      ]
+    },
+    "PSL_DEVICE_ID": {
+      "required": false,
+      "purposes": [
+        "PSL_APP_FUNCTIONALITY"
+      ]
+    }
+  }
+}
