@@ -2318,7 +2318,10 @@
 //      are checked automatically for signs of a crisis. Touches journal.html,
 //      survival-kit.html, privacy.html, js/journal.js, js/survival-kit.js,
 //      js/anonymous.js, js/shared/crisis.js, js/shared/i18n.js.
-const CACHE_NAME = 'bipolarbear-v478';
+// v479: welcome pages: the picture carousels use their own copies in
+//       images/landing/ (three had gone missing when the store pictures were
+//       renamed). scripts/test-landing-images.mjs checks every picture exists.
+const CACHE_NAME = 'bipolarbear-v479';
 
 /**
  * Files that should be available offline. Each entry is precached on `install`.
