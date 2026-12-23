@@ -1080,8 +1080,8 @@
         It sounds like things are tough right now. That takes real courage to acknowledge. You don't have to face this alone — logging how you feel is a meaningful step.
       </p>
       <div style="display:flex;flex-direction:column;gap:10px;margin-bottom:20px;">
-        <!-- UK line; js/journal.js _applyDepressedCrisisLines() swaps in the
-             phone's country's lines elsewhere (js/shared/crisis.js). -->
+        <!-- Fallback only: js/journal.js _applyDepressedCrisisLines() fills
+             this with every line for the phone's country (js/shared/crisis.js). -->
         <div id="depressedCrisisLines" style="display:flex;flex-direction:column;gap:10px;">
         <a href="tel:116123" style="display:flex;align-items:center;gap:12px;background:#f0f4ff;border:1.5px solid #5c7cfa;border-radius:12px;padding:12px 16px;text-decoration:none;color:#495057;">
           <span style="font-size:1.4em;">📞</span>

@@ -4787,95 +4787,12 @@ function dedupeTopics(posts) {
 // ─────────────────────────────────────────────────────────────────
 // Daily discussion topic
 //
-// A rotating conversation-starter that drops into the General feed as a
-// real post (so it scrolls inline with messages and can take replies).
-// It is shared across all devices because it lives in Firestore as an
-// ordinary post — flagged isTopic, with a deterministic per-day doc id
-// (topic-YYYY-MM-DD) so racing clients converge on one doc rather than
-// creating duplicates. No separate collection and no rules change: any
-// authenticated user can already write posts.
-//
-// Rotation rule: a NEW topic only appears on a new (UTC) day, and then only
-// once the current topic has received at least one reply OR has been up for
-// 24 hours without one. An unanswered topic gets a full day to land; after
-// that the next topic in the pool takes over as the focused one.
-// When it rotates, an answered topic is NOT deleted — it is demoted to an
-// ordinary member post so its reply thread lives on in the feed (an empty
-// topic with no replies is simply removed instead, as there's nothing to keep).
+// A conversation starter in the General feed, an ordinary post flagged
+// isTopic. The server writes it once a day and turns yesterday's into an
+// ordinary post (functions/daily-topic.js); the app only shows it.
 // ─────────────────────────────────────────────────────────────────
-let _dailyTopics        = null; // string[] once loaded
-let _dailyTopicsPromise = null;
-let _topicCheckInFlight = false;
-
-function loadDailyTopics() {
-  if (_dailyTopics) return Promise.resolve(_dailyTopics);
-  if (_dailyTopicsPromise) return _dailyTopicsPromise;
-  _dailyTopicsPromise = fetch('data/daily-topics.json')
-    .then(r => r.json())
-    .then(j => { _dailyTopics = Array.isArray(j.topics) ? j.topics : []; return _dailyTopics; })
-    .catch(e => {
-      console.warn('[Anonymous] daily-topics load failed', e);
-      _dailyTopics = [];
-      return _dailyTopics;
-    });
-  return _dailyTopicsPromise;
-}
-
 function _postMs(p) {
   return p.timestamp?.toMillis?.() ?? (p.timestamp instanceof Date ? p.timestamp.getTime() : 0);
-}
-
-// Pure: decide what (if anything) to do about the daily topic given the
-// current general-tab posts. Returns { action:'noop' } or
-// { action:'post', dayStr, index, replacePostId }.
-const TOPIC_UNANSWERED_MS = 24 * 60 * 60 * 1000;
-
-function decideDailyTopic(posts, poolLen, nowMs) {
-  if (!poolLen) return { action: 'noop' };
-  const todayStr = new Date(nowMs).toISOString().slice(0, 10); // UTC day — same for every client
-
-  // Current topic = newest post flagged isTopic.
-  let current = null, currentMs = -1;
-  for (const p of posts) {
-    if (!p.isTopic) continue;
-    const ms = _postMs(p);
-    if (ms >= currentMs) { currentMs = ms; current = p; }
-  }
-
-  // Bootstrap: no topic has ever been posted.
-  if (!current) return { action: 'post', dayStr: todayStr, index: 0, replacePostId: null };
-
-  // Never post twice on the same UTC day.
-  if (current.dayStr === todayStr) return { action: 'noop' };
-
-  // New day: rotate once the current topic has sparked a reply, or once it has
-  // been up for 24 hours with none — then the next question becomes the
-  // focused one. Unanswered and under 24 hours old → it stays put. A topic
-  // whose server timestamp hasn't resolved yet (ms 0) is never aged out.
-  const gotReply = (Number(current.commentCount) || 0) > 0;
-  const unansweredDay = currentMs > 0 && nowMs - currentMs >= TOPIC_UNANSWERED_MS;
-  if (!gotReply && !unansweredDay) return { action: 'noop' };
-
-  const nextIndex = ((Number(current.topicIndex) || 0) + 1) % poolLen;
-  return { action: 'post', dayStr: todayStr, index: nextIndex, replacePostId: current.id };
-}
-
-// Authoritatively read every live topic doc. The per-tab feed listener is
-// capped at 60 docs with NO ordering, so Firestore returns them by document id
-// — and topic ids ("topic-YYYY-MM-DD") sort late, so an existing topic silently
-// falls out of the snapshot once the feed is busy. Relying on that snapshot made
-// the rotation believe no topic existed and re-bootstrap a duplicate. A direct
-// equality query is immune to the cap. Returns null if the read fails so the
-// caller can fall back to the snapshot rather than skipping the rotation.
-async function fetchTopicDocs() {
-  try {
-    const snap = await db.collection(BB_BRAND.collections.posts)
-      .where('isTopic', '==', true).get();
-    return snap.docs.map(d => ({ id: d.id, ...d.data() }));
-  } catch (e) {
-    console.warn('[Anonymous] topic fetch failed', e);
-    return null;
-  }
 }
 
 // ── Topic author identity ────────────────────────────────────────
@@ -4954,131 +4871,6 @@ function topicAuthorOf(p) {
     grad2:    safeColor(p.grad2, fallback.grad2),
     streak:   num(p.streak, fallback.streak),
   };
-}
-
-// Retire a topic doc that is no longer the live one. If it sparked a
-// conversation (has at least one reply) it is demoted in place to an ordinary
-// member post — same doc id, so the `comments` subcollection and its reply
-// thread carry over untouched — so the discussion lives on in the feed. If it
-// never got a reply there is nothing to preserve, so it is deleted. `topicDoc`
-// carries the doc data (needs commentCount); pass a synthesized doc when only
-// the id is known. Fire-and-forget: a failure just leaves a straggler that the
-// next pass (or the render-side dedupeTopics guard) handles.
-function retireTopic(topicDoc) {
-  if (!topicDoc || !topicDoc.id) return;
-  const ref = db.collection(BB_BRAND.collections.posts).doc(topicDoc.id);
-  const hasReplies = (Number(topicDoc.commentCount) || 0) > 0;
-  if (hasReplies) {
-    // Keep whatever author the topic was posted under; older topic docs (and
-    // ones the admin account wrote) get one derived from their day so the
-    // archived post never reads as BipolarBear.
-    const author = topicAuthorOf(topicDoc);
-    ref.update({
-      isTopic:  false,   // stop it counting as the live topic / being deduped away
-      wasTopic: true,    // render as a "past daily topic" member post
-      isAdmin:  false,
-      name:     author.name,
-      initials: author.initials,
-      grad1:    author.grad1,
-      grad2:    author.grad2,
-      streak:   author.streak,
-    }).catch(() => {});
-  } else {
-    ref.delete().catch(() => {});
-  }
-}
-
-// Evaluate the rotation rule against the live feed and, if due, write the
-// next topic post. Safe to call on every snapshot: the same-day short-circuit
-// and the deterministic doc id make repeat calls idempotent.
-async function maybePostDailyTopic() {
-  if (!db || _topicCheckInFlight) return;
-  const pool = await loadDailyTopics();
-  if (!pool.length) return;
-
-  // Read the true set of topics rather than trusting the capped feed snapshot.
-  const topicDocs = await fetchTopicDocs();
-
-  // Converge to a single live topic no matter how duplicates arose (a failed
-  // prior cleanup, a re-bootstrap from a dropped snapshot, …): keep the newest
-  // and retire the rest — archiving any that hold a conversation, deleting the
-  // empties. Runs independently of the rotation decision below so existing
-  // duplicates get healed even when no new topic is due.
-  if (topicDocs && topicDocs.length > 1) {
-    const newest = topicDocs.reduce((a, b) => (_postMs(b) >= _postMs(a) ? b : a));
-    for (const t of topicDocs) {
-      if (t.id !== newest.id) retireTopic(t);
-    }
-  }
-
-  // Merge the authoritative topic(s) over the snapshot so decideDailyTopic sees
-  // the real current topic even when the snapshot dropped it (prevents the
-  // duplicate-bootstrap). If the fetch failed, fall back to the raw snapshot.
-  let posts = postsByTab.general;
-  if (topicDocs) {
-    const byId = new Map(posts.map(p => [p.id, p]));
-    for (const t of topicDocs) byId.set(t.id, t);
-    posts = [...byId.values()];
-  }
-
-  const decision = decideDailyTopic(posts, pool.length, Date.now());
-  if (decision.action !== 'post') return;
-
-  _topicCheckInFlight = true;
-  try {
-    await _ensureAuthSession(); // writes require request.auth
-    const newId = 'topic-' + decision.dayStr;
-    const ref = db.collection(BB_BRAND.collections.posts).doc(newId);
-    const existing = await ref.get();
-
-    if (!existing.exists) {
-      // Posted under a member-style identity rather than the admin account —
-      // derived from the day string, so it is the same author on every device.
-      const author = topicAuthor(decision.dayStr);
-      await ref.set({
-        isTopic:    true,
-        topicIndex: decision.index,
-        dayStr:     decision.dayStr,
-        text:       pool[decision.index],
-        tab:        'general',
-        likes:      0,
-        isSystem:   false,
-        pinned:     false,
-        name:       author.name,
-        isAdmin:    author.isAdmin,
-        initials:   author.initials,
-        grad1:      author.grad1,
-        grad2:      author.grad2,
-        streak:     author.streak,
-        timestamp:  firebase.firestore.FieldValue.serverTimestamp(),
-      });
-    }
-
-    // Retire the outgoing topic: an answered one is demoted to an ordinary
-    // member post so its reply thread survives; one left unanswered for 24
-    // hours is deleted. Prefer the authoritative doc (carries commentCount),
-    // then the snapshot copy; with neither, assume a reply and archive it —
-    // never delete a thread we can't see.
-    if (decision.replacePostId && decision.replacePostId !== newId) {
-      const prev = (topicDocs || []).find(t => t.id === decision.replacePostId)
-        || posts.find(p => p.id === decision.replacePostId)
-        || { id: decision.replacePostId, commentCount: 1 };
-      retireTopic(prev);
-    }
-
-    // Clear out any *other* leftover topic docs (duplicate artifacts) — never
-    // the new topic and never the one we just retired.
-    if (topicDocs) {
-      for (const t of topicDocs) {
-        if (t.id === newId || t.id === decision.replacePostId) continue;
-        retireTopic(t);
-      }
-    }
-  } catch (e) {
-    console.warn('[Anonymous] daily topic post failed', e);
-  } finally {
-    _topicCheckInFlight = false;
-  }
 }
 
 // ── Can we reach the board? ──
@@ -5168,7 +4960,6 @@ function listenPosts(opts) {
       const seen = new Set();
       const docs = [...pinDocs, ...mainDocs].filter(d => !seen.has(d.id) && seen.add(d.id));
       postsByTab[tab] = docs.map(d => _maskAdmin({ id: d.id, ...d.data() }));
-      if (tab === 'general') maybePostDailyTopic(); // rotate the daily topic if due
       if (tab === currentTab) {
         localPosts = postsByTab[tab];
         renderPosts(tab === 'general'
@@ -7660,6 +7451,13 @@ function openStableSettings() {
   openOv('ov-stable');
 }
 
+// `by` lets the server limit how many emails one person's reports set off. It
+// is a stamp, not an account id, and the server removes it as the report lands.
+async function _stampReport(doc) {
+  const by = await _ownerStamp('bbAnonReports');
+  return by ? { ...doc, by } : doc;
+}
+
 // A report or SOS flag. It is written to bbAnonReports, which only the server
 // reads (onAnonReportCreated emails the team), so the member is told it was
 // sent only once Firestore has it, and told it failed otherwise. A write that
@@ -7670,7 +7468,7 @@ async function _sendModerationFlag(doc, okKey) {
     try {
       await _ensureAuthSession();
       await Promise.race([
-        db.collection(BB_BRAND.collections.reports).add(doc),
+        db.collection(BB_BRAND.collections.reports).add(await _stampReport(doc)),
         new Promise((_, reject) => setTimeout(() => reject(new Error('timeout')), 12000)),
       ]);
       ok = true;
@@ -7724,9 +7522,9 @@ async function _writeBlockReport(doc) {
   try {
     await _ensureAuthSession();
     await Promise.race([
-      db.collection(BB_BRAND.collections.reports).add({
+      db.collection(BB_BRAND.collections.reports).add(await _stampReport({
         ...doc, timestamp: firebase.firestore.FieldValue.serverTimestamp(),
-      }),
+      })),
       new Promise((_, reject) => setTimeout(() => reject(new Error('timeout')), 12000)),
     ]);
   } catch (e) {

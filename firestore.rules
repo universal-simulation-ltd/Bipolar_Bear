@@ -121,7 +121,27 @@ service cloud.firestore {
         ? (signedIn() && resource.data.owner == ownerStamp(docPath))
         : (('uid' in resource.data)
             ? (signedIn() && resource.data.uid == request.auth.uid)
-            : (legacyClients() && resource.data.get('isAdmin', false) != true));
+            : (legacyClients() && resource.data.get('isAdmin', false) != true && !serverWritten(resource.data)));
+    }
+
+    // Written by Cloud Functions, so owned by no member: the bear's replies
+    // (functions/index.js crisisBotReply) and daily topics, live or past
+    // (functions/daily-topic.js).
+    function serverWritten(d) {
+      return d.get('isBot', false) == true || d.get('isTopic', false) == true || d.get('wasTopic', false) == true;
+    }
+
+    // The bear's name is its own.
+    function bearName(n) { return n is string && n.lower().matches('.*friendly neighbou?rhood.*'); }
+
+    // What a member writes is a plain post or reply: the marks the apps draw
+    // differently are set by Cloud Functions or on the device, never sent.
+    function memberDocOk() {
+      return !incoming().keys().hasAny(['isBot', 'botKind', 'forName', 'isAnnouncement', 'isSuggestion', 'isFooter'])
+        && incoming().get('isSystem', false) == false
+        && incoming().get('isTopic', false) == false
+        && incoming().get('wasTopic', false) == false
+        && !bearName(incoming().get('name', ''));
     }
 
     // A device may write isAdmin: true only from an older build (see
@@ -179,6 +199,7 @@ service cloud.firestore {
 
       function createShapeOk() {
         return adminFlagOk()
+          && memberDocOk()                         // daily topics: functions/daily-topic.js
           && (incoming().get('tab', '') != 'announcements' || isAdmin())
           && (incoming().get('pinned', false) == false || isAdmin())
           && incoming().get('likes', 0) == 0
@@ -186,7 +207,6 @@ service cloud.firestore {
           && incoming().get('commentCount', 0) == 0
           && incoming().get('deleted', false) == false
           && incoming().get('reported', false) == false
-          && incoming().get('wasTopic', false) == false
           && !('poll' in incoming())               // polls: createAnonPoll callable
           && !('image' in incoming())              // pictures: adminAnonPost, announcements only
           && !('audio' in incoming())              // songs: adminAnonPost only (2026-11-26)
@@ -195,22 +215,11 @@ service cloud.firestore {
           && incoming().get('timestamp', null) == request.time;
       }
 
-      // The daily topic is written by whichever client first sees it is due,
-      // under a deterministic id.
-      function topicCreateOk() {
-        return signedIn()
-          && incoming().get('isTopic', false) == true
-          && incoming().get('dayStr', '') is string
-          && postId == 'topic-' + incoming().get('dayStr', '')
-          && incoming().get('tab', '') == 'general';
-      }
-
       function postPath() { return 'bbAnonPosts/' + postId; }
 
       allow create: if createShapeOk()
-        && (incoming().get('isTopic', false) == true
-            ? topicCreateOk()
-            : ownerOnCreate(postPath()) && !authorBanned(incoming().get('name', '')));
+        && !postId.matches('topic-.*')             // the daily topics' ids
+        && ownerOnCreate(postPath()) && !authorBanned(incoming().get('name', ''));
 
       // Updates any member may make to any post.
       // An announcement posted without reactions or replies (2026-12-06).
@@ -226,23 +235,16 @@ service cloud.firestore {
           && (!changedKeys().hasAny(['lastActivity']) || incoming().lastActivity == request.time);
       }
       function reportOk() { return changedKeys().hasOnly(['reported']) && incoming().reported == true; }
-      // Retiring an old daily topic into an ordinary post.
-      function topicRetireOk() {
-        return isTopicDoc()
-          && changedKeys().hasOnly(['isTopic', 'wasTopic', 'isAdmin', 'name', 'initials', 'grad1', 'grad2', 'streak'])
-          && incoming().isTopic == false
-          && incoming().get('wasTopic', false) == true
-          && incoming().get('isAdmin', false) == false;
-      }
       // The author renaming their monika.
       function renameOk() {
         return changedKeys().hasOnly(['name', 'initials', 'grad1', 'grad2'])
           && !isTopicDoc()
           && ownsExisting(postPath())
+          && !bearName(incoming().get('name', ''))
           && (!changedKeys().hasAny(['name']) || !authorBanned(resource.data.get('name', '')));
       }
 
-      allow update: if likeOk() || supportOk() || replyOk() || reportOk() || topicRetireOk() || renameOk() || isAdmin();
+      allow update: if likeOk() || supportOk() || replyOk() || reportOk() || renameOk() || isAdmin();
 
       // Retention sweep (7 days, with a day of slack for device clocks).
       function expired() {
@@ -255,8 +257,7 @@ service cloud.firestore {
               || resource.data.lastActivity < request.time - duration.value(6, 'd'));
       }
 
-      allow delete: if (isTopicDoc() && resource.data.get('commentCount', 0) == 0)
-        || expired()
+      allow delete: if expired()
         || (!isTopicDoc() && ownsExisting(postPath()))
         || isAdmin();
 
@@ -265,6 +266,8 @@ service cloud.firestore {
         allow read: if true;
         allow create: if signedIn()
           && adminFlagOk()
+          && memberDocOk()
+          && !commentId.matches('crisisbot_.*')    // the bear's replies' ids
           && incoming().get('timestamp', null) == request.time
           && incoming().get('likes', 0) == 0
           && incoming().get('supports', 0) == 0
@@ -281,6 +284,7 @@ service cloud.firestore {
           return signedIn()
             && changedKeys().hasOnly(['name', 'initials', 'grad1', 'grad2'])
             && ownsExisting(commentPath())
+            && !bearName(incoming().get('name', ''))
             && (!changedKeys().hasAny(['name']) || !authorBanned(resource.data.get('name', '')));
         }
         allow update: if commentLikeOk() || commentSupportOk() || commentRenameOk() || isAdmin();
@@ -304,6 +308,7 @@ service cloud.firestore {
         && incoming().get('monika', '').lower() == id
         && incoming().keys().hasOnly(['monika', 'createdAt', 'uid', 'owner'])
         && ownerOnCreate('bbAnonMonikas/' + id)
+        && !bearName(id)
         && !profileBanned();
       allow delete: if ownsExisting('bbAnonMonikas/' + id) || isAdmin();
     }
@@ -327,7 +332,23 @@ service cloud.firestore {
       allow delete: if owns() || resource == null;
     }
 
-    match /bbAnonReports/{docId} { allow create: if true; }
+    // Reports, SOS flags and blocks: a write-only drop box. Every build signs
+    // in as the board opens, before anything can be reported. `by` (builds
+    // from v478) is this session's stamp, so onAnonReportCreated can limit how
+    // many emails one person sets off; it is removed as the report lands.
+    match /bbAnonReports/{docId} {
+      function shortText(field) {
+        return !(field in incoming()) || incoming()[field] == null
+          || (incoming()[field] is string && incoming()[field].size() <= 10000);
+      }
+      allow create: if signedIn()
+        && incoming().get('type', '') in ['report', 'sos', 'block']
+        && incoming().get('timestamp', null) == request.time
+        && incoming().keys().size() <= 20
+        && shortText('postText') && shortText('postName') && shortText('targetName')
+        && shortText('reason') && shortText('reportedBy')
+        && (!('by' in incoming()) || incoming().by == ownerStamp('bbAnonReports'));
+    }
 
     match /bbAnonBanned/{docId} {
       allow read: if true;

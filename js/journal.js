@@ -1683,14 +1683,14 @@ function _tt(k, vars, fallback) {
       _applyDepressedCrisisLines();
       document.getElementById('depressedSupportModal').classList.add('active');
     }
-    // The "You matter" card's crisis line is Samaritans (UK). Anywhere else
-    // show that country's lines (js/shared/crisis.js), or findahelpline.com.
+    // The "You matter" card's crisis lines: all of the ones for the country the
+    // phone is in (js/shared/crisis.js), or findahelpline.com. The markup's
+    // Samaritans row is only what shows if that script didn't load.
     function _applyDepressedCrisisLines() {
       const C = window.BB && BB.crisis;
       const box = document.getElementById('depressedCrisisLines');
       if (!C || !box) return;
       const g = C.get();
-      if (g.uk) return;
       box.textContent = '';
       g.lines.forEach(l => box.appendChild(C.row(l, {
         rowStyle: 'display:flex;align-items:center;gap:12px;background:#f0f4ff;border:1.5px solid #5c7cfa;border-radius:12px;padding:12px 16px;text-decoration:none;color:#495057;',

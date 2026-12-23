@@ -1096,7 +1096,10 @@ add one anywhere, suggestions included.
   (one of the sheet's fixed four), the post and comment ids and a `?post=`
   link that opens the thread. Never the post text or a moniker (privacy.html
   §6, Resend). The board says "sent" only once Firestore has the write
-  (`_sendModerationFlag`, 12 s timeout).
+  (`_sendModerationFlag`, 12 s timeout). Reports need a session. Each one is
+  stored; how many get an email of their own is decided by
+  `functions/report-mail.js` (sign-in codes share the same email allowance),
+  and a summary email says when some are waiting.
 - **Bans.** A zero-tolerance breach means a permanent ban, anything else a
   temporary one: the ban sheet offers **Ban for 7 days** (`until` on the
   document) and **Ban permanently** (no `until`). `bbAnonBanned/{lower-case
@@ -1943,12 +1946,21 @@ announcements, topics and system cards are skipped. On a match the function:
 1. Writes a comment into that thread as **Friendly neighbourhood Bipolar Bear**:
    `isBot: true`, `botKind: 'crisis'`, `forName` (the member it answers) and a
    UK `text`. The comment id is a hash of the post id and the member's name,
-   and is written with `create()`. So each member gets one reply per thread,
+   and is written in a transaction. So each member gets one reply per thread,
    and a retried trigger cannot post twice.
 2. Bumps the post's `commentCount` and `lastActivity`, the same as a member's
    comment.
-3. Emails `FEEDBACK_TO` through Resend with what was written and the post id,
-   so a person follows up.
+3. Emails `FEEDBACK_TO` through Resend with the post id and a link (never the
+   words or the moniker), so a person follows up. If the same member writes
+   something worrying in that thread again, the team is emailed again, at most
+   every 10 minutes (`ALERT_GAP_MS`; `alertedAt` on the bear's comment).
+
+The privacy policy describes this check (`privacy.s2li12`): keep them in step.
+
+**Daily topic:** `functions/daily-topic.js` posts "Today's topic" once a day,
+from the `sweepAnonMoodSeen` schedule (03:30 UK time). The list is
+`data/daily-topics.json`, copied to `functions/`; `scripts/test-daily-topic.js`
+fails if the two differ.
 
 The reply push (`onAnonCommentCreated`) goes to the post's author only when the
 bear is answering them.

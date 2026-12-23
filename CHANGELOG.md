@@ -5,6 +5,9 @@
 > that stretch.
 
 ## Next — after v1.40 (build 45)
+- 🆘 **UK crisis lines, all of them.** On a UK phone, the journal's **You matter** card and the Survival Kit's help box now show Samaritans, Shout (text SHOUT to 85258) and NHS 111, option 2. Before, the card had Samaritans only and the Survival Kit left out Shout. (`CACHE_NAME` v478)
+- 🔒 **Privacy policy: the automatic crisis check on the board.** The policy now says that Bipolar Anonymous posts and replies are checked automatically for words that suggest someone may be in crisis, what happens then, and that the check doesn't use AI. In every language.
+- 💬 **Bipolar Anonymous: today's topic comes from the server.** The daily topic is posted once a day, early in the morning, instead of by the first phone to open the board.
 - ✍️ **Journal: no auto-fill offer for a single day.** With yesterday and only one more day missing, the journal no longer offers to auto-fill them. Once yesterday is saved it asks whether to carry on with the other day, so you can fill it in by hand. Three or more missing days still get the auto-fill offer. (`CACHE_NAME` v475)
 - 📢 **Bipolar Anonymous: announcements are back, one at a time.** The admin can tick **Post as an announcement** again. The newest announcement sits first in General for everyone until they've seen it once, then it's gone for them. Only the latest one ever shows, so someone joining sees one card, not a pile. It's remembered on your device. (`CACHE_NAME` v474)
 - 📌 **Bipolar Anonymous: put a pinned post away.** A pinned post now has an **✕** in its top corner. Tap it and the post is hidden for you, until somebody writes a new comment on it, when it comes back. Likes don't bring it back, and neither does a comment being deleted. It's remembered on your device. (`CACHE_NAME` v473)

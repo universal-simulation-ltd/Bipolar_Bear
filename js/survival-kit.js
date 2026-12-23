@@ -289,16 +289,15 @@ function _skLocale() {
     }
     window.skGoToHelp = skGoToHelp;
 
-    // The crisis box's phone buttons are the UK's (Samaritans, NHS 111, 999).
-    // On a phone anywhere else, show that country's crisis lines and
-    // emergency number instead (js/shared/crisis.js), or findahelpline.com
-    // for a country it doesn't list. Re-run on a language change.
+    // The crisis box's phone buttons: every crisis line and the emergency
+    // number for the country the phone is in (js/shared/crisis.js), or
+    // findahelpline.com for a country it doesn't list. The markup's UK buttons
+    // are what shows if that script didn't load. Re-run on a language change.
     function _skApplyCrisisLines() {
       const C = window.BB && BB.crisis;
       const box = document.getElementById('skCrisisLines');
       if (!C || !box) return;
       const g = C.get();
-      if (g.uk) return;
       box.textContent = '';
       g.lines.forEach(l => {
         const a = document.createElement('a');
@@ -315,7 +314,7 @@ function _skLocale() {
       const n111 = document.getElementById('skCrisis111');
       if (n111) n111.style.display = 'none';
       const em = document.getElementById('skCrisisEmergency');
-      if (em) {
+      if (em && !g.uk) { // the UK's 999 button is already right
         em.removeAttribute('data-i18n');
         if (g.emergency) {
           em.href = 'tel:' + g.emergency;

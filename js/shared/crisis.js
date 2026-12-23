@@ -9,9 +9,10 @@
  * that would not connect. This module picks the right lines for where the
  * phone is.
  *
- * The UK markup in each page is left exactly as written — on a UK phone none
- * of this changes anything. Elsewhere the pages swap their rows for
- * BB.crisis.get()'s lines.
+ * The pages fill their rows from BB.crisis.get(), in the UK too, so everyone
+ * sees every line there is for where they are. The UK rows in the markup are
+ * what shows if this script doesn't load. (The board's 🛟 sheet keeps its own
+ * UK markup, which has all of them.)
  *
  * Country: the device time zone first (it follows where the phone physically
  * is, which is what matters for a phone number), then the region in the

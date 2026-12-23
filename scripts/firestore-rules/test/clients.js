@@ -173,6 +173,13 @@ const board = {
     type: 'sos', targetName: 'Robin', reportedBy: 'Sam', timestamp: FV.serverTimestamp(),
   }),
 
+  // Block (Bipolar Bear 1.50 / Bipolar Anonymous 1.47 on): _writeBlockReport()
+  block: (db, id, over) => db.collection('bbAnonReports').add(Object.assign({
+    type: 'block', reason: 'Blocked by a member', targetName: 'Robin', postName: 'Robin',
+    postText: 'x', reportedBy: 'Sam', adminEmail: 'inbox@jamesmarkey.co.uk', postId: id,
+    timestamp: FV.serverTimestamp(),
+  }, over)),
+
   // setupThread() — comment, then bump the parent
   async comment(db, postId, { flavour, uid, isAdmin = false, name = 'Sam' } = {}) {
     const postRef = db.collection(POSTS).doc(postId);

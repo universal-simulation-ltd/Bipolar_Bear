@@ -65,13 +65,15 @@ describe('standalone email-code path (anonymous auth)', () => {
     await assertSucceeds(board.listenTab(db, 'general'));
     await assertSucceeds(board.listenTab(who.guest(), 'announcements'));
     await assertSucceeds(board.fetchTopics(db));
-    await assertSucceeds(board.postDailyTopic(db, '2026-10-05'));
-    await assertSucceeds(board.retireTopic(db, 'topic-2026-10-03', true));
-    await assertSucceeds(board.retireTopic(db, 'topic-2026-10-02', false));
+    // Topics are the server's since 2026-12-23. Every build ignores the refusal.
+    await assertFails(board.postDailyTopic(db, '2026-10-05'));
+    await assertFails(board.retireTopic(db, 'topic-2026-10-03', true));
+    await assertFails(board.retireTopic(db, 'topic-2026-10-02', false));
     await assertSucceeds(board.like(db, 'p1', 1));
     await assertSucceeds(board.like(db, 'p1', -1));
     await assertSucceeds(board.readPost(db, 'p1'));
     await assertSucceeds(board.reportPost(db, 'p1'));
+    await assertSucceeds(board.block(db, 'p1'));
     await assertSucceeds(board.sos(db));
     await assertSucceeds(board.listenBanned(db));
     await assertSucceeds(board.readCounter(db, 'anonUserCount'));

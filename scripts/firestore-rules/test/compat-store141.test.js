@@ -62,13 +62,15 @@ for (const mode of ['legacy']) {
         });
         await assertSucceeds(board.listenTab(db, 'general'));
         await assertSucceeds(board.fetchTopics(db));
-        await assertSucceeds(board.postDailyTopic(db, '2026-10-05'));
-        await assertSucceeds(board.retireTopic(db, 'topic-2026-10-03', true));
-        await assertSucceeds(board.retireTopic(db, 'topic-2026-10-02', false));
+        // Topics are the server's since 2026-12-23. Every build ignores the refusal.
+        await assertFails(board.postDailyTopic(db, '2026-10-05'));
+        await assertFails(board.retireTopic(db, 'topic-2026-10-03', true));
+        await assertFails(board.retireTopic(db, 'topic-2026-10-02', false));
         for (const id of ['p1', 'legacy']) {
           await assertSucceeds(board.like(db, id, 1));
           await assertSucceeds(board.like(db, id, -1));
           await assertSucceeds(board.reportPost(db, id));
+          await assertSucceeds(board.block(db, id));
           const c = await assertSucceeds(board.comment(db, id, { flavour, uid }));
           await assertSucceeds(board.deleteComment(db, id, c.id));
         }

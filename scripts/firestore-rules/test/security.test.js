@@ -16,6 +16,8 @@ let envs;
 before(async () => { envs = await makeEnvs('security'); });
 after(async () => { await envs.cleanup(); });
 
+const BEAR = 'Friendly neighbourhood Bipolar Bear';
+
 for (const mode of ['legacy', 'strict', 'adminStrict']) {
   describe(`[${mode}]`, () => {
     let env, who;
@@ -436,16 +438,42 @@ for (const mode of ['legacy', 'strict', 'adminStrict']) {
         await assertSucceeds(db.doc('bbAnonPosts/old').delete());
       });
 
-      it('daily topics: right id, only empty ones deleted, only demoted in place', async () => {
+      it('daily topics are the server\'s: members and guests can\'t write, change or remove one', async () => {
+        await seed(env, {
+          'bbAnonPosts/topic-2026-10-03': postDoc({ isTopic: true, dayStr: '2026-10-03', commentCount: 0 }),
+          'bbAnonPosts/topic-2026-10-02': postDoc({ wasTopic: true, dayStr: '2026-10-02', commentCount: 2 }),
+        });
+        for (const db of [who.guest(), who.anon('a1')]) {
+          await assertFails(board.postDailyTopic(db, '2026-10-05'));
+          await assertFails(board.retireTopic(db, 'topic-2026-10-04', true));
+          await assertFails(board.retireTopic(db, 'topic-2026-10-03', false));
+          await assertFails(db.doc('bbAnonPosts/topic-2026-10-04').delete());
+          await assertFails(db.doc('bbAnonPosts/topic-2026-10-02').delete());
+          await assertFails(db.doc('bbAnonPosts/topic-2026-10-02').update({ name: 'X' }));
+          await assertFails(db.doc('bbAnonPosts/topic-2026-10-04').update({ text: 'x' }));
+        }
+        const own = who.anon('a1').doc('bbAnonPosts/topic-2026-10-06');
+        await assertFails(own.set(postDoc({ owner: ownerStamp('a1', own.path), timestamp: FV.serverTimestamp() })));
+        await assertSucceeds(who.anon('a1').doc('bbAnonPosts/topic-2026-10-04').update({ likes: FV.increment(1) }));
+        await assertSucceeds(who.admin().doc('bbAnonPosts/topic-2026-10-04').delete());
+      });
+
+      it('a member\'s post is a plain post, under a name that isn\'t the bear\'s', async () => {
         const db = who.anon('a1');
-        await assertFails(db.doc('bbAnonPosts/topic-2026-10-04').delete());           // has replies
-        await assertFails(db.doc('bbAnonPosts/topic-2026-10-04').update({ text: 'x' }));
-        await assertFails(db.doc('bbAnonPosts/topic-2026-10-04').update({ isTopic: false, wasTopic: true, text: 'x' }));
-        await assertFails(db.doc('bbAnonPosts/whatever').set({
-          isTopic: true, dayStr: '2026-10-05', tab: 'general', text: 'x', isAdmin: false, likes: 0, timestamp: FV.serverTimestamp(),
-        }));
-        await assertFails(db.doc('bbAnonPosts/owned').delete());                       // not a topic
-        await assertSucceeds(board.retireTopic(db, 'topic-2026-10-04', true));
+        const add = (over) => { const r = db.collection('bbAnonPosts').doc();
+          return r.set(postDoc({ owner: ownerStamp('a1', r.path), timestamp: FV.serverTimestamp(), ...over })); };
+        await assertSucceeds(add({}));
+        await assertSucceeds(add({ isSystem: false }));
+        for (const over of [{ isBot: true }, { isBot: false }, { botKind: 'crisis' }, { forName: 'x' }, { isSystem: true },
+          { isSystem: 1 }, { isTopic: true }, { isTopic: 1 }, { wasTopic: true }, { isAnnouncement: true },
+          { isSuggestion: true }, { isFooter: true }, { name: BEAR }, { name: BEAR.toUpperCase() }]) {
+          await assertFails(add(over));
+        }
+        const mine = db.collection('bbAnonPosts').doc();
+        await mine.set(postDoc({ owner: ownerStamp('a1', mine.path), timestamp: FV.serverTimestamp() }));
+        await assertFails(mine.update({ name: BEAR }));
+        await assertSucceeds(mine.update({ name: 'Kim' }));
+        await assertFails(board.reserveMonika(db, BEAR, { flavour: 'next', uid: 'a1' }));
       });
     });
 
@@ -486,6 +514,24 @@ for (const mode of ['legacy', 'strict', 'adminStrict']) {
         const ref = db.collection('bbAnonPosts/p1/comments').doc();
         await assertFails(ref.set(Object.assign(commentDoc({ timestamp: FV.serverTimestamp() }),
           { owner: ownerStamp('reader', ref.path), likes: 9 })));
+      });
+
+      it('the bear\'s replies are the server\'s: nobody else can write, change or remove one', async () => {
+        await seed(env, { 'bbAnonPosts/p1/comments/crisisbot_1': commentDoc({ name: BEAR, isBot: true, botKind: 'crisis', forName: 'Sam' }) });
+        const db = who.anon('a1');
+        const col = db.collection('bbAnonPosts/p1/comments');
+        const add = (over, id) => { const r = id ? col.doc(id) : col.doc();
+          return r.set(commentDoc({ owner: ownerStamp('a1', r.path), timestamp: FV.serverTimestamp(), ...over })); };
+        await assertSucceeds(add({}));
+        for (const over of [{ isBot: true }, { isBot: 'yes' }, { isBot: false }, { botKind: 'crisis' }, { forName: 'Sam' },
+          { isSystem: true }, { name: BEAR }, { name: 'friendly neighborhood bear' }]) await assertFails(add(over));
+        await assertFails(add({}, 'crisisbot_abc'));
+        await assertFails(db.doc('bbAnonPosts/p1/comments/crisisbot_1').delete());
+        await assertFails(db.doc('bbAnonPosts/p1/comments/crisisbot_1').update({ name: 'X' }));
+        const mine = col.doc();
+        await mine.set(commentDoc({ owner: ownerStamp('a1', mine.path), timestamp: FV.serverTimestamp() }));
+        await assertFails(mine.update({ name: BEAR }));
+        await assertSucceeds(who.admin().doc('bbAnonPosts/p1/comments/crisisbot_1').delete());
       });
 
       it('comments are never edited by members', async () => {
@@ -581,6 +627,20 @@ for (const mode of ['legacy', 'strict', 'adminStrict']) {
         await assertFails(who.anon('a1').doc('bbAnonAnnSuggestions/s1').update({ status: 'approved' }));
         await assertFails(who.anon('a1').doc('bbAnonAnnSuggestions/s1').delete());
         await assertFails(who.anon('a1').collection('bbAnonAnnSuggestions').add({ name: 'x', text: 'y', status: 'approved' }));
+      });
+
+      it('reports need a session, a known kind, the real time and the reporter\'s own stamp', async () => {
+        const db = who.anon('a1');
+        await assertFails(board.sos(who.guest()));
+        await assertFails(board.block(who.guest(), 'p1'));
+        await assertSucceeds(board.sos(db));
+        await assertSucceeds(board.block(db, 'p1', { by: ownerStamp('a1', 'bbAnonReports') }));
+        await assertFails(board.block(db, 'p1', { by: ownerStamp('a2', 'bbAnonReports') }));
+        await assertFails(board.block(db, 'p1', { type: 'other' }));
+        await assertFails(board.block(db, 'p1', { postText: 'x'.repeat(10001) }));
+        await assertFails(board.block(db, 'p1', { timestamp: TS.fromMillis(Date.now() - DAY) }));
+        await assertFails(who.anon('a1').doc('bbAnonMailLimits/reports').get());
+        await assertFails(who.anon('a1').doc('bbAnonMailLimits/reports').set({ report: 0 }));
       });
 
       it('reports and feedback are write-only drop boxes', async () => {

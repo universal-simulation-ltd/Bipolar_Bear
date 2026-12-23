@@ -7,7 +7,9 @@ const admin                    = require('firebase-admin');
 const crypto                   = require('crypto');
 const { Resend }               = require('resend');
 const { GoogleAuth }           = require('google-auth-library');
-const { BOT_NAME, looksLikeCrisis, crisisReplyText } = require('./crisis-bot');
+const { BOT_NAME, looksLikeCrisis, crisisReplyText, alertDue } = require('./crisis-bot');
+const { decideReportMail } = require('./report-mail');
+const { rotateDailyTopic } = require('./daily-topic');
 
 admin.initializeApp();
 const db = admin.firestore();
@@ -788,53 +790,77 @@ exports.onAnonPostCreated = onDocumentCreated(
 // follows up. See functions/crisis-bot.js for the why and the matching.
 //
 // One reply per person per thread: the bear's comment has a fixed id derived
-// from the thread and the person, and `create()` refuses a second one, so a
-// member who writes three worried comments in a row is answered once, and a
-// retried trigger can't double-post.
+// from the thread and the person, so a member who writes three worried comments
+// in a row is answered once. The team is emailed again when that person writes
+// something worrying later on (ALERT_GAP_MS after the last email): `alertedAt`
+// on the bear's comment is when they were last told.
 async function crisisBotReply(postId, who, text, origin) {
   if (!looksLikeCrisis(text)) return;
   const nameLower = (who || '').toLowerCase();
   const id = 'crisisbot_' + crypto.createHash('sha256')
     .update(postId + '|' + nameLower).digest('hex').slice(0, 20);
   const postRef = db.collection(POSTS).doc(postId);
-  try {
-    await postRef.collection('comments').doc(id).create({
-      name:      BOT_NAME,
-      initials:  '🐻',
-      grad1:     YELLOW,
-      grad2:     YELLOW_DARK,
-      streak:    0,
-      isAdmin:   false,
-      isBot:     true,
-      botKind:   'crisis',
-      forName:   who || '',
-      text:      crisisReplyText(who),
-      timestamp: admin.firestore.FieldValue.serverTimestamp(),
-    });
-  } catch (e) {
-    if (e && (e.code === 6 || /already exists/i.test(e.message || ''))) return; // answered already
-    throw e;
-  }
-  // Same bump a member's comment makes (js/anonymous.js setupThread).
-  await postRef.update({
-    lastActivity: admin.firestore.FieldValue.serverTimestamp(),
-    commentCount: admin.firestore.FieldValue.increment(1),
-  }).catch((e) => console.warn('[crisisBot] post bump failed', e));
-  console.log(`[crisisBot] replied in ${postId} (${origin})`);
-
-  const resend = new Resend(RESEND_API_KEY.value());
-  const { error } = await resend.emails.send({
-    from:    FROM_ADDRESS,
-    to:      FEEDBACK_TO,
-    // No text and no name: email is not where a member's words should end up.
-    // The moderator reads the thread on the board.
-    subject: `[Bipolar Anonymous] 🆘 Possible crisis (post ${postId})`,
-    text:    `The Friendly neighbourhood Bipolar Bear replied automatically to a ${origin} `
-           + `that may be from someone in crisis. Please check in on them on the board.\n\n`
-           + `Post: ${postId}\n`
-           + `Moderate: https://bipolaranonymous.app/anonymous.html?post=${encodeURIComponent(postId)}\n`,
+  const botRef = postRef.collection('comments').doc(id);
+  const serverNow = () => admin.firestore.FieldValue.serverTimestamp();
+  const step = await db.runTransaction(async (tx) => {
+    const snap = await tx.get(botRef);
+    if (!snap.exists) {
+      tx.create(botRef, {
+        name:      BOT_NAME,
+        initials:  '🐻',
+        grad1:     YELLOW,
+        grad2:     YELLOW_DARK,
+        streak:    0,
+        isAdmin:   false,
+        isBot:     true,
+        botKind:   'crisis',
+        forName:   who || '',
+        text:      crisisReplyText(who),
+        timestamp: serverNow(),
+        alertedAt: serverNow(),
+      });
+      return 'reply';
+    }
+    const last = snap.get('alertedAt') || snap.get('timestamp');
+    if (!alertDue(last && last.toMillis ? last.toMillis() : 0, Date.now())) return 'recent';
+    tx.update(botRef, { alertedAt: serverNow() });
+    return 'again';
   });
-  if (error) console.error('[crisisBot] Resend error:', JSON.stringify(error));
+  if (step === 'recent') return;
+  if (step === 'reply') {
+    // Same bump a member's comment makes (js/anonymous.js setupThread).
+    await postRef.update({
+      lastActivity: serverNow(),
+      commentCount: admin.firestore.FieldValue.increment(1),
+    }).catch((e) => console.warn('[crisisBot] post bump failed', e));
+  }
+  console.log(`[crisisBot] ${step === 'reply' ? 'replied' : 'emailed again'} in ${postId} (${origin})`);
+
+  const again = step === 'again';
+  let failed = null;
+  try {
+    const resend = new Resend(RESEND_API_KEY.value());
+    const { error } = await resend.emails.send({
+      from:    FROM_ADDRESS,
+      to:      FEEDBACK_TO,
+      // No text and no name: email is not where a member's words should end up.
+      // The moderator reads the thread on the board.
+      subject: `[Bipolar Anonymous] 🆘 Possible crisis${again ? ', another message' : ''} (post ${postId})`,
+      text:    (again
+        ? `Someone the Friendly neighbourhood Bipolar Bear has already answered in this thread has written `
+          + `another ${origin} that may be from someone in crisis. Please check in on them on the board.\n\n`
+        : `The Friendly neighbourhood Bipolar Bear replied automatically to a ${origin} `
+          + `that may be from someone in crisis. Please check in on them on the board.\n\n`)
+             + `Post: ${postId}\n`
+             + `Moderate: https://bipolaranonymous.app/anonymous.html?post=${encodeURIComponent(postId)}\n`,
+    });
+    failed = error || null;
+  } catch (e) { failed = { message: e && e.message }; }
+  if (failed) {
+    console.error('[crisisBot] Resend error:', JSON.stringify(failed));
+    // Nobody was told, so the next message tries again straight away.
+    await botRef.update({ alertedAt: admin.firestore.Timestamp.fromMillis(0) }).catch(() => {});
+  }
 }
 
 exports.crisisBotOnPost = onDocumentCreated(
@@ -976,6 +1002,38 @@ exports.onAnonReportCreated = onDocumentCreated(
     const link    = postId
       ? `https://bipolaranonymous.app/anonymous.html?post=${encodeURIComponent(postId)}`
       : '';
+
+    // Its own email, a summary that some are waiting, or neither (stored only).
+    // `by` has done its job once this is decided, so it isn't kept.
+    const person = /^[0-9a-f]{64}$/.test(String(r.by || '')) ? String(r.by) : 'older';
+    const limitRef = db.collection('bbAnonMailLimits').doc('reports');
+    const { action, waiting } = await db.runTransaction(async (tx) => {
+      const snap = await tx.get(limitRef);
+      const d = decideReportMail(snap.exists ? snap.data() : undefined,
+        { kind: isSos ? 'sos' : 'report', person }, Date.now());
+      tx.set(limitRef, d.state);
+      return { action: d.action, waiting: d.state.waiting };
+    });
+    if ('by' in r) await event.data.ref.update({ by: admin.firestore.FieldValue.delete() }).catch(() => {});
+    if (action === 'none') {
+      console.log(`[onAnonReportCreated] stored, no email (${event.params.reportId})`);
+      return;
+    }
+    if (action === 'summary') {
+      const resend = new Resend(RESEND_API_KEY.value());
+      const { error } = await resend.emails.send({
+        from:    FROM_ADDRESS,
+        to:      FEEDBACK_TO,
+        subject: `[Bipolar Anonymous] More reports than usual${isSos ? ', including an SOS flag' : ''}`,
+        text:    `More reports, blocks or SOS flags are arriving than get an email each. ${waiting} today `
+               + `had no email of their own so far. All of them are stored.\n\n`
+               + `Please check the board: https://bipolaranonymous.app/anonymous.html\n`
+               + `Every report: https://console.firebase.google.com/project/bipolarbear-app/firestore/data/bbAnonReports\n\n`
+               + `The next summary comes in three hours at the earliest.\n`,
+      });
+      if (error) console.error('[onAnonReportCreated] Resend error (summary):', JSON.stringify(error));
+      return;
+    }
 
     const subject = isSos
       ? `[Bipolar Anonymous] 🆘 SOS flag${postId ? ` (post ${postId})` : ''}`
@@ -1868,11 +1926,19 @@ exports.anonMoodCheckin = onCall(
   }
 );
 
+// Two small daily jobs. First, Today's topic (functions/daily-topic.js); it
+// shares this schedule because Cloud Scheduler's free allowance is three jobs.
+//
 // The check-in markers are only needed for the 24 hours they last (each keeps
 // the UK day it was made, so this clears it a day or two later).
 exports.sweepAnonMoodSeen = onSchedule(
   { schedule: '30 3 * * *', timeZone: 'Europe/London', region: REGION },
   async () => {
+    try {
+      console.log('[dailyTopic]', JSON.stringify(await rotateDailyTopic(db, admin.firestore.FieldValue)));
+    } catch (e) { console.error('[dailyTopic] failed', e); }
+    // Who reported in the last hour is only needed for that hour.
+    await db.collection('bbAnonMailLimits').doc('reports').update({ people: {} }).catch(() => {});
     const cutoff = boardDay(new Date(Date.now() - 2 * 24 * 60 * 60 * 1000));
     let removed = 0;
     for (;;) {

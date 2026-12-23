@@ -2313,7 +2313,12 @@
 //      Google Play, web). Touches welcome.html, welcome-anonymous.html,
 //      css/welcome.css, js/welcome.js, js/shared/i18n.js.
 // v477: the Download menu opens on mouse hover. Touches js/welcome.js.
-const CACHE_NAME = 'bipolarbear-v477';
+// v478: every UK crisis line on the "You matter" card and in the Survival Kit;
+//      the board's daily topic comes from the server; privacy policy: posts
+//      are checked automatically for signs of a crisis. Touches journal.html,
+//      survival-kit.html, privacy.html, js/journal.js, js/survival-kit.js,
+//      js/anonymous.js, js/shared/crisis.js, js/shared/i18n.js.
+const CACHE_NAME = 'bipolarbear-v478';
 
 /**
  * Files that should be available offline. Each entry is precached on `install`.
@@ -2427,7 +2432,6 @@ const STATIC_ASSETS = [
   './data/wiki-support-groups.json',
   './data/wiki-posts.json',
   // Daily discussion-topic pool (fetched by maybePostDailyTopic).
-  './data/daily-topics.json',
 ];
 
 /**

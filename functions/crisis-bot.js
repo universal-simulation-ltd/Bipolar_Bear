@@ -111,4 +111,14 @@ function crisisReplyText(name) {
   ].join('\n');
 }
 
-module.exports = { BOT_NAME, looksLikeCrisis, crisisReplyText, normalise };
+/**
+ * How long after an email about someone the next one waits, in the same
+ * thread. Short, so a later message is never missed; long enough that a run of
+ * messages typed together is one email.
+ */
+const ALERT_GAP_MS = 10 * 60 * 1000;
+
+/** Is another email due? `lastMs` = when the team was last emailed (0 = never). */
+function alertDue(lastMs, nowMs) { return !lastMs || nowMs - lastMs >= ALERT_GAP_MS; }
+
+module.exports = { ALERT_GAP_MS, alertDue, BOT_NAME, looksLikeCrisis, crisisReplyText, normalise };
