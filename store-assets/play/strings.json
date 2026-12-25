@@ -1,5 +1,5 @@
 {
- "_comment": "Every word on the Google Play graphics (build.mjs), per app and Play language. head: the headline (\\n breaks a line, *word* is the accent colour); cap: the line under it (on 07-pin, the big line under the lock); chips: what the app does, hot = the highlighted one; foot: the footnote; ground: orange | yellow | cream | white | dark. tNN are the tablet screens (7\" and 10\"). fg: the feature graphic. The survival-kit word and the moniker word are the app's own in each language (js/shared/i18n.js: Survival-Kit in German, kit de survie in French, Moniker everywhere), chips use the app's own tab and wiki names, and every language speaks to the reader as du/tu/tú/você/jij/ty/你.",
+ "_comment": "Every word on the Google Play graphics (build.mjs), per app and Play language. head: the headline (\\n breaks a line, *word* is the accent colour); cap: the line under it (on 07-pin, the big line under the lock); chips: what the app does, hot = the highlighted one; foot: the footnote; ground: orange | yellow | cream | white | dark. tNN are the tablet screens (7\" and 10\"). fg: the feature graphic. The survival-kit word and the moniker word are the app's own in each language (js/shared/i18n.js: Überlebenskit in German, kit de survie in French, Moniker everywhere), chips use the app's own tab and wiki names, and every language speaks to the reader as du/tu/tú/você/jij/ty/你.",
  "bear": {
   "en": {
    "lockup": {
@@ -12,7 +12,7 @@
     "01-hero": {
      "ground": "white",
      "head": "Every high.\n*Every low.*",
-     "foot": "A private, encrypted mood journal.\nTrack the patterns, build your survival kit."
+     "foot": "A private mood journal.\nTrack the patterns, build your survival kit."
     },
     "02-hero": {
      "ground": "orange",
@@ -22,7 +22,7 @@
     "03-patterns": {
      "ground": "orange",
      "head": "Spot your patterns",
-     "cap": "Connects everything you track",
+     "cap": "See what lines up with your mood",
      "chips": [
       "🍺 Alcohol",
       "😴 Sleep",
@@ -78,8 +78,8 @@
     },
     "07-pin": {
      "ground": "dark",
-     "head": "Full privacy.",
-     "cap": "Encrypted on\nyour phone",
+     "head": "Private by design.",
+     "cap": "A PIN or sign-in\nencrypts it",
      "foot": "Private journal: only you can read it"
     },
     "08-anonymous": {
@@ -177,7 +177,7 @@
     "01-hero": {
      "ground": "white",
      "head": "Cada euforia.\n*Cada bajón.*",
-     "foot": "Un diario de ánimo privado y cifrado.\nObserva los patrones, crea tu kit de supervivencia."
+     "foot": "Un diario de ánimo privado.\nObserva los patrones, crea tu kit de supervivencia."
     },
     "02-hero": {
      "ground": "orange",
@@ -187,7 +187,7 @@
     "03-patterns": {
      "ground": "orange",
      "head": "Descubre tus patrones",
-     "cap": "Relaciona todo lo que registras",
+     "cap": "Mira qué coincide con tu ánimo",
      "chips": [
       "🍺 Alcohol",
       "😴 Sueño",
@@ -243,8 +243,8 @@
     },
     "07-pin": {
      "ground": "dark",
-     "head": "Privacidad total.",
-     "cap": "Cifrado en\ntu móvil",
+     "head": "Privado por diseño.",
+     "cap": "Cifrado con PIN\no al iniciar sesión",
      "foot": "Diario privado: solo tú puedes leerlo"
     },
     "08-anonymous": {
@@ -342,7 +342,7 @@
     "01-hero": {
      "ground": "white",
      "head": "Chaque euphorie.\n*Chaque déprime.*",
-     "foot": "Un journal d'humeur privé et chiffré.\nRepère tes schémas, crée ton kit de survie."
+     "foot": "Un journal d'humeur privé.\nRepère tes schémas, crée ton kit de survie."
     },
     "02-hero": {
      "ground": "orange",
@@ -352,7 +352,7 @@
     "03-patterns": {
      "ground": "orange",
      "head": "Repère tes schémas",
-     "cap": "Relie tout ce que tu suis",
+     "cap": "Vois ce qui coïncide avec ton humeur",
      "chips": [
       "🍺 Alcool",
       "😴 Sommeil",
@@ -408,8 +408,8 @@
     },
     "07-pin": {
      "ground": "dark",
-     "head": "Confidentialité\ntotale.",
-     "cap": "Chiffré sur\nton téléphone",
+     "head": "Privé par\nconception.",
+     "cap": "Chiffré avec un PIN\nou un compte",
      "foot": "Journal privé : toi seul peux le lire"
     },
     "08-anonymous": {
@@ -507,7 +507,7 @@
     "01-hero": {
      "ground": "white",
      "head": "Jedes Hoch.\n*Jedes Tief.*",
-     "foot": "Ein privates, verschlüsseltes Stimmungstagebuch.\nErkenne Muster, bau dein Survival-Kit."
+     "foot": "Ein privates Stimmungstagebuch.\nErkenne Muster, bau dein Überlebenskit."
     },
     "02-hero": {
      "ground": "orange",
@@ -517,7 +517,7 @@
     "03-patterns": {
      "ground": "orange",
      "head": "Erkenne deine Muster",
-     "cap": "Verknüpft alles, was du festhältst",
+     "cap": "Sieh, was zu deiner Stimmung passt",
      "chips": [
       "🍺 Alkohol",
       "😴 Schlaf",
@@ -544,7 +544,7 @@
     },
     "05-survivalkit": {
      "ground": "white",
-     "head": "Bau dein eigenes\n*Survival-Kit*",
+     "head": "Bau dein eigenes\n*Überlebenskit*",
      "cap": "Ein Kit, all deine Werkzeuge",
      "chips": [
       "🧠 Strategien",
@@ -573,8 +573,8 @@
     },
     "07-pin": {
      "ground": "dark",
-     "head": "Volle Privatsphäre.",
-     "cap": "Verschlüsselt auf\ndeinem Handy",
+     "head": "Privat von Grund auf.",
+     "cap": "Verschlüsselt per PIN\noder Anmeldung",
      "foot": "Privates Tagebuch: nur du kannst es lesen"
     },
     "08-anonymous": {
@@ -615,7 +615,7 @@
     },
     "t03-survivalkit": {
      "ground": "white",
-     "head": "Bau dein eigenes\n*Survival-Kit*",
+     "head": "Bau dein eigenes\n*Überlebenskit*",
      "cap": "Ein Kit, all deine Werkzeuge",
      "chips": [
       "🧠 Strategien",
@@ -672,7 +672,7 @@
     "01-hero": {
      "ground": "white",
      "head": "Ogni euforia.\n*Ogni caduta.*",
-     "foot": "Un diario dell'umore privato e cifrato.\nScopri gli schemi, crea il tuo kit di sopravvivenza."
+     "foot": "Un diario dell'umore privato.\nScopri gli schemi, crea il tuo kit di sopravvivenza."
     },
     "02-hero": {
      "ground": "orange",
@@ -682,7 +682,7 @@
     "03-patterns": {
      "ground": "orange",
      "head": "Scopri i tuoi schemi",
-     "cap": "Collega tutto ciò che registri",
+     "cap": "Scopri cosa si allinea con l'umore",
      "chips": [
       "🍺 Alcol",
       "😴 Sonno",
@@ -738,8 +738,8 @@
     },
     "07-pin": {
      "ground": "dark",
-     "head": "Privacy totale.",
-     "cap": "Cifrato sul\ntuo telefono",
+     "head": "Privato dall'inizio.",
+     "cap": "Cifrato con un PIN\no se accedi",
      "foot": "Diario privato: solo tu puoi leggerlo"
     },
     "08-anonymous": {
@@ -837,7 +837,7 @@
     "01-hero": {
      "ground": "white",
      "head": "Cada euforia.\n*Cada queda.*",
-     "foot": "Um diário de humor privado e encriptado.\nVê os padrões, cria o teu kit de sobrevivência."
+     "foot": "Um diário de humor privado.\nVê os padrões, cria o teu kit de sobrevivência."
     },
     "02-hero": {
      "ground": "orange",
@@ -847,7 +847,7 @@
     "03-patterns": {
      "ground": "orange",
      "head": "Descobre os teus padrões",
-     "cap": "Liga tudo o que registas",
+     "cap": "Vê o que coincide com o teu humor",
      "chips": [
       "🍺 Álcool",
       "😴 Sono",
@@ -903,8 +903,8 @@
     },
     "07-pin": {
      "ground": "dark",
-     "head": "Privacidade total.",
-     "cap": "Encriptado no\nteu telemóvel",
+     "head": "Privado por design.",
+     "cap": "Encriptado com PIN\nou sessão iniciada",
      "foot": "Diário privado: só tu o podes ler"
     },
     "08-anonymous": {
@@ -1002,7 +1002,7 @@
     "01-hero": {
      "ground": "white",
      "head": "Cada euforia.\n*Cada queda.*",
-     "foot": "Um diário de humor privado e criptografado.\nVeja padrões, monte seu kit de sobrevivência."
+     "foot": "Um diário de humor privado.\nVeja padrões, monte seu kit de sobrevivência."
     },
     "02-hero": {
      "ground": "orange",
@@ -1012,7 +1012,7 @@
     "03-patterns": {
      "ground": "orange",
      "head": "Descubra seus padrões",
-     "cap": "Relaciona tudo o que você registra",
+     "cap": "Veja o que coincide com seu humor",
      "chips": [
       "🍺 Álcool",
       "😴 Sono",
@@ -1068,8 +1068,8 @@
     },
     "07-pin": {
      "ground": "dark",
-     "head": "Privacidade total.",
-     "cap": "Criptografado\nno seu celular",
+     "head": "Privado por design.",
+     "cap": "Criptografado com PIN\nou ao entrar na conta",
      "foot": "Diário privado: só você pode ler"
     },
     "08-anonymous": {
@@ -1167,7 +1167,7 @@
     "01-hero": {
      "ground": "white",
      "head": "Elke piek.\n*Elk dal.*",
-     "foot": "Een privé, versleuteld stemmingsdagboek.\nZie je patronen, bouw je overlevingskit."
+     "foot": "Een privé stemmingsdagboek.\nZie je patronen, bouw je overlevingskit."
     },
     "02-hero": {
      "ground": "orange",
@@ -1177,7 +1177,7 @@
     "03-patterns": {
      "ground": "orange",
      "head": "Ontdek je patronen",
-     "cap": "Verbindt alles wat je bijhoudt",
+     "cap": "Zie wat samenhangt met je stemming",
      "chips": [
       "🍺 Alcohol",
       "😴 Slaap",
@@ -1233,8 +1233,8 @@
     },
     "07-pin": {
      "ground": "dark",
-     "head": "Volledige privacy.",
-     "cap": "Versleuteld op\nje telefoon",
+     "head": "Privé vanaf de basis.",
+     "cap": "Versleuteld met pincode\nof als je inlogt",
      "foot": "Privé dagboek: alleen jij kunt het lezen"
     },
     "08-anonymous": {
@@ -1332,7 +1332,7 @@
     "01-hero": {
      "ground": "white",
      "head": "Każdy szczyt.\n*Każdy dołek.*",
-     "foot": "Prywatny, szyfrowany dziennik nastroju.\nDostrzegaj wzorce, zbuduj swój zestaw przetrwania."
+     "foot": "Prywatny dziennik nastroju.\nDostrzegaj wzorce, zbuduj swój zestaw przetrwania."
     },
     "02-hero": {
      "ground": "orange",
@@ -1342,7 +1342,7 @@
     "03-patterns": {
      "ground": "orange",
      "head": "Odkryj swoje wzorce",
-     "cap": "Łączy wszystko, co zapisujesz",
+     "cap": "Zobacz, co łączy się z nastrojem",
      "chips": [
       "🍺 Alkohol",
       "😴 Sen",
@@ -1398,8 +1398,8 @@
     },
     "07-pin": {
      "ground": "dark",
-     "head": "Pełna prywatność.",
-     "cap": "Szyfrowane na\ntwoim telefonie",
+     "head": "Prywatny od podstaw.",
+     "cap": "Szyfrowany PIN-em\nlub po zalogowaniu",
      "foot": "Prywatny dziennik: tylko ty go przeczytasz"
     },
     "08-anonymous": {
@@ -1497,7 +1497,7 @@
     "01-hero": {
      "ground": "white",
      "head": "Varje topp.\n*Varje dal.*",
-     "foot": "En privat, krypterad humördagbok.\nSe mönstren, bygg ditt överlevnadskit."
+     "foot": "En privat humördagbok.\nSe mönstren, bygg ditt överlevnadskit."
     },
     "02-hero": {
      "ground": "orange",
@@ -1507,7 +1507,7 @@
     "03-patterns": {
      "ground": "orange",
      "head": "Hitta dina mönster",
-     "cap": "Kopplar ihop allt du loggar",
+     "cap": "Se vad som hänger ihop med humöret",
      "chips": [
       "🍺 Alkohol",
       "😴 Sömn",
@@ -1563,8 +1563,8 @@
     },
     "07-pin": {
      "ground": "dark",
-     "head": "Full integritet.",
-     "cap": "Krypterad i\ndin telefon",
+     "head": "Privat från grunden.",
+     "cap": "Krypterad med PIN\neller om du loggar in",
      "foot": "Privat dagbok: bara du kan läsa den"
     },
     "08-anonymous": {
@@ -1662,7 +1662,7 @@
     "01-hero": {
      "ground": "white",
      "head": "每一次高涨，\n*每一次低落。*",
-     "foot": "私密、加密的心情日记。\n发现规律，打造你的生存工具包。"
+     "foot": "私密的心情日记。\n发现规律，打造你的生存工具包。"
     },
     "02-hero": {
      "ground": "orange",
@@ -1672,7 +1672,7 @@
     "03-patterns": {
      "ground": "orange",
      "head": "发现你的规律",
-     "cap": "把你记录的一切联系起来",
+     "cap": "看看什么与你的情绪相关",
      "chips": [
       "🍺 饮酒",
       "😴 睡眠",
@@ -1728,8 +1728,8 @@
     },
     "07-pin": {
      "ground": "dark",
-     "head": "完全私密。",
-     "cap": "在你的手机上\n加密",
+     "head": "私密为本。",
+     "cap": "设置 PIN 或登录后\n即会加密",
      "foot": "私密日记：只有你能读取"
     },
     "08-anonymous": {
@@ -1839,14 +1839,14 @@
     "03-moniker": {
      "ground": "yellow",
      "head": "Pick a moniker.\nStay anonymous.",
-     "cap": "No sign-up trail, no real name",
+     "cap": "A name you make up, never your real one",
      "chips": [
       "🙈 Anonymous name",
       "🚫 No profile to keep",
       "📱 Same name on every device"
      ],
      "hot": 0,
-     "foot": "Your email is kept only as a hash"
+     "foot": "We delete your email once the code is used"
     },
     "04-ask": {
      "ground": "dark",
@@ -1953,7 +1953,7 @@
     "t05-moniker": {
      "ground": "yellow",
      "head": "Pick a moniker.\nStay anonymous.",
-     "cap": "No sign-up trail, no real name",
+     "cap": "A name you make up, never your real one",
      "chips": [
       "🙈 Anonymous name",
       "📱 Same name on every device"
@@ -1993,14 +1993,14 @@
     "03-moniker": {
      "ground": "yellow",
      "head": "Elige un Moniker.\nSigue en el anonimato.",
-     "cap": "Sin rastro de registro, sin nombre real",
+     "cap": "Un nombre inventado, nunca el real",
      "chips": [
       "🙈 Nombre anónimo",
       "🚫 Sin perfil que mantener",
       "📱 El mismo nombre en todos tus dispositivos"
      ],
      "hot": 0,
-     "foot": "Tu correo solo se guarda como hash"
+     "foot": "Borramos tu correo en cuanto usas el código"
     },
     "04-ask": {
      "ground": "dark",
@@ -2107,7 +2107,7 @@
     "t05-moniker": {
      "ground": "yellow",
      "head": "Elige un Moniker.\nSigue en el anonimato.",
-     "cap": "Sin rastro de registro, sin nombre real",
+     "cap": "Un nombre inventado, nunca el real",
      "chips": [
       "🙈 Nombre anónimo",
       "📱 El mismo nombre en todos tus dispositivos"
@@ -2147,14 +2147,14 @@
     "03-moniker": {
      "ground": "yellow",
      "head": "Choisis un Moniker.\nReste anonyme.",
-     "cap": "Pas de trace d'inscription, pas de vrai nom",
+     "cap": "Un nom que tu inventes, jamais le vrai",
      "chips": [
       "🙈 Nom anonyme",
       "🚫 Aucun profil à gérer",
       "📱 Le même nom sur tous tes appareils"
      ],
      "hot": 0,
-     "foot": "Ton e-mail n'est gardé que sous forme de hash"
+     "foot": "Ton e-mail est supprimé dès que le code est utilisé"
     },
     "04-ask": {
      "ground": "dark",
@@ -2261,7 +2261,7 @@
     "t05-moniker": {
      "ground": "yellow",
      "head": "Choisis un Moniker.\nReste anonyme.",
-     "cap": "Pas de trace d'inscription, pas de vrai nom",
+     "cap": "Un nom que tu inventes, jamais le vrai",
      "chips": [
       "🙈 Nom anonyme",
       "📱 Le même nom sur tous tes appareils"
@@ -2301,14 +2301,14 @@
     "03-moniker": {
      "ground": "yellow",
      "head": "Wähl einen Moniker.\nBleib anonym.",
-     "cap": "Keine Anmeldespur, kein echter Name",
+     "cap": "Ein ausgedachter Name, nie dein echter",
      "chips": [
       "🙈 Anonymer Name",
       "🚫 Kein Profil zu pflegen",
       "📱 Derselbe Name auf allen Geräten"
      ],
      "hot": 0,
-     "foot": "Deine E-Mail wird nur als Hash gespeichert"
+     "foot": "Wir löschen deine E-Mail, sobald der Code benutzt ist"
     },
     "04-ask": {
      "ground": "dark",
@@ -2415,7 +2415,7 @@
     "t05-moniker": {
      "ground": "yellow",
      "head": "Wähl einen Moniker.\nBleib anonym.",
-     "cap": "Keine Anmeldespur, kein echter Name",
+     "cap": "Ein ausgedachter Name, nie dein echter",
      "chips": [
       "🙈 Anonymer Name",
       "📱 Derselbe Name auf allen Geräten"
@@ -2455,14 +2455,14 @@
     "03-moniker": {
      "ground": "yellow",
      "head": "Scegli un Moniker.\nResta anonimo.",
-     "cap": "Nessuna traccia di iscrizione, nessun nome vero",
+     "cap": "Un nome inventato, mai quello vero",
      "chips": [
       "🙈 Nome anonimo",
       "🚫 Nessun profilo da curare",
       "📱 Lo stesso nome su ogni dispositivo"
      ],
      "hot": 0,
-     "foot": "La tua email è conservata solo come hash"
+     "foot": "Cancelliamo la tua email appena usi il codice"
     },
     "04-ask": {
      "ground": "dark",
@@ -2569,7 +2569,7 @@
     "t05-moniker": {
      "ground": "yellow",
      "head": "Scegli un Moniker.\nResta anonimo.",
-     "cap": "Nessuna traccia di iscrizione, nessun nome vero",
+     "cap": "Un nome inventato, mai quello vero",
      "chips": [
       "🙈 Nome anonimo",
       "📱 Lo stesso nome su ogni dispositivo"
@@ -2609,14 +2609,14 @@
     "03-moniker": {
      "ground": "yellow",
      "head": "Escolhe um Moniker.\nMantém o anonimato.",
-     "cap": "Sem rasto de registo, sem nome real",
+     "cap": "Um nome inventado, nunca o verdadeiro",
      "chips": [
       "🙈 Nome anónimo",
       "🚫 Sem perfil para manter",
       "📱 O mesmo nome em todos os dispositivos"
      ],
      "hot": 0,
-     "foot": "O teu e-mail só é guardado como hash"
+     "foot": "Apagamos o teu e-mail assim que usas o código"
     },
     "04-ask": {
      "ground": "dark",
@@ -2723,7 +2723,7 @@
     "t05-moniker": {
      "ground": "yellow",
      "head": "Escolhe um Moniker.\nMantém o anonimato.",
-     "cap": "Sem rasto de registo, sem nome real",
+     "cap": "Um nome inventado, nunca o verdadeiro",
      "chips": [
       "🙈 Nome anónimo",
       "📱 O mesmo nome em todos os dispositivos"
@@ -2763,14 +2763,14 @@
     "03-moniker": {
      "ground": "yellow",
      "head": "Escolha um Moniker.\nFique anônimo.",
-     "cap": "Sem rastro de cadastro, sem nome real",
+     "cap": "Um nome inventado, nunca o verdadeiro",
      "chips": [
       "🙈 Nome anônimo",
       "🚫 Nenhum perfil para manter",
       "📱 O mesmo nome em todos os aparelhos"
      ],
      "hot": 0,
-     "foot": "Seu e-mail só é guardado como hash"
+     "foot": "Apagamos seu e-mail assim que você usa o código"
     },
     "04-ask": {
      "ground": "dark",
@@ -2877,7 +2877,7 @@
     "t05-moniker": {
      "ground": "yellow",
      "head": "Escolha um Moniker.\nFique anônimo.",
-     "cap": "Sem rastro de cadastro, sem nome real",
+     "cap": "Um nome inventado, nunca o verdadeiro",
      "chips": [
       "🙈 Nome anônimo",
       "📱 O mesmo nome em todos os aparelhos"
@@ -2917,14 +2917,14 @@
     "03-moniker": {
      "ground": "yellow",
      "head": "Kies een Moniker.\nBlijf anoniem.",
-     "cap": "Geen aanmeldspoor, geen echte naam",
+     "cap": "Een verzonnen naam, nooit je echte",
      "chips": [
       "🙈 Anonieme naam",
       "🚫 Geen profiel bij te houden",
       "📱 Dezelfde naam op elk apparaat"
      ],
      "hot": 0,
-     "foot": "Je e-mail wordt alleen als hash bewaard"
+     "foot": "We wissen je e-mail zodra de code is gebruikt"
     },
     "04-ask": {
      "ground": "dark",
@@ -3031,7 +3031,7 @@
     "t05-moniker": {
      "ground": "yellow",
      "head": "Kies een Moniker.\nBlijf anoniem.",
-     "cap": "Geen aanmeldspoor, geen echte naam",
+     "cap": "Een verzonnen naam, nooit je echte",
      "chips": [
       "🙈 Anonieme naam",
       "📱 Dezelfde naam op elk apparaat"
@@ -3071,14 +3071,14 @@
     "03-moniker": {
      "ground": "yellow",
      "head": "Wybierz Moniker.\nPozostań anonimowy.",
-     "cap": "Bez śladu rejestracji, bez prawdziwego imienia",
+     "cap": "Wymyślony pseudonim, nigdy prawdziwe imię",
      "chips": [
       "🙈 Anonimowe imię",
       "🚫 Żadnego profilu do prowadzenia",
       "📱 To samo imię na każdym urządzeniu"
      ],
      "hot": 0,
-     "foot": "Twój e-mail zapisujemy tylko jako hash"
+     "foot": "Usuwamy Twój e-mail, gdy tylko użyjesz kodu"
     },
     "04-ask": {
      "ground": "dark",
@@ -3185,7 +3185,7 @@
     "t05-moniker": {
      "ground": "yellow",
      "head": "Wybierz Moniker.\nPozostań anonimowy.",
-     "cap": "Bez śladu rejestracji, bez prawdziwego imienia",
+     "cap": "Wymyślony pseudonim, nigdy prawdziwe imię",
      "chips": [
       "🙈 Anonimowe imię",
       "📱 To samo imię na każdym urządzeniu"
@@ -3225,14 +3225,14 @@
     "03-moniker": {
      "ground": "yellow",
      "head": "Välj en Moniker.\nFörbli anonym.",
-     "cap": "Inga registreringsspår, inget riktigt namn",
+     "cap": "Ett påhittat namn, aldrig ditt riktiga",
      "chips": [
       "🙈 Anonymt namn",
       "🚫 Ingen profil att sköta",
       "📱 Samma namn på alla enheter"
      ],
      "hot": 0,
-     "foot": "Din e-post sparas bara som en hash"
+     "foot": "Vi raderar din e-post så snart koden har använts"
     },
     "04-ask": {
      "ground": "dark",
@@ -3339,7 +3339,7 @@
     "t05-moniker": {
      "ground": "yellow",
      "head": "Välj en Moniker.\nFörbli anonym.",
-     "cap": "Inga registreringsspår, inget riktigt namn",
+     "cap": "Ett påhittat namn, aldrig ditt riktiga",
      "chips": [
       "🙈 Anonymt namn",
       "📱 Samma namn på alla enheter"
@@ -3379,14 +3379,14 @@
     "03-moniker": {
      "ground": "yellow",
      "head": "选一个 Moniker。\n保持匿名。",
-     "cap": "没有注册痕迹，不用真名",
+     "cap": "自己起的名字，绝不是真名",
      "chips": [
       "🙈 匿名名字",
       "🚫 无需维护个人资料",
       "📱 所有设备同一个名字"
      ],
      "hot": 0,
-     "foot": "你的邮箱只以哈希形式保存"
+     "foot": "验证码使用后，我们会删除你的邮箱"
     },
     "04-ask": {
      "ground": "dark",
@@ -3493,7 +3493,7 @@
     "t05-moniker": {
      "ground": "yellow",
      "head": "选一个 Moniker。\n保持匿名。",
-     "cap": "没有注册痕迹，不用真名",
+     "cap": "自己起的名字，绝不是真名",
      "chips": [
       "🙈 匿名名字",
       "📱 所有设备同一个名字"

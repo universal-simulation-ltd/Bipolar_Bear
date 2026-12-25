@@ -4,7 +4,7 @@
   "en": {
    "03-patterns": {
     "head": "Spot your patterns",
-    "label": "Correlates everything you track",
+    "label": "See what lines up with your mood",
     "chips": [
      [
       "😴",
@@ -108,11 +108,11 @@
       "On your lock screen"
      ]
     ],
-    "foot": "Stays on your phone · encrypted if you sign in"
+    "foot": "On your phone · encrypted if it syncs"
    },
    "07-pin": {
-    "head": "Full privacy.",
-    "label": "Encrypted on your device",
+    "head": "Private by design.",
+    "label": "A PIN or sign-in encrypts it",
     "chips": [
      [
       "🔐",
@@ -139,7 +139,7 @@
   "es": {
    "03-patterns": {
     "head": "Descubre tus patrones",
-    "label": "Relaciona todo lo que registras",
+    "label": "Mira qué coincide con tu ánimo",
     "chips": [
      [
       "😴",
@@ -243,11 +243,11 @@
       "En la pantalla de bloqueo"
      ]
     ],
-    "foot": "Se queda en tu teléfono · cifrado si inicias sesión"
+    "foot": "En tu teléfono · cifrado si se sincroniza"
    },
    "07-pin": {
-    "head": "Privacidad total.",
-    "label": "Cifrado en tu dispositivo",
+    "head": "Privado por diseño.",
+    "label": "Cifrado con PIN o al iniciar sesión",
     "chips": [
      [
       "🔐",
@@ -274,7 +274,7 @@
   "fr": {
    "03-patterns": {
     "head": "Repère tes tendances",
-    "label": "Croise tout ce que tu suis",
+    "label": "Vois ce qui coïncide avec ton humeur",
     "chips": [
      [
       "😴",
@@ -378,11 +378,11 @@
       "Sur ton écran verrouillé"
      ]
     ],
-    "foot": "Reste sur ton téléphone · chiffré si tu te connectes"
+    "foot": "Sur ton téléphone · chiffré s'il est synchronisé"
    },
    "07-pin": {
-    "head": "Confidentialité totale.",
-    "label": "Chiffré sur ton appareil",
+    "head": "Privé par conception.",
+    "label": "Chiffré avec un PIN ou un compte",
     "chips": [
      [
       "🔐",
@@ -409,7 +409,7 @@
   "de": {
    "03-patterns": {
     "head": "Erkenne deine Muster",
-    "label": "Verknüpft alles, was du trackst",
+    "label": "Sieh, was zu deiner Stimmung passt",
     "chips": [
      [
       "😴",
@@ -436,11 +436,11 @@
       "Schritte"
      ]
     ],
-    "foot": "Analysen bleiben privat – auf deinem Gerät berechnet"
+    "foot": "Analysen bleiben privat, auf deinem Gerät berechnet"
    },
    "04-health": {
     "head": "Schlaf und Schritte<br>aus Apple Health",
-    "label": "Für dich ausgefüllt – nur noch bestätigen",
+    "label": "Für dich ausgefüllt, nur noch bestätigen",
     "chips": [
      [
       "😴",
@@ -458,8 +458,8 @@
     "foot": "Kompatibel mit Apple Health"
    },
    "05-survivalkit": {
-    "head": "Bau dir dein<br>eigenes Survival-Kit",
-    "label": "Ein Kit – all deine Werkzeuge",
+    "head": "Bau dir dein<br>eigenes Überlebenskit",
+    "label": "Ein Kit, all deine Werkzeuge",
     "chips": [
      [
       "🧠",
@@ -490,11 +490,11 @@
       "Krisenhilfe"
      ]
     ],
-    "foot": "Ganz nach deiner Art – 100 % anpassbar"
+    "foot": "Ganz nach deiner Art: 100 % anpassbar"
    },
    "06-safetyplan": {
     "head": "Dein Sicherheitsplan,<br>bereit für schwere Tage",
-    "label": "Geschrieben, wenn es dir gut geht – da, wenn nicht",
+    "label": "In guten Zeiten geschrieben, in schweren da",
     "chips": [
      [
       "🌦️",
@@ -513,11 +513,11 @@
       "Auf dem Sperrbildschirm"
      ]
     ],
-    "foot": "Bleibt auf deinem Handy · verschlüsselt, wenn du dich anmeldest"
+    "foot": "Auf deinem Handy · beim Sync verschlüsselt"
    },
    "07-pin": {
-    "head": "Volle Privatsphäre.",
-    "label": "Verschlüsselt auf deinem Gerät",
+    "head": "Privat von Grund auf.",
+    "label": "Verschlüsselt per PIN oder Anmeldung",
     "chips": [
      [
       "🔐",
@@ -544,7 +544,7 @@
   "it": {
    "03-patterns": {
     "head": "Scopri i tuoi schemi",
-    "label": "Collega tutto ciò che registri",
+    "label": "Scopri cosa si allinea con l'umore",
     "chips": [
      [
       "😴",
@@ -648,11 +648,11 @@
       "Sulla schermata di blocco"
      ]
     ],
-    "foot": "Resta sul tuo telefono · cifrato se accedi"
+    "foot": "Sul tuo telefono · cifrato se si sincronizza"
    },
    "07-pin": {
-    "head": "Privacy totale.",
-    "label": "Cifrato sul tuo dispositivo",
+    "head": "Privato dall'inizio.",
+    "label": "Cifrato con un PIN o se accedi",
     "chips": [
      [
       "🔐",
@@ -679,7 +679,7 @@
   "pt": {
    "03-patterns": {
     "head": "Descobre os teus padrões",
-    "label": "Relaciona tudo o que registas",
+    "label": "Vê o que coincide com o teu humor",
     "chips": [
      [
       "😴",
@@ -783,11 +783,11 @@
       "No ecrã de bloqueio"
      ]
     ],
-    "foot": "Fica no teu telemóvel · encriptado se iniciares sessão"
+    "foot": "No teu telemóvel · encriptado se sincronizar"
    },
    "07-pin": {
-    "head": "Privacidade total.",
-    "label": "Encriptado no teu dispositivo",
+    "head": "Privado por design.",
+    "label": "Encriptado com PIN ou sessão iniciada",
     "chips": [
      [
       "🔐",
@@ -814,7 +814,7 @@
   "pt-BR": {
    "03-patterns": {
     "head": "Descubra seus padrões",
-    "label": "Relaciona tudo o que você registra",
+    "label": "Veja o que coincide com seu humor",
     "chips": [
      [
       "😴",
@@ -918,11 +918,11 @@
       "Na tela de bloqueio"
      ]
     ],
-    "foot": "Fica no seu celular · criptografado se você entrar"
+    "foot": "No seu celular · criptografado se sincronizar"
    },
    "07-pin": {
-    "head": "Privacidade total.",
-    "label": "Criptografado no seu aparelho",
+    "head": "Privado por design.",
+    "label": "Criptografado com PIN ou ao entrar na conta",
     "chips": [
      [
       "🔐",
@@ -949,7 +949,7 @@
   "nl": {
    "03-patterns": {
     "head": "Ontdek je patronen",
-    "label": "Verbindt alles wat je bijhoudt",
+    "label": "Zie wat samenhangt met je stemming",
     "chips": [
      [
       "😴",
@@ -1053,11 +1053,11 @@
       "Op je vergrendelscherm"
      ]
     ],
-    "foot": "Blijft op je telefoon · versleuteld als je inlogt"
+    "foot": "Op je telefoon · versleuteld bij synchronisatie"
    },
    "07-pin": {
-    "head": "Volledige privacy.",
-    "label": "Versleuteld op je apparaat",
+    "head": "Privé vanaf de basis.",
+    "label": "Versleuteld met pincode of als je inlogt",
     "chips": [
      [
       "🔐",
@@ -1084,7 +1084,7 @@
   "pl": {
    "03-patterns": {
     "head": "Odkryj swoje wzorce",
-    "label": "Łączy wszystko, co śledzisz",
+    "label": "Zobacz, co łączy się z nastrojem",
     "chips": [
      [
       "😴",
@@ -1188,11 +1188,11 @@
       "Na ekranie blokady"
      ]
     ],
-    "foot": "Zostaje w telefonie · zaszyfrowany po zalogowaniu"
+    "foot": "W telefonie · szyfrowany przy synchronizacji"
    },
    "07-pin": {
-    "head": "Pełna prywatność.",
-    "label": "Szyfrowany na Twoim urządzeniu",
+    "head": "Prywatny od podstaw.",
+    "label": "Szyfrowany PIN-em lub po zalogowaniu",
     "chips": [
      [
       "🔐",
@@ -1219,7 +1219,7 @@
   "sv": {
    "03-patterns": {
     "head": "Se dina mönster",
-    "label": "Kopplar samman allt du spårar",
+    "label": "Se vad som hänger ihop med humöret",
     "chips": [
      [
       "😴",
@@ -1323,11 +1323,11 @@
       "På låsskärmen"
      ]
     ],
-    "foot": "Stannar i mobilen · krypterad om du loggar in"
+    "foot": "I din telefon · krypterad om den synkas"
    },
    "07-pin": {
-    "head": "Full integritet.",
-    "label": "Krypterad på din enhet",
+    "head": "Privat från grunden.",
+    "label": "Krypterad med PIN eller om du loggar in",
     "chips": [
      [
       "🔐",
@@ -1354,7 +1354,7 @@
   "zh": {
    "03-patterns": {
     "head": "发现你的规律",
-    "label": "关联你记录的一切",
+    "label": "看看什么与你的情绪相关",
     "chips": [
      [
       "😴",
@@ -1458,11 +1458,11 @@
       "显示在锁定屏幕上"
      ]
     ],
-    "foot": "保存在你的手机上 · 登录后加密同步"
+    "foot": "保存在你的手机上 · 同步时加密"
    },
    "07-pin": {
-    "head": "完全私密。",
-    "label": "在你的设备上加密",
+    "head": "私密为本。",
+    "label": "设置 PIN 或登录后即会加密",
     "chips": [
      [
       "🔐",
@@ -1933,7 +1933,7 @@
       "Mods prüfen alles"
      ]
     ],
-    "foot": "Jede Meldung wird geprüft – Hilfe ist nie weit"
+    "foot": "Jede Meldung wird geprüft, Hilfe ist nie weit"
    },
    "07-checkin": {
     "head": "Sag, wie es dir geht.<br><span class=\"hl\">Du bist nicht allein.</span>",

@@ -22,7 +22,7 @@ Mood journal & survival kit
 
 ### Promotional text  (max 170 chars, editable any time without review)
 ```
-Log mood, energy and sleep in under a minute, see how your days line up with tomorrow's mood, and keep a survival kit for hard days. Entries are encrypted on your device.
+Log mood, energy and sleep in under a minute, see how your days line up with tomorrow's mood, and keep a safety plan for hard days. No account needed, no ads.
 ```
 
 ### Keywords  (max 100 chars, comma-separated, no spaces after commas)
@@ -38,13 +38,13 @@ TRACK WHAT MATTERS
 Log your mood, energy, sleep, anxiety and medications every day, plus trackers of your own, answered yes or no or on a scale. It takes less than a minute, and gentle reminders and streaks help you keep the habit without the pressure. Focus mode takes you through each entry one question at a time.
 
 SEE YOUR PATTERNS
-See your mood over time with charts, a life chart and personalised insights. See how sleep, alcohol, exercise and more line up with your next-day mood, worked out privately on your device. Compare your entries from before and after a change of medication.
+See your mood over time with charts, a life chart and personalised insights. See how sleep and alcohol line up with your next-day mood, and how exercise and anxiety line up with your mood the same day, worked out privately on your device. Compare your entries from before and after a change of medication.
 
-SYNC WITH APPLE HEALTH
-Bring your sleep and steps in from Apple Health, so your journal fills itself in.
+FILL IN FROM APPLE HEALTH
+Bring your sleep and steps in from Apple Health to help fill in your journal. Bipolar Bear only reads this data; it never writes to Apple Health.
 
 BUILD YOUR SURVIVAL KIT
-Keep the strategies, medications, goals, memories and crisis resources that help you through hard times, all in one place. Add the Safety plan widget to your lock screen to keep your support number close.
+Keep your strategies, medications, goals, memories and crisis resources in one place, with a step-by-step safety plan written while you're well. If you choose, your support number can sit on your lock screen, or one tap away in a home-screen widget.
 
 BRAIN EXERCISES
 Six calm memory exercises, with no high scores: ten minutes of play, then a twelve-hour break.
@@ -56,7 +56,7 @@ ANONYMOUS COMMUNITY
 Connect with others who get it. Share your thoughts without sharing your identity on the optional anonymous community board, for adults aged 18 and over.
 
 PRIVATE BY DESIGN
-Journal entries are encrypted on your device before they leave it. As standard we keep a spare key, so your journal opens on a new phone; turn on Private journal and only you can read them: not even we can. Insights stay on your device. No ads, and we never sell your data.
+You don't need an account: your journal can stay on your phone, and a PIN encrypts its entries. If you sign in, entries are encrypted on your device before they leave it. As standard we keep a spare key, so your journal opens on a new phone; turn on Private journal and only you can read them: not even we can. Insights stay on your device. No ads, and we never sell your data.
 
 Bipolar Bear is for people living with bipolar disorder, their families, and anyone who wants to understand their mental health better.
 
@@ -76,13 +76,13 @@ TRACK WHAT MATTERS
 Log your mood, energy, sleep, anxiety and medications every day, plus trackers of your own, answered yes or no or on a scale. It takes less than a minute, and gentle reminders and streaks help you keep the habit without the pressure. Focus mode takes you through each entry one question at a time.
 
 SEE YOUR PATTERNS
-See your mood over time with charts, a life chart and personalised insights. See how sleep, alcohol, exercise and more line up with your next-day mood, worked out privately on your device. Compare your entries from before and after a change of medication.
+See your mood over time with charts, a life chart and personalised insights. See how sleep and alcohol line up with your next-day mood, and how exercise and anxiety line up with your mood the same day, worked out privately on your device. Compare your entries from before and after a change of medication.
 
-SYNC WITH HEALTH CONNECT
-Bring your sleep and steps in from Health Connect, so your journal fills itself in.
+FILL IN FROM HEALTH CONNECT
+Bring your sleep and steps in from Health Connect to help fill in your journal. Bipolar Bear only reads this data; it never writes to Health Connect.
 
 BUILD YOUR SURVIVAL KIT
-Keep the strategies, medications, goals, memories and crisis resources that help you through hard times, all in one place. A home-screen widget puts a call to your support contact one tap away.
+Keep your strategies, medications, goals, memories and crisis resources in one place, with a step-by-step safety plan written while you're well. A home-screen widget puts a call to your support contact one tap away.
 
 BRAIN EXERCISES
 Six calm memory exercises, with no high scores: ten minutes of play, then a twelve-hour break.
@@ -94,7 +94,7 @@ ANONYMOUS COMMUNITY
 Connect with others who get it. Share your thoughts without sharing your identity on the optional anonymous community board, for adults aged 18 and over.
 
 PRIVATE BY DESIGN
-Journal entries are encrypted on your device before they leave it. As standard we keep a spare key, so your journal opens on a new phone; turn on Private journal and only you can read them: not even we can. Insights stay on your device. No ads, and we never sell your data.
+You don't need an account: your journal can stay on your phone, and a PIN encrypts its entries. If you sign in, entries are encrypted on your device before they leave it. As standard we keep a spare key, so your journal opens on a new phone; turn on Private journal and only you can read them: not even we can. Insights stay on your device. No ads, and we never sell your data.
 
 Bipolar Bear is for people living with bipolar disorder, their families, and anyone who wants to understand their mental health better.
 
@@ -117,7 +117,7 @@ bipolar@unisim.co.uk
 
 ### Support URL
 ```
-https://www.bipolarbear.app/privacy.html
+https://www.bipolarbear.app
 ```
 
 ### Marketing URL
@@ -146,27 +146,30 @@ Peer support group & wiki
 
 ### Promotional text  (max 170 chars)
 ```
-Talk to people who know what the highs and lows feel like. No real names and no profiles: just a calm, anonymous place to be heard, for adults aged 18 and over.
+Talk to people who know what the highs and lows feel like. No real names, no public profiles: an anonymous place to be heard. Posts translated into 10 languages. 18+.
 ```
 
 ### Keywords  (max 100 chars)
 ```
-mania,depression,manic,hypomania,mood,mental,health,disorder,swings,forum,wellbeing,chat,talk,lonely
+mania,depression,manic,hypomania,cyclothymia,mood,mental,health,disorder,swings,forum,chat,lonely
 ```
 
 ### Description  (max 4000 chars)
 ```
 Bipolar Anonymous is a calm, anonymous peer community for people living with bipolar disorder, a place to share what you're going through, ask questions, and connect with others who genuinely understand, without using your real name.
 
-Living with bipolar can feel isolating. Highs, lows, medication changes, sleepless nights, difficult days at work, and the worry of telling the people around you. Bipolar Anonymous is a space to talk with others who've been there, anytime, from your phone.
+Living with bipolar can feel isolating. Highs, lows, medication changes, sleepless nights, difficult days at work, and the worry of telling the people around you.
 
 WHY PEOPLE USE IT
 
-• Anonymous by design: you choose a Moniker, a private nickname, not your real identity. There are no profiles to fill in and no real names on display.
+• Anonymous by design: you choose a Moniker, a nickname you make up, not your real identity. There are no profiles to fill in and no real names on display.
 • Real peer support: post about how you're doing, reply to others, and offer encouragement. Everyone here gets it.
 • A fresh daily topic: a rotating discussion prompt gives the community something new to talk about each day.
-• Look out for each other: if someone's post worries you, send an SOS flag and the moderators are told. A post that reads like someone in crisis gets an automatic reply with crisis lines within seconds.
-• A community you can shape: mute anyone you'd rather not see, and report posts that cross the line. Posts are moderated, and you can delete your own at any time.
+• Look out for each other: if someone's post worries you, send an SOS flag to our moderators.
+• Crisis lines in the thread: posts and replies are checked automatically for words that suggest someone may be in crisis. If any are found, an automatic reply with crisis lines is added and our team is emailed. It only looks for set words, so it can miss things.
+• A community you can shape: block anyone you'd rather not see, and their posts and comments disappear for you straight away. Report posts that cross the line and our moderators review them.
+• Read in your own language: posts and replies can be machine-translated into any of the app's ten languages, with the original one tap away.
+• A daily check-in: tap how you feel and see how the board has felt over the last 24 hours. Only totals are kept, never which mood you picked.
 
 A BUILT-IN WIKI
 
@@ -181,15 +184,16 @@ Browse plain-language, community-oriented information on the topics that come up
 • Pregnancy
 • For loved ones
 
-Search across it all to quickly find what you need.
+Search across it all to quickly find what you need. Articles are short summaries written with AI, most with a link to their source, such as the NHS, Bipolar UK or Mind.
 
 PRIVATE AND LOW-PRESSURE
 
 • No real names, no public profiles.
-• Your email is used only to send your sign-in code, and is deleted as soon as the code is used. Your profile is filed under a code made with a secret key on our server, and posts carry no account ID.
+• Your email is used to send your sign-in code, find your board profile and check for a Bipolar Bear account. Once you use the code, the board deletes the address and keeps only codes made from it (an unused one goes within 25 hours). It stays on your phone to keep you signed in.
+• If you have a Bipolar Bear account, your stable streak comes across and can show on your posts; you can turn it off. Posts carry no account ID.
 • Posts are visible to other members and are not end-to-end encrypted, so please don't share anything that identifies you.
 • You're in control of what you share and can remove your posts or account whenever you want.
-• Older posts are automatically cleared over time, so the board stays current rather than becoming a permanent record.
+• Posts and their replies are deleted after 7 days without activity. Reported posts can be kept for up to 90 days, and announcements stay until we remove them.
 
 A KIND PLACE TO LAND
 
@@ -199,21 +203,19 @@ IMPORTANT
 
 Bipolar Anonymous is a peer-support community, not a medical service. It does not provide diagnosis, treatment, or professional mental-health care, and it is not a substitute for advice from a qualified clinician. If you are in crisis or think you may harm yourself or someone else, please contact your local emergency services or a crisis line immediately.
 
-Download Bipolar Anonymous and join a community that understands.
-
 Built by James Markey MBE and hosted by UNI·SIM.
 ```
 
 ### Google Play title and short description (en-GB, max 30 / 80)
 ```
 Bipolar Anonymous: Community
-Anonymous peer support for bipolar: you're not alone here
+Anonymous bipolar support forum: talk with people who get it. 18+.
 ```
 Other languages: `screens-i18n/play_listings.json`.
 
 ### Support URL
 ```
-https://bipolaranonymous.app/privacy.html
+https://www.bipolaranonymous.app
 ```
 
 ### Privacy Policy URL
