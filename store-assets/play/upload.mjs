@@ -149,7 +149,7 @@ try {
     const bad = await readBack(e)
     if (bad) throw new Error(`${bad} image lists differ after upload; not committing`)
     if (!unsent) await api('POST', `${e}:validate`)
-    await api('POST', `${e}:commit${unsent ? '?changesNotSentForReview=true' : ''}`)
+    await api('POST', `${e}:commit${unsent ? '?changesNotSentForReview=true' : '?changesInReviewBehavior=ERROR_IF_IN_REVIEW'}`)
     committed = true
     console.log(`✅ committed${unsent ? ' (not sent for review: press "Send for review" in the Console)' : ', sent for review'}`)
   }
