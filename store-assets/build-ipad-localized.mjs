@@ -51,6 +51,10 @@ function fitText() {
   }
 }
 
+// The screen's corner, as the store kit's iPad (kit.css .kind-ipad): 2.91% of
+// the screen's width, the outer one that plus the 34 px bezel (2026-12-25).
+const ipadR = (w) => +((w - 68) * 0.0291).toFixed(1)
+
 // ── Framed feature screen (build-ipad.mjs's layout) ─────────────────────────
 // Grounds: Bear's orange; Anonymous's yellow, dark (the iPhone set's "Ask
 // anything") and cream (its wiki). `.hl` is a highlighted headline line.
@@ -84,11 +88,11 @@ const feature = (img, head, sub, ground = 'orange') => { const g = GROUNDS[groun
     text-shadow:${g.shadow}; white-space:pre-line; text-wrap:balance; }
   .headline .hl{ color:${g.hl}; }
   .device{ position:absolute; left:50%; top:560px; transform:translateX(-50%);
-    width:1352px; padding:34px; background:linear-gradient(160deg,#17171b,#0a0a0c); border-radius:66px;
+    width:1352px; padding:34px; background:linear-gradient(160deg,#17171b,#0a0a0c); border-radius:${ipadR(1352) + 34}px;
     box-shadow: 0 2px 0 2px rgba(255,255,255,.06) inset, 0 70px 140px -34px ${g.drop}, 0 30px 60px -22px rgba(0,0,0,.45); }
   .device::before{ content:''; position:absolute; top:16px; left:50%; transform:translateX(-50%);
     width:13px; height:13px; border-radius:50%; background:#050506; box-shadow:0 0 0 4px rgba(255,255,255,.04); }
-  .screen{ position:relative; width:100%; aspect-ratio:3/4; border-radius:34px; overflow:hidden; background:${g.screen}; }
+  .screen{ position:relative; width:100%; aspect-ratio:3/4; border-radius:${ipadR(1352)}px; overflow:hidden; background:${g.screen}; }
   .screen img{ width:100%; height:100%; object-fit:cover; display:block; }
   .sub{ position:absolute; left:200px; right:200px; bottom:150px; text-align:center;
     font-weight:700; font-size:50px; line-height:1.34; color:${g.sub}; text-wrap:balance; }
@@ -104,7 +108,7 @@ const feature = (img, head, sub, ground = 'orange') => { const g = GROUNDS[groun
 </div></body></html>` }
 
 // ── Shared hero shell (build-ipad-hero.mjs / build-anon-ipad-hero.mjs) ───────
-const ipad = (img, w, extra) => `<div class="ipad" style="width:${w}px;${extra}"><div class="scr"><img src="${img}" alt=""></div></div>`
+const ipad = (img, w, extra) => `<div class="ipad" style="width:${w}px;border-radius:${ipadR(w) + 34}px;${extra}"><div class="scr" style="border-radius:${ipadR(w)}px"><img src="${img}" alt=""></div></div>`
 const IPAD_W = 1420, IPAD_TOP = 470, IPAD_ROT = 3, SEAM_SHOW = 500
 const H1_LEFT = W - SEAM_SHOW, H2_LEFT = H1_LEFT - W
 const heroShell = (inner, bg, tone, theme) => `<!doctype html><html lang="en"><head><meta charset="utf-8">
@@ -121,10 +125,10 @@ const heroShell = (inner, bg, tone, theme) => `<!doctype html><html lang="en"><h
   .disc{ position:absolute; border-radius:50%; }
   .on-light .head{ color:#26201a; }
   .on-light .sub{ color:#8a7d6b; }
-  .ipad{ position:absolute; padding:34px; border-radius:66px; background:linear-gradient(160deg,#17171b,#0a0a0c); }
+  .ipad{ position:absolute; padding:34px; background:linear-gradient(160deg,#17171b,#0a0a0c); }
   .ipad::before{ content:''; position:absolute; top:17px; left:50%; transform:translateX(-50%);
     width:14px; height:14px; border-radius:50%; background:#050506; box-shadow:0 0 0 4px rgba(255,255,255,.05); z-index:6; }
-  .ipad .scr{ position:relative; width:100%; aspect-ratio:3/4; border-radius:34px; overflow:hidden; }
+  .ipad .scr{ position:relative; width:100%; aspect-ratio:3/4; overflow:hidden; }
   .ipad .scr img{ width:100%; height:100%; object-fit:cover; display:block; }
   ${theme}
 </style></head>

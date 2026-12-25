@@ -137,9 +137,11 @@ function bearStorage(lang, appLang, tz) {
   const plan = { v: 1, updatedAt: Date.now() - 3 * 86400000, ...SEED.plan[lang] }
   return {
     bbLanguage: appLang, bbTheme: 'light',
-    bbWelcomeShown: '1', bbFabFirstRunDone: '1', bbWaFabHidden: '1', bbSurvivalKitVisited: '1',
+    bbWelcomeShown: '1', bbFabFirstRunDone: '1', bbWaFabHidden: '0', bbSurvivalKitVisited: '1',
     bbMoodDefHintDone: '1', bbMedHintDone: '1', bbPersonalHintDone: '1', bbTutorialToastShown: '1', bbHasEntries: '1',
     bbOnboardingStep: '12', bbSettingsFabHintShown: '1', achievementToastsEnabled: 'false', bbSurvivalCelebDone: '1',
+    // A new user's home, as capture-appstore-iphone.mjs: the quick check-in with its stats, the crisis button in the dock.
+    bbHomeDefaults20261012: '1', bbDefaults20261013: '1', bbCurrentStreak: '34', bbStableStreak: '5',
     bbDefaults20261012: '1', wheelModeEnabled: '1', disabledSteps: ['notes'],
     ...kit(lang), bbSafetyPlan: plan, ...entries(lang, tz),
   }
@@ -175,7 +177,21 @@ function boardSeed(lang) {
   if (translations) callables.translateAnonTexts = { translate: translations }
   return { seed: { docs, callables }, topic }
 }
-const ANON_STORAGE = { bbAnonTheme: 'light', bbTheme: 'light', bbAnon_verified: 'true', bbAnon_monika: 'BlueHeron', bbAnon_agreedTerms: 'true' }
+// No event theme (a store image is seen all year) and no New features sheet, as capture-appstore-iphone.mjs.
+const YEAR_ROUND = { bbAwareThemeOff: ['all'], bbWhatsNewSeen: '99.0' }
+const ANON_STORAGE = { ...YEAR_ROUND, bbAnonTheme: 'light', bbTheme: 'light', bbAnon_verified: 'true', bbAnon_monika: 'BlueHeron', bbAnon_agreedTerms: 'true' }
+
+// 9:41 in the morning where the capture is set, as the status bar says (as
+// capture-ipad-localized.mjs; this machine's 9:41 greeted Shanghai with Good evening).
+function nineFortyOne(tz) {
+  const now = new Date()
+  const parts = Object.fromEntries(new Intl.DateTimeFormat('en-GB', { timeZone: tz, hourCycle: 'h23',
+    year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit' }).formatToParts(now).map((p) => [p.type, p.value]))
+  const local = Date.UTC(+parts.year, +parts.month - 1, +parts.day, +parts.hour, +parts.minute)
+  const offset = local - Math.floor(now.getTime() / 60000) * 60000
+  // On this machine's date, which the invented entries count back from.
+  return new Date(Date.UTC(now.getFullYear(), now.getMonth(), now.getDate(), 9, 41) - offset)
+}
 
 // ── A seeded page ──────────────────────────────────────────────────────────
 async function openApp(browser, tmp, { app, cls, lang, sdkSeed, storage, session = {} }) {
@@ -204,8 +220,7 @@ async function openApp(browser, tmp, { app, cls, lang, sdkSeed, storage, session
       Plugins: {}, convertFileSrc: (s) => s, platform: 'android' }
     addEventListener('beforeinstallprompt', (e) => { e.stopImmediatePropagation(); e.preventDefault() }, true)
   })
-  const d = new Date(); d.setHours(9, 41, 0, 0)
-  await ctx.clock.install({ time: d })
+  await ctx.clock.install({ time: nineFortyOne(timezoneId) })
   const page = await ctx.newPage()
   page.setDefaultTimeout(15000)
   page.on('pageerror', (e) => { if (!/terminated/.test(e.message)) console.warn(`  [page error ${lang}/${cls}]`, e.message.slice(0, 160)) })
@@ -381,6 +396,8 @@ async function anon(browser, tmp, cls, lang) {
     await board()
     await shot('feed-dark')
     await thread('p2')
+    // A thread opens at its newest reply; show the question, whole.
+    await page.evaluate(() => { document.querySelector('#ov-thread .thread-scroll').scrollTop = 0 }); await page.waitForTimeout(300)
     await shot('thread-dark')
   } finally {
     await ctx.close()

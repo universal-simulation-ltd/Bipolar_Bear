@@ -1521,14 +1521,14 @@
      ],
      [
       "🌙",
-      "Someone's always around"
+      "Post day or night"
      ]
     ],
     "foot": "Real people who've been exactly where you are"
    },
    "05-wiki": {
     "head": "Common questions,<br><span class=\"hl\">answered</span>",
-    "label": "Plain-English answers you can trust",
+    "label": "Plain summaries with sources",
     "chips": [
      [
       "💊",
@@ -1554,12 +1554,12 @@
     "foot": "Sourced, signposted and jargon-free"
    },
    "06-report": {
-    "head": "Report a post.<br>Help arrives fast.",
+    "head": "Report a post.<br>Moderators are told.",
     "label": "A moderated, safer space",
     "chips": [
      [
       "🚩",
-      "Report in one tap"
+      "Report from any post"
      ],
      [
       "🆘",
@@ -1567,10 +1567,10 @@
      ],
      [
       "🛡️",
-      "Mods review everything"
+      "Reports reach moderators"
      ]
     ],
-    "foot": "Every report is reviewed, help is never far away"
+    "foot": "Crisis lines are always in the top bar"
    },
    "07-checkin": {
     "head": "Check in.<br><span class=\"hl\">You're not alone.</span>",
@@ -1642,14 +1642,14 @@
      ],
      [
       "🌙",
-      "Siempre hay alguien"
+      "Publica de día o de noche"
      ]
     ],
     "foot": "Gente real que ha estado justo donde tú estás"
    },
    "05-wiki": {
     "head": "Preguntas frecuentes,<br><span class=\"hl\">respondidas</span>",
-    "label": "Respuestas claras en las que confiar",
+    "label": "Resúmenes claros con fuentes",
     "chips": [
      [
       "💊",
@@ -1675,12 +1675,12 @@
     "foot": "Con fuentes, orientación y sin jerga"
    },
    "06-report": {
-    "head": "Denuncia una publicación.<br>La ayuda llega rápido.",
+    "head": "Denuncia una publicación.<br>Se avisa a los moderadores.",
     "label": "Un espacio moderado y más seguro",
     "chips": [
      [
       "🚩",
-      "Denuncia con un toque"
+      "Denuncia desde cualquier publicación"
      ],
      [
       "🆘",
@@ -1688,10 +1688,10 @@
      ],
      [
       "🛡️",
-      "Los moderadores lo revisan todo"
+      "Las denuncias llegan a los moderadores"
      ]
     ],
-    "foot": "Cada denuncia se revisa: la ayuda nunca está lejos"
+    "foot": "Las líneas de crisis, siempre en la barra superior"
    },
    "07-checkin": {
     "head": "Cuéntanos cómo estás.<br><span class=\"hl\">No estás solo.</span>",
@@ -1763,14 +1763,14 @@
      ],
      [
       "🌙",
-      "Toujours quelqu'un pour répondre"
+      "Publie de jour comme de nuit"
      ]
     ],
     "foot": "De vraies personnes passées exactement par là"
    },
    "05-wiki": {
     "head": "Questions fréquentes,<br><span class=\"hl\">et leurs réponses</span>",
-    "label": "Des réponses claires et fiables",
+    "label": "Des résumés clairs, avec leurs sources",
     "chips": [
      [
       "💊",
@@ -1796,12 +1796,12 @@
     "foot": "Sourcé, orienté et sans jargon"
    },
    "06-report": {
-    "head": "Signale un post.<br>L'aide arrive vite.",
+    "head": "Signale un post.<br>Les modos sont prévenus.",
     "label": "Un espace modéré et plus sûr",
     "chips": [
      [
       "🚩",
-      "Signalement en un geste"
+      "Signale depuis n'importe quel post"
      ],
      [
       "🆘",
@@ -1809,10 +1809,10 @@
      ],
      [
       "🛡️",
-      "Les modos examinent tout"
+      "Les modos reçoivent les signalements"
      ]
     ],
-    "foot": "Chaque signalement est examiné, l'aide n'est jamais loin"
+    "foot": "Les lignes d'écoute, toujours dans la barre du haut"
    },
    "07-checkin": {
     "head": "Dis comment tu vas.<br><span class=\"hl\">Tu n'es pas seul.</span>",
@@ -1884,14 +1884,14 @@
      ],
      [
       "🌙",
-      "Immer ist jemand da"
+      "Schreib bei Tag und Nacht"
      ]
     ],
     "foot": "Echte Menschen, die genau da waren, wo du bist"
    },
    "05-wiki": {
     "head": "Häufige Fragen,<br><span class=\"hl\">beantwortet</span>",
-    "label": "Verständliche Antworten, denen du vertrauen kannst",
+    "label": "Verständliche Zusammenfassungen mit Quellen",
     "chips": [
      [
       "💊",
@@ -1917,12 +1917,12 @@
     "foot": "Mit Quellen, Wegweisern und ohne Fachchinesisch"
    },
    "06-report": {
-    "head": "Beitrag melden.<br>Hilfe kommt schnell.",
+    "head": "Beitrag melden.<br>Die Mods werden informiert.",
     "label": "Ein moderierter, sicherer Ort",
     "chips": [
      [
       "🚩",
-      "Mit einem Tipp melden"
+      "Direkt am Beitrag melden"
      ],
      [
       "🆘",
@@ -1930,10 +1930,10 @@
      ],
      [
       "🛡️",
-      "Mods prüfen alles"
+      "Meldungen gehen an die Mods"
      ]
     ],
-    "foot": "Jede Meldung wird geprüft, Hilfe ist nie weit"
+    "foot": "Krisentelefone sind immer oben in der Leiste"
    },
    "07-checkin": {
     "head": "Sag, wie es dir geht.<br><span class=\"hl\">Du bist nicht allein.</span>",
@@ -1941,7 +1941,7 @@
     "chips": [
      [
       "🐻",
-      "Ein Tipp"
+      "Einmal tippen"
      ],
      [
       "📊",
@@ -1959,7 +1959,7 @@
     "chips": [
      [
       "📞",
-      "Mit einem Tipp anrufen"
+      "Mit einem Fingertipp anrufen"
      ],
      [
       "🌍",
@@ -2005,14 +2005,14 @@
      ],
      [
       "🌙",
-      "C'è sempre qualcuno"
+      "Pubblica di giorno o di notte"
      ]
     ],
     "foot": "Persone vere che sono state esattamente dove sei tu"
    },
    "05-wiki": {
     "head": "Domande frequenti,<br><span class=\"hl\">con risposta</span>",
-    "label": "Risposte chiare di cui fidarti",
+    "label": "Riassunti chiari, con le fonti",
     "chips": [
      [
       "💊",
@@ -2038,12 +2038,12 @@
     "foot": "Con fonti, indicazioni e senza gergo"
    },
    "06-report": {
-    "head": "Segnala un post.<br>L'aiuto arriva presto.",
+    "head": "Segnala un post.<br>I moderatori vengono avvisati.",
     "label": "Uno spazio moderato e più sicuro",
     "chips": [
      [
       "🚩",
-      "Segnala con un tocco"
+      "Segnala da qualsiasi post"
      ],
      [
       "🆘",
@@ -2051,10 +2051,10 @@
      ],
      [
       "🛡️",
-      "I moderatori controllano tutto"
+      "Le segnalazioni arrivano ai moderatori"
      ]
     ],
-    "foot": "Ogni segnalazione viene esaminata: l'aiuto non è mai lontano"
+    "foot": "Le linee di crisi sono sempre nella barra in alto"
    },
    "07-checkin": {
     "head": "Di’ come stai.<br><span class=\"hl\">Non sei solo.</span>",
@@ -2126,14 +2126,14 @@
      ],
      [
       "🌙",
-      "Há sempre alguém por perto"
+      "Publica de dia ou de noite"
      ]
     ],
     "foot": "Pessoas reais que já estiveram onde tu estás"
    },
    "05-wiki": {
     "head": "Perguntas frequentes,<br><span class=\"hl\">respondidas</span>",
-    "label": "Respostas claras em que podes confiar",
+    "label": "Resumos claros, com fontes",
     "chips": [
      [
       "💊",
@@ -2159,12 +2159,12 @@
     "foot": "Com fontes, orientação e sem jargão"
    },
    "06-report": {
-    "head": "Denuncia um post.<br>Ajuda rápida.",
+    "head": "Denuncia um post.<br>Os moderadores são avisados.",
     "label": "Um espaço moderado e mais seguro",
     "chips": [
      [
       "🚩",
-      "Denuncia com um toque"
+      "Denuncia a partir de qualquer post"
      ],
      [
       "🆘",
@@ -2172,10 +2172,10 @@
      ],
      [
       "🛡️",
-      "Os moderadores reveem tudo"
+      "As denúncias chegam aos moderadores"
      ]
     ],
-    "foot": "Cada denúncia é analisada, a ajuda nunca está longe"
+    "foot": "As linhas de crise estão sempre na barra de cima"
    },
    "07-checkin": {
     "head": "Diz como estás.<br><span class=\"hl\">Não estás sozinho.</span>",
@@ -2247,14 +2247,14 @@
      ],
      [
       "🌙",
-      "Sempre há alguém por perto"
+      "Publique de dia ou de noite"
      ]
     ],
     "foot": "Gente real que já esteve onde você está"
    },
    "05-wiki": {
     "head": "Perguntas frequentes,<br><span class=\"hl\">respondidas</span>",
-    "label": "Respostas claras e confiáveis",
+    "label": "Resumos claros, com fontes",
     "chips": [
      [
       "💊",
@@ -2280,12 +2280,12 @@
     "foot": "Com fontes, orientação e sem jargão"
    },
    "06-report": {
-    "head": "Denuncie um post.<br>Ajuda rápida.",
+    "head": "Denuncie um post.<br>Os moderadores são avisados.",
     "label": "Um espaço moderado e mais seguro",
     "chips": [
      [
       "🚩",
-      "Denuncie com um toque"
+      "Denuncie a partir de qualquer post"
      ],
      [
       "🆘",
@@ -2293,10 +2293,10 @@
      ],
      [
       "🛡️",
-      "Moderadores revisam tudo"
+      "As denúncias chegam aos moderadores"
      ]
     ],
-    "foot": "Cada denúncia é analisada, a ajuda nunca está longe"
+    "foot": "As linhas de apoio estão sempre na barra de cima"
    },
    "07-checkin": {
     "head": "Conte como você está.<br><span class=\"hl\">Você não está sozinho.</span>",
@@ -2368,14 +2368,14 @@
      ],
      [
       "🌙",
-      "Er is altijd wel iemand"
+      "Dag en nacht posten"
      ]
     ],
     "foot": "Echte mensen die precies waren waar jij nu bent"
    },
    "05-wiki": {
     "head": "Veelgestelde vragen,<br><span class=\"hl\">beantwoord</span>",
-    "label": "Heldere antwoorden waar je op kunt vertrouwen",
+    "label": "Heldere samenvattingen met bronnen",
     "chips": [
      [
       "💊",
@@ -2401,12 +2401,12 @@
     "foot": "Met bronnen, verwijzingen en zonder jargon"
    },
    "06-report": {
-    "head": "Meld een bericht.<br>Hulp is snel daar.",
+    "head": "Meld een bericht.<br>Moderators worden ingelicht.",
     "label": "Een gemodereerde, veiligere plek",
     "chips": [
      [
       "🚩",
-      "Melden met één tik"
+      "Melden vanuit elk bericht"
      ],
      [
       "🆘",
@@ -2414,10 +2414,10 @@
      ],
      [
       "🛡️",
-      "Mods bekijken alles"
+      "Meldingen gaan naar de mods"
      ]
     ],
-    "foot": "Elke melding wordt bekeken, hulp is nooit ver weg"
+    "foot": "Crisislijnen staan altijd in de bovenbalk"
    },
    "07-checkin": {
     "head": "Laat weten hoe het gaat.<br><span class=\"hl\">Je bent niet alleen.</span>",
@@ -2489,14 +2489,14 @@
      ],
      [
       "🌙",
-      "Zawsze ktoś jest obok"
+      "Pisz w dzień i w nocy"
      ]
     ],
     "foot": "Prawdziwi ludzie, którzy byli dokładnie tam, gdzie ty"
    },
    "05-wiki": {
     "head": "Częste pytania,<br><span class=\"hl\">z odpowiedziami</span>",
-    "label": "Jasne odpowiedzi, którym możesz ufać",
+    "label": "Jasne podsumowania ze źródłami",
     "chips": [
      [
       "💊",
@@ -2522,12 +2522,12 @@
     "foot": "Ze źródłami, wskazówkami i bez żargonu"
    },
    "06-report": {
-    "head": "Zgłoś wpis.<br>Pomoc przychodzi szybko.",
+    "head": "Zgłoś wpis.<br>Moderatorzy są powiadamiani.",
     "label": "Moderowane, bezpieczniejsze miejsce",
     "chips": [
      [
       "🚩",
-      "Zgłoszenie jednym dotknięciem"
+      "Zgłaszaj przy każdym wpisie"
      ],
      [
       "🆘",
@@ -2535,10 +2535,10 @@
      ],
      [
       "🛡️",
-      "Moderatorzy sprawdzają wszystko"
+      "Zgłoszenia trafiają do moderatorów"
      ]
     ],
-    "foot": "Każde zgłoszenie jest sprawdzane, pomoc jest blisko"
+    "foot": "Telefony zaufania są zawsze na górnym pasku"
    },
    "07-checkin": {
     "head": "Daj znać, jak się czujesz.<br><span class=\"hl\">Nie jesteś sam.</span>",
@@ -2610,14 +2610,14 @@
      ],
      [
       "🌙",
-      "Någon finns alltid där"
+      "Skriv dag som natt"
      ]
     ],
     "foot": "Riktiga människor som varit precis där du är"
    },
    "05-wiki": {
     "head": "Vanliga frågor,<br><span class=\"hl\">besvarade</span>",
-    "label": "Tydliga svar du kan lita på",
+    "label": "Tydliga sammanfattningar med källor",
     "chips": [
      [
       "💊",
@@ -2643,12 +2643,12 @@
     "foot": "Med källor, vägledning och utan jargong"
    },
    "06-report": {
-    "head": "Rapportera ett inlägg.<br>Hjälpen kommer snabbt.",
+    "head": "Rapportera ett inlägg.<br>Moderatorerna får veta.",
     "label": "En modererad, tryggare plats",
     "chips": [
      [
       "🚩",
-      "Rapportera med ett tryck"
+      "Rapportera från valfritt inlägg"
      ],
      [
       "🆘",
@@ -2656,10 +2656,10 @@
      ],
      [
       "🛡️",
-      "Moderatorer granskar allt"
+      "Rapporter når moderatorerna"
      ]
     ],
-    "foot": "Varje rapport granskas, hjälpen är aldrig långt borta"
+    "foot": "Krislinjerna finns alltid i översta fältet"
    },
    "07-checkin": {
     "head": "Säg hur du mår.<br><span class=\"hl\">Du är inte ensam.</span>",
@@ -2731,14 +2731,14 @@
      ],
      [
       "🌙",
-      "总有人在"
+      "白天黑夜都能发帖"
      ]
     ],
     "foot": "真正走过你这段路的人"
    },
    "05-wiki": {
     "head": "常见问题，<br><span class=\"hl\">一一解答</span>",
-    "label": "值得信赖的清晰解答",
+    "label": "清晰摘要，附有来源",
     "chips": [
      [
       "💊",
@@ -2764,12 +2764,12 @@
     "foot": "有来源、有指引、无术语"
    },
    "06-report": {
-    "head": "举报帖子。<br>帮助迅速到达。",
+    "head": "举报帖子。<br>版主会收到通知。",
     "label": "有人管理、更安全的空间",
     "chips": [
      [
       "🚩",
-      "一键举报"
+      "每条帖子都能举报"
      ],
      [
       "🆘",
@@ -2777,10 +2777,10 @@
      ],
      [
       "🛡️",
-      "版主审核一切"
+      "举报会送达版主"
      ]
     ],
-    "foot": "每条举报都会被审核，帮助从不遥远"
+    "foot": "危机热线始终在顶部栏"
    },
    "07-checkin": {
     "head": "说说你今天怎么样。<br><span class=\"hl\">你并不孤单。</span>",

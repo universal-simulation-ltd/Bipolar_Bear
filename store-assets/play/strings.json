@@ -512,7 +512,7 @@
     "02-hero": {
      "ground": "orange",
      "head": "Jede Stimmung\nin Sekunden\nerfassen",
-     "foot": "Von depressiv bis manisch: wie der Tag wirklich war, mit zwei Tipps."
+     "foot": "Von depressiv bis manisch: wie der Tag wirklich war, mit zwei Fingertipps."
     },
     "03-patterns": {
      "ground": "orange",
@@ -531,7 +531,7 @@
     },
     "04-sleep": {
      "ground": "orange",
-     "head": "Schlaf mit einem Tipp",
+     "head": "Schlaf mit einem Fingertipp",
      "cap": "Oder lass Health Connect ihn eintragen",
      "chips": [
       "😴 Schlaf",
@@ -592,7 +592,7 @@
     "t01-journal": {
      "ground": "orange",
      "head": "Jede Stimmung\nin Sekunden erfassen",
-     "cap": "Von depressiv bis manisch, mit zwei Tipps",
+     "cap": "Von depressiv bis manisch, mit zwei Fingertipps",
      "chips": [
       "🐻 Stimmung",
       "😴 Schlaf",
@@ -1855,7 +1855,7 @@
      "chips": [
       "💬 Honest answers",
       "💛 No judgement",
-      "🌙 Someone's always around"
+      "🌙 Post day or night"
      ],
      "hot": 0,
      "foot": "Real people who've been where you are"
@@ -1863,7 +1863,7 @@
     "05-wiki": {
      "ground": "cream",
      "head": "Common questions,\n*answered*",
-     "cap": "Plain answers you can trust",
+     "cap": "Plain summaries with sources",
      "chips": [
       "💊 Medications",
       "🧠 Conditions",
@@ -1876,15 +1876,15 @@
     },
     "06-report": {
      "ground": "yellow",
-     "head": "Report a post.\nHelp arrives fast.",
+     "head": "Report a post.\nModerators are told.",
      "cap": "A moderated, safer space",
      "chips": [
-      "🚨 Report in one tap",
+      "🚨 Report from any post",
       "🆘 SOS in a crisis",
-      "🛡️ Every report reviewed"
+      "🛡️ Reports reach moderators"
      ],
      "hot": 1,
-     "foot": "Help is never far away"
+     "foot": "Crisis lines are always in the top bar"
     },
     "07-checkin": {
      "ground": "cream",
@@ -1942,7 +1942,7 @@
     "t04-wiki": {
      "ground": "cream",
      "head": "Common questions,\n*answered*",
-     "cap": "Plain answers you can trust",
+     "cap": "Plain summaries with sources",
      "chips": [
       "💊 Medications",
       "🧠 Conditions",
@@ -1962,10 +1962,10 @@
     },
     "t06-report": {
      "ground": "yellow",
-     "head": "Report a post.\nHelp arrives fast.",
+     "head": "Report a post.\nModerators are told.",
      "cap": "A moderated, safer space",
      "chips": [
-      "🚨 Report in one tap",
+      "🚨 Report from any post",
       "🆘 SOS in a crisis"
      ],
      "hot": 1
@@ -2009,7 +2009,7 @@
      "chips": [
       "💬 Respuestas sinceras",
       "💛 Sin juicios",
-      "🌙 Siempre hay alguien"
+      "🌙 Publica de día o de noche"
      ],
      "hot": 0,
      "foot": "Gente real que ha pasado por lo mismo"
@@ -2017,7 +2017,7 @@
     "05-wiki": {
      "ground": "cream",
      "head": "Preguntas frecuentes,\n*respondidas*",
-     "cap": "Respuestas claras en las que confiar",
+     "cap": "Resúmenes claros con fuentes",
      "chips": [
       "💊 Medicación",
       "🧠 Trastornos",
@@ -2030,15 +2030,15 @@
     },
     "06-report": {
      "ground": "yellow",
-     "head": "Denuncia una publicación.\nLa ayuda llega rápido.",
+     "head": "Denuncia una publicación.\nSe avisa a los moderadores.",
      "cap": "Un espacio moderado y más seguro",
      "chips": [
-      "🚨 Denuncia con un toque",
+      "🚨 Denuncia desde cualquier publicación",
       "🆘 SOS en una crisis",
-      "🛡️ Revisamos cada denuncia"
+      "🛡️ Las denuncias llegan a los moderadores"
      ],
      "hot": 1,
-     "foot": "La ayuda nunca está lejos"
+     "foot": "Las líneas de crisis, siempre en la barra superior"
     },
     "07-checkin": {
      "ground": "cream",
@@ -2096,7 +2096,7 @@
     "t04-wiki": {
      "ground": "cream",
      "head": "Preguntas frecuentes,\n*respondidas*",
-     "cap": "Respuestas claras en las que confiar",
+     "cap": "Resúmenes claros con fuentes",
      "chips": [
       "💊 Medicación",
       "🧠 Trastornos",
@@ -2116,10 +2116,10 @@
     },
     "t06-report": {
      "ground": "yellow",
-     "head": "Denuncia una publicación.\nLa ayuda llega rápido.",
+     "head": "Denuncia una publicación.\nSe avisa a los moderadores.",
      "cap": "Un espacio moderado y más seguro",
      "chips": [
-      "🚨 Denuncia con un toque",
+      "🚨 Denuncia desde cualquier publicación",
       "🆘 SOS en una crisis"
      ],
      "hot": 1
@@ -2163,7 +2163,7 @@
      "chips": [
       "💬 Réponses sincères",
       "💛 Sans jugement",
-      "🌙 Toujours quelqu'un"
+      "🌙 Publie de jour comme de nuit"
      ],
      "hot": 0,
      "foot": "De vraies personnes passées par là"
@@ -2171,7 +2171,7 @@
     "05-wiki": {
      "ground": "cream",
      "head": "Questions fréquentes,\n*et leurs réponses*",
-     "cap": "Des réponses claires et fiables",
+     "cap": "Des résumés clairs, avec leurs sources",
      "chips": [
       "💊 Médicaments",
       "🧠 Conditions",
@@ -2184,15 +2184,15 @@
     },
     "06-report": {
      "ground": "yellow",
-     "head": "Signale un post.\nL’aide arrive vite.",
+     "head": "Signale un post.\nLes modos sont prévenus.",
      "cap": "Un espace modéré et plus sûr",
      "chips": [
-      "🚨 Signaler en une touche",
+      "🚨 Signale depuis n'importe quel post",
       "🆘 SOS en cas de crise",
-      "🛡️ Chaque signalement vérifié"
+      "🛡️ Les modos reçoivent les signalements"
      ],
      "hot": 1,
-     "foot": "L'aide n'est jamais loin"
+     "foot": "Les lignes d'écoute, toujours dans la barre du haut"
     },
     "07-checkin": {
      "ground": "cream",
@@ -2250,7 +2250,7 @@
     "t04-wiki": {
      "ground": "cream",
      "head": "Questions fréquentes,\n*et leurs réponses*",
-     "cap": "Des réponses claires et fiables",
+     "cap": "Des résumés clairs, avec leurs sources",
      "chips": [
       "💊 Médicaments",
       "🧠 Conditions",
@@ -2270,10 +2270,10 @@
     },
     "t06-report": {
      "ground": "yellow",
-     "head": "Signale un post.\nL’aide arrive vite.",
+     "head": "Signale un post.\nLes modos sont prévenus.",
      "cap": "Un espace modéré et plus sûr",
      "chips": [
-      "🚨 Signaler en une touche",
+      "🚨 Signale depuis n'importe quel post",
       "🆘 SOS en cas de crise"
      ],
      "hot": 1
@@ -2317,7 +2317,7 @@
      "chips": [
       "💬 Ehrliche Antworten",
       "💛 Keine Vorurteile",
-      "🌙 Immer ist jemand da"
+      "🌙 Schreib bei Tag und Nacht"
      ],
      "hot": 0,
      "foot": "Echte Menschen, die genau da waren, wo du bist"
@@ -2325,7 +2325,7 @@
     "05-wiki": {
      "ground": "cream",
      "head": "Häufige Fragen,\n*beantwortet*",
-     "cap": "Verständliche Antworten, denen du vertrauen kannst",
+     "cap": "Verständliche Zusammenfassungen mit Quellen",
      "chips": [
       "💊 Medikamente",
       "🧠 Erkrankungen",
@@ -2338,22 +2338,22 @@
     },
     "06-report": {
      "ground": "yellow",
-     "head": "Beitrag melden.\nHilfe kommt schnell.",
+     "head": "Beitrag melden.\nDie Mods werden informiert.",
      "cap": "Ein moderierter, sicherer Ort",
      "chips": [
-      "🚨 Mit einem Tipp melden",
+      "🚨 Direkt am Beitrag melden",
       "🆘 SOS in der Krise",
-      "🛡️ Jede Meldung wird geprüft"
+      "🛡️ Meldungen gehen an die Mods"
      ],
      "hot": 1,
-     "foot": "Hilfe ist nie weit"
+     "foot": "Krisentelefone sind immer oben in der Leiste"
     },
     "07-checkin": {
      "ground": "cream",
      "head": "Sag, wie es dir geht.\n*Du bist nicht allein.*",
      "cap": "Sieh, wie es der Community heute geht",
      "chips": [
-      "🐻 Ein Tipp",
+      "🐻 Einmal tippen",
       "📊 Die Zahlen von heute",
       "🙈 Nie, wer was gewählt hat"
      ],
@@ -2364,7 +2364,7 @@
      "head": "Hilfe, sobald du\nsie brauchst",
      "cap": "Krisentelefone für dein Land",
      "chips": [
-      "📞 Mit einem Tipp anrufen",
+      "📞 Mit einem Fingertipp anrufen",
       "🌍 Die Nummern deines Landes",
       "🛟 Immer oben in der Leiste"
      ],
@@ -2404,7 +2404,7 @@
     "t04-wiki": {
      "ground": "cream",
      "head": "Häufige Fragen,\n*beantwortet*",
-     "cap": "Verständliche Antworten, denen du vertrauen kannst",
+     "cap": "Verständliche Zusammenfassungen mit Quellen",
      "chips": [
       "💊 Medikamente",
       "🧠 Erkrankungen",
@@ -2424,10 +2424,10 @@
     },
     "t06-report": {
      "ground": "yellow",
-     "head": "Beitrag melden.\nHilfe kommt schnell.",
+     "head": "Beitrag melden.\nDie Mods werden informiert.",
      "cap": "Ein moderierter, sicherer Ort",
      "chips": [
-      "🚨 Mit einem Tipp melden",
+      "🚨 Direkt am Beitrag melden",
       "🆘 SOS in der Krise"
      ],
      "hot": 1
@@ -2471,7 +2471,7 @@
      "chips": [
       "💬 Risposte sincere",
       "💛 Nessun giudizio",
-      "🌙 C'è sempre qualcuno"
+      "🌙 Pubblica di giorno o di notte"
      ],
      "hot": 0,
      "foot": "Persone vere che ci sono passate"
@@ -2479,7 +2479,7 @@
     "05-wiki": {
      "ground": "cream",
      "head": "Domande frequenti,\n*con risposta*",
-     "cap": "Risposte chiare di cui fidarti",
+     "cap": "Riassunti chiari, con le fonti",
      "chips": [
       "💊 Farmaci",
       "🧠 Condizioni",
@@ -2492,15 +2492,15 @@
     },
     "06-report": {
      "ground": "yellow",
-     "head": "Segnala un post.\nL’aiuto arriva presto.",
+     "head": "Segnala un post.\nI moderatori vengono avvisati.",
      "cap": "Uno spazio moderato e più sicuro",
      "chips": [
-      "🚨 Segnala con un tocco",
+      "🚨 Segnala da qualsiasi post",
       "🆘 SOS in caso di crisi",
-      "🛡️ Ogni segnalazione verificata"
+      "🛡️ Le segnalazioni arrivano ai moderatori"
      ],
      "hot": 1,
-     "foot": "L'aiuto non è mai lontano"
+     "foot": "Le linee di crisi sono sempre nella barra in alto"
     },
     "07-checkin": {
      "ground": "cream",
@@ -2558,7 +2558,7 @@
     "t04-wiki": {
      "ground": "cream",
      "head": "Domande frequenti,\n*con risposta*",
-     "cap": "Risposte chiare di cui fidarti",
+     "cap": "Riassunti chiari, con le fonti",
      "chips": [
       "💊 Farmaci",
       "🧠 Condizioni",
@@ -2578,10 +2578,10 @@
     },
     "t06-report": {
      "ground": "yellow",
-     "head": "Segnala un post.\nL’aiuto arriva presto.",
+     "head": "Segnala un post.\nI moderatori vengono avvisati.",
      "cap": "Uno spazio moderato e più sicuro",
      "chips": [
-      "🚨 Segnala con un tocco",
+      "🚨 Segnala da qualsiasi post",
       "🆘 SOS in caso di crisi"
      ],
      "hot": 1
@@ -2625,7 +2625,7 @@
      "chips": [
       "💬 Respostas sinceras",
       "💛 Sem julgamentos",
-      "🌙 Há sempre alguém"
+      "🌙 Publica de dia ou de noite"
      ],
      "hot": 0,
      "foot": "Pessoas reais que já passaram pelo mesmo"
@@ -2633,7 +2633,7 @@
     "05-wiki": {
      "ground": "cream",
      "head": "Perguntas frequentes,\n*respondidas*",
-     "cap": "Respostas claras em que podes confiar",
+     "cap": "Resumos claros, com fontes",
      "chips": [
       "💊 Medicação",
       "🧠 Condições",
@@ -2646,15 +2646,15 @@
     },
     "06-report": {
      "ground": "yellow",
-     "head": "Denuncia um post.\nA ajuda chega depressa.",
+     "head": "Denuncia um post.\nOs moderadores são avisados.",
      "cap": "Um espaço moderado e mais seguro",
      "chips": [
-      "🚨 Denuncia num toque",
+      "🚨 Denuncia a partir de qualquer post",
       "🆘 SOS numa crise",
-      "🛡️ Cada denúncia é revista"
+      "🛡️ As denúncias chegam aos moderadores"
      ],
      "hot": 1,
-     "foot": "A ajuda nunca está longe"
+     "foot": "As linhas de crise estão sempre na barra de cima"
     },
     "07-checkin": {
      "ground": "cream",
@@ -2712,7 +2712,7 @@
     "t04-wiki": {
      "ground": "cream",
      "head": "Perguntas frequentes,\n*respondidas*",
-     "cap": "Respostas claras em que podes confiar",
+     "cap": "Resumos claros, com fontes",
      "chips": [
       "💊 Medicação",
       "🧠 Condições",
@@ -2732,10 +2732,10 @@
     },
     "t06-report": {
      "ground": "yellow",
-     "head": "Denuncia um post.\nA ajuda chega depressa.",
+     "head": "Denuncia um post.\nOs moderadores são avisados.",
      "cap": "Um espaço moderado e mais seguro",
      "chips": [
-      "🚨 Denuncia num toque",
+      "🚨 Denuncia a partir de qualquer post",
       "🆘 SOS numa crise"
      ],
      "hot": 1
@@ -2779,7 +2779,7 @@
      "chips": [
       "💬 Respostas sinceras",
       "💛 Sem julgamentos",
-      "🌙 Sempre tem alguém"
+      "🌙 Publique de dia ou de noite"
      ],
      "hot": 0,
      "foot": "Pessoas reais que já passaram por isso"
@@ -2787,7 +2787,7 @@
     "05-wiki": {
      "ground": "cream",
      "head": "Perguntas frequentes,\n*respondidas*",
-     "cap": "Respostas claras e confiáveis",
+     "cap": "Resumos claros, com fontes",
      "chips": [
       "💊 Medicação",
       "🧠 Condições",
@@ -2800,15 +2800,15 @@
     },
     "06-report": {
      "ground": "yellow",
-     "head": "Denuncie um post.\nA ajuda chega rápido.",
+     "head": "Denuncie um post.\nOs moderadores são avisados.",
      "cap": "Um espaço moderado e mais seguro",
      "chips": [
-      "🚨 Denuncie com um toque",
+      "🚨 Denuncie a partir de qualquer post",
       "🆘 SOS na crise",
-      "🛡️ Cada denúncia é revisada"
+      "🛡️ As denúncias chegam aos moderadores"
      ],
      "hot": 1,
-     "foot": "A ajuda nunca está longe"
+     "foot": "As linhas de apoio estão sempre na barra de cima"
     },
     "07-checkin": {
      "ground": "cream",
@@ -2866,7 +2866,7 @@
     "t04-wiki": {
      "ground": "cream",
      "head": "Perguntas frequentes,\n*respondidas*",
-     "cap": "Respostas claras e confiáveis",
+     "cap": "Resumos claros, com fontes",
      "chips": [
       "💊 Medicação",
       "🧠 Condições",
@@ -2886,10 +2886,10 @@
     },
     "t06-report": {
      "ground": "yellow",
-     "head": "Denuncie um post.\nA ajuda chega rápido.",
+     "head": "Denuncie um post.\nOs moderadores são avisados.",
      "cap": "Um espaço moderado e mais seguro",
      "chips": [
-      "🚨 Denuncie com um toque",
+      "🚨 Denuncie a partir de qualquer post",
       "🆘 SOS na crise"
      ],
      "hot": 1
@@ -2933,7 +2933,7 @@
      "chips": [
       "💬 Eerlijke antwoorden",
       "💛 Geen oordeel",
-      "🌙 Er is altijd iemand"
+      "🌙 Dag en nacht posten"
      ],
      "hot": 0,
      "foot": "Echte mensen die er ook zijn geweest"
@@ -2941,7 +2941,7 @@
     "05-wiki": {
      "ground": "cream",
      "head": "Veelgestelde vragen,\n*beantwoord*",
-     "cap": "Heldere antwoorden waar je op kunt vertrouwen",
+     "cap": "Heldere samenvattingen met bronnen",
      "chips": [
       "💊 Medicatie",
       "🧠 Aandoeningen",
@@ -2954,15 +2954,15 @@
     },
     "06-report": {
      "ground": "yellow",
-     "head": "Meld een bericht.\nHulp is snel daar.",
+     "head": "Meld een bericht.\nModerators worden ingelicht.",
      "cap": "Een gemodereerde, veiligere plek",
      "chips": [
-      "🚨 Melden met één tik",
+      "🚨 Melden vanuit elk bericht",
       "🆘 SOS in een crisis",
-      "🛡️ Elke melding bekeken"
+      "🛡️ Meldingen gaan naar de mods"
      ],
      "hot": 1,
-     "foot": "Hulp is nooit ver weg"
+     "foot": "Crisislijnen staan altijd in de bovenbalk"
     },
     "07-checkin": {
      "ground": "cream",
@@ -3020,7 +3020,7 @@
     "t04-wiki": {
      "ground": "cream",
      "head": "Veelgestelde vragen,\n*beantwoord*",
-     "cap": "Heldere antwoorden waar je op kunt vertrouwen",
+     "cap": "Heldere samenvattingen met bronnen",
      "chips": [
       "💊 Medicatie",
       "🧠 Aandoeningen",
@@ -3040,10 +3040,10 @@
     },
     "t06-report": {
      "ground": "yellow",
-     "head": "Meld een bericht.\nHulp is snel daar.",
+     "head": "Meld een bericht.\nModerators worden ingelicht.",
      "cap": "Een gemodereerde, veiligere plek",
      "chips": [
-      "🚨 Melden met één tik",
+      "🚨 Melden vanuit elk bericht",
       "🆘 SOS in een crisis"
      ],
      "hot": 1
@@ -3087,7 +3087,7 @@
      "chips": [
       "💬 Szczere odpowiedzi",
       "💛 Bez oceniania",
-      "🌙 Zawsze ktoś jest"
+      "🌙 Pisz w dzień i w nocy"
      ],
      "hot": 0,
      "foot": "Prawdziwi ludzie, którzy przez to przeszli"
@@ -3095,7 +3095,7 @@
     "05-wiki": {
      "ground": "cream",
      "head": "Częste pytania,\n*z odpowiedziami*",
-     "cap": "Jasne odpowiedzi, którym możesz ufać",
+     "cap": "Jasne podsumowania ze źródłami",
      "chips": [
       "💊 Leki",
       "🧠 Zaburzenia",
@@ -3108,15 +3108,15 @@
     },
     "06-report": {
      "ground": "yellow",
-     "head": "Zgłoś wpis.\nPomoc przychodzi szybko.",
+     "head": "Zgłoś wpis.\nModeratorzy są powiadamiani.",
      "cap": "Moderowane, bezpieczniejsze miejsce",
      "chips": [
-      "🚨 Zgłoś jednym dotknięciem",
+      "🚨 Zgłaszaj przy każdym wpisie",
       "🆘 SOS w kryzysie",
-      "🛡️ Każde zgłoszenie sprawdzane"
+      "🛡️ Zgłoszenia trafiają do moderatorów"
      ],
      "hot": 1,
-     "foot": "Pomoc nigdy nie jest daleko"
+     "foot": "Telefony zaufania są zawsze na górnym pasku"
     },
     "07-checkin": {
      "ground": "cream",
@@ -3174,7 +3174,7 @@
     "t04-wiki": {
      "ground": "cream",
      "head": "Częste pytania,\n*z odpowiedziami*",
-     "cap": "Jasne odpowiedzi, którym możesz ufać",
+     "cap": "Jasne podsumowania ze źródłami",
      "chips": [
       "💊 Leki",
       "🧠 Zaburzenia",
@@ -3194,10 +3194,10 @@
     },
     "t06-report": {
      "ground": "yellow",
-     "head": "Zgłoś wpis.\nPomoc przychodzi szybko.",
+     "head": "Zgłoś wpis.\nModeratorzy są powiadamiani.",
      "cap": "Moderowane, bezpieczniejsze miejsce",
      "chips": [
-      "🚨 Zgłoś jednym dotknięciem",
+      "🚨 Zgłaszaj przy każdym wpisie",
       "🆘 SOS w kryzysie"
      ],
      "hot": 1
@@ -3241,7 +3241,7 @@
      "chips": [
       "💬 Ärliga svar",
       "💛 Inga fördomar",
-      "🌙 Någon finns alltid där"
+      "🌙 Skriv dag som natt"
      ],
      "hot": 0,
      "foot": "Riktiga människor som varit där du är"
@@ -3249,7 +3249,7 @@
     "05-wiki": {
      "ground": "cream",
      "head": "Vanliga frågor,\n*besvarade*",
-     "cap": "Tydliga svar du kan lita på",
+     "cap": "Tydliga sammanfattningar med källor",
      "chips": [
       "💊 Läkemedel",
       "🧠 Tillstånd",
@@ -3262,15 +3262,15 @@
     },
     "06-report": {
      "ground": "yellow",
-     "head": "Rapportera ett inlägg.\nHjälpen kommer snabbt.",
+     "head": "Rapportera ett inlägg.\nModeratorerna får veta.",
      "cap": "En modererad, tryggare plats",
      "chips": [
-      "🚨 Rapportera med ett tryck",
+      "🚨 Rapportera från valfritt inlägg",
       "🆘 SOS i en kris",
-      "🛡️ Varje rapport granskas"
+      "🛡️ Rapporter når moderatorerna"
      ],
      "hot": 1,
-     "foot": "Hjälpen är aldrig långt borta"
+     "foot": "Krislinjerna finns alltid i översta fältet"
     },
     "07-checkin": {
      "ground": "cream",
@@ -3328,7 +3328,7 @@
     "t04-wiki": {
      "ground": "cream",
      "head": "Vanliga frågor,\n*besvarade*",
-     "cap": "Tydliga svar du kan lita på",
+     "cap": "Tydliga sammanfattningar med källor",
      "chips": [
       "💊 Läkemedel",
       "🧠 Tillstånd",
@@ -3348,10 +3348,10 @@
     },
     "t06-report": {
      "ground": "yellow",
-     "head": "Rapportera ett inlägg.\nHjälpen kommer snabbt.",
+     "head": "Rapportera ett inlägg.\nModeratorerna får veta.",
      "cap": "En modererad, tryggare plats",
      "chips": [
-      "🚨 Rapportera med ett tryck",
+      "🚨 Rapportera från valfritt inlägg",
       "🆘 SOS i en kris"
      ],
      "hot": 1
@@ -3395,7 +3395,7 @@
      "chips": [
       "💬 真诚回答",
       "💛 没有评判",
-      "🌙 总有人在"
+      "🌙 白天黑夜都能发帖"
      ],
      "hot": 0,
      "foot": "真正经历过的人"
@@ -3403,7 +3403,7 @@
     "05-wiki": {
      "ground": "cream",
      "head": "常见问题，\n*一一解答*",
-     "cap": "值得信赖的清晰解答",
+     "cap": "清晰摘要，附有来源",
      "chips": [
       "💊 药物",
       "🧠 病症",
@@ -3416,15 +3416,15 @@
     },
     "06-report": {
      "ground": "yellow",
-     "head": "举报帖子。\n帮助迅速到达。",
+     "head": "举报帖子。\n版主会收到通知。",
      "cap": "有人管理、更安全的空间",
      "chips": [
-      "🚨 一键举报",
+      "🚨 每条帖子都能举报",
       "🆘 危机时发送 SOS",
-      "🛡️ 每条举报都会审核"
+      "🛡️ 举报会送达版主"
      ],
      "hot": 1,
-     "foot": "帮助从不遥远"
+     "foot": "危机热线始终在顶部栏"
     },
     "07-checkin": {
      "ground": "cream",
@@ -3482,7 +3482,7 @@
     "t04-wiki": {
      "ground": "cream",
      "head": "常见问题，\n*一一解答*",
-     "cap": "值得信赖的清晰解答",
+     "cap": "清晰摘要，附有来源",
      "chips": [
       "💊 药物",
       "🧠 病症",
@@ -3502,10 +3502,10 @@
     },
     "t06-report": {
      "ground": "yellow",
-     "head": "举报帖子。\n帮助迅速到达。",
+     "head": "举报帖子。\n版主会收到通知。",
      "cap": "有人管理、更安全的空间",
      "chips": [
-      "🚨 一键举报",
+      "🚨 每条帖子都能举报",
       "🆘 危机时发送 SOS"
      ],
      "hot": 1

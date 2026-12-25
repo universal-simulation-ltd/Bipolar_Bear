@@ -80,7 +80,9 @@ function storage(lang, tz) {
   // A new user's home (2026-10-12/13): the quick check-in card with its stats,
   // and the 🆘 crisis button in the dock.
   const extra = { bbSurvivalCelebDone: '1', bbHomeDefaults20261012: '1', bbDefaults20261013: '1', bbWaFabHidden: '0',
-    bbCurrentStreak: '34', bbStableStreak: '5' }
+    bbCurrentStreak: '34', bbStableStreak: '5',
+    // No event theme (a store image is seen all year) and no New features sheet, as capture-appstore-iphone.mjs.
+    bbAwareThemeOff: ['all'], bbWhatsNewSeen: '99.0' }
   const entries = bearEntries(s ? s.notes : undefined)
   for (const e of Object.values(entries)) e.recordedTz = tz
   Object.assign(extra, entries)
@@ -218,7 +220,8 @@ async function captureAnon(browser, lang) {
   const out = path.join(here, 'out/localized-ipad-anon-raw', lang)
   mkdirSync(out, { recursive: true })
   const { docs, translations, topic } = anonDocs(lang)
-  const { ctx, page, cleanup } = await open('anonymous', { browser, device: IPAD, lang: appLang, locale, timezoneId: tz, docs, translations })
+  const { ctx, page, cleanup } = await open('anonymous', { browser, device: IPAD, lang: appLang, locale, timezoneId: tz, docs, translations,
+    storage: { bbAwareThemeOff: ['all'], bbWhatsNewSeen: '99.0' } })
   await ctx.clock.setSystemTime(nineFortyOne(tz))
   const shot = async (name) => {
     await page.waitForTimeout(300)
@@ -260,7 +263,7 @@ async function captureAnon(browser, lang) {
       let el = card.parentElement
       while (el && !(el.scrollHeight > el.clientHeight && /auto|scroll/.test(getComputedStyle(el).overflowY))) el = el.parentElement
       el = el || document.scrollingElement
-      const tabs = document.querySelector('.board-header').getBoundingClientRect().bottom
+      const tabs = Math.max(...['.board-header', '#board-page-title'].map((q) => document.querySelector(q).getBoundingClientRect().bottom))
       el.scrollTop += card.getBoundingClientRect().top - tabs - 14
     })
     await page.waitForTimeout(900)

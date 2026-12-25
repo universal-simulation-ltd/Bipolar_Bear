@@ -200,12 +200,13 @@ async function captureBear(browser, lang) {
     await page.evaluate(() => window.showPersonalisedFeedback()); await page.waitForTimeout(2200)
     await shot('feedback')
 
-    // The survival kit, from its tab strip down (the header's "people
+    // The survival kit, from "Struggling right now?" down (its tab strip sits
+    // above the dock on a phone since December; the header's "people
     // helped" counter is a live figure, so it stays out of a screenshot).
     await page.goto(`${ORIGIN}/survival-kit.html`)
     await page.waitForTimeout(2500)
     const stripY = await page.evaluate(() => {
-      const t = document.querySelector('a.sk-tab'); return t ? t.getBoundingClientRect().top + scrollY - 6 : 0
+      const t = [...document.querySelectorAll('.sk-sos')].find((e) => e.offsetParent); return t ? t.getBoundingClientRect().top + scrollY - 16 : 0
     })
     await page.evaluate((y) => window.scrollTo(0, y), stripY); await page.waitForTimeout(1500)
     await shot('kit')
@@ -249,7 +250,7 @@ async function captureAnon(browser, lang) {
   const { docs, translations, topic } = anonDocs(lang)
   // No event theme: see storage() above.
   const { ctx, page, cleanup } = await open('anonymous', { browser, device: IPHONE, lang: appLang, locale, timezoneId: tz, docs, translations,
-    storage: { bbAwareThemeOff: ['all'] } })
+    storage: { bbAwareThemeOff: ['all'], bbWhatsNewSeen: '99.0' } })
   await ctx.clock.setSystemTime(nineFortyOne(tz))
   const shot = async (name) => {
     await page.waitForTimeout(300)
@@ -296,7 +297,7 @@ async function captureAnon(browser, lang) {
       let el = card.parentElement
       while (el && !(el.scrollHeight > el.clientHeight && /auto|scroll/.test(getComputedStyle(el).overflowY))) el = el.parentElement
       el = el || document.scrollingElement
-      const tabs = document.querySelector('.board-header').getBoundingClientRect().bottom
+      const tabs = Math.max(...['.board-header', '#board-page-title'].map((q) => document.querySelector(q).getBoundingClientRect().bottom))
       el.scrollTop += card.getBoundingClientRect().top - tabs - 14
     })
     await page.waitForTimeout(900)
@@ -308,6 +309,8 @@ async function captureAnon(browser, lang) {
     await page.evaluate(() => localStorage.setItem('bbAnonTheme', 'dark'))
     await board()
     await thread('p2')
+    // A thread opens at its newest reply; show the question, whole.
+    await page.evaluate(() => { document.querySelector('#ov-thread .thread-scroll').scrollTop = 0 }); await page.waitForTimeout(300)
     await shot('ask')
   } finally {
     await ctx.close(); await cleanup()

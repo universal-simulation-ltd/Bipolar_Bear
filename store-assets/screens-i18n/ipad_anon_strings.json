@@ -11,10 +11,10 @@
     ],
     "04-wiki": [
       "Common questions,<br><span class=\"hl\">answered</span>",
-      "Plain-English answers you can trust"
+      "Plain summaries with sources"
     ],
     "05-report": [
-      "Report a post.<br>Help arrives fast.",
+      "Report a post.<br>Moderators are told.",
       "A moderated, safer space"
     ]
   },
@@ -29,10 +29,10 @@
     ],
     "04-wiki": [
       "Preguntas frecuentes,<br><span class=\"hl\">respondidas</span>",
-      "Respuestas claras en las que confiar"
+      "Resúmenes claros con fuentes"
     ],
     "05-report": [
-      "Denuncia una publicación.<br>La ayuda llega rápido.",
+      "Denuncia una publicación.<br>Se avisa a los moderadores.",
       "Un espacio moderado y más seguro"
     ]
   },
@@ -47,10 +47,10 @@
     ],
     "04-wiki": [
       "Questions fréquentes,<br><span class=\"hl\">et leurs réponses</span>",
-      "Des réponses claires et fiables"
+      "Des résumés clairs, avec leurs sources"
     ],
     "05-report": [
-      "Signale un post.<br>L'aide arrive vite.",
+      "Signale un post.<br>Les modos sont prévenus.",
       "Un espace modéré et plus sûr"
     ]
   },
@@ -65,10 +65,10 @@
     ],
     "04-wiki": [
       "Häufige Fragen,<br><span class=\"hl\">beantwortet</span>",
-      "Verständliche Antworten, denen du vertrauen kannst"
+      "Verständliche Zusammenfassungen mit Quellen"
     ],
     "05-report": [
-      "Beitrag melden.<br>Hilfe kommt schnell.",
+      "Beitrag melden.<br>Die Mods werden informiert.",
       "Ein moderierter, sicherer Ort"
     ]
   },
@@ -83,10 +83,10 @@
     ],
     "04-wiki": [
       "Domande frequenti,<br><span class=\"hl\">con risposta</span>",
-      "Risposte chiare di cui fidarti"
+      "Riassunti chiari, con le fonti"
     ],
     "05-report": [
-      "Segnala un post.<br>L'aiuto arriva presto.",
+      "Segnala un post.<br>I moderatori vengono avvisati.",
       "Uno spazio moderato e più sicuro"
     ]
   },
@@ -101,10 +101,10 @@
     ],
     "04-wiki": [
       "Perguntas frequentes,<br><span class=\"hl\">respondidas</span>",
-      "Respostas claras em que podes confiar"
+      "Resumos claros, com fontes"
     ],
     "05-report": [
-      "Denuncia um post.<br>Ajuda rápida.",
+      "Denuncia um post.<br>Os moderadores são avisados.",
       "Um espaço moderado e mais seguro"
     ]
   },
@@ -119,10 +119,10 @@
     ],
     "04-wiki": [
       "Perguntas frequentes,<br><span class=\"hl\">respondidas</span>",
-      "Respostas claras e confiáveis"
+      "Resumos claros, com fontes"
     ],
     "05-report": [
-      "Denuncie um post.<br>Ajuda rápida.",
+      "Denuncie um post.<br>Os moderadores são avisados.",
       "Um espaço moderado e mais seguro"
     ]
   },
@@ -137,10 +137,10 @@
     ],
     "04-wiki": [
       "Veelgestelde vragen,<br><span class=\"hl\">beantwoord</span>",
-      "Heldere antwoorden waar je op kunt vertrouwen"
+      "Heldere samenvattingen met bronnen"
     ],
     "05-report": [
-      "Meld een bericht.<br>Hulp is snel daar.",
+      "Meld een bericht.<br>Moderators worden ingelicht.",
       "Een gemodereerde, veiligere plek"
     ]
   },
@@ -155,10 +155,10 @@
     ],
     "04-wiki": [
       "Częste pytania,<br><span class=\"hl\">z odpowiedziami</span>",
-      "Jasne odpowiedzi, którym możesz ufać"
+      "Jasne podsumowania ze źródłami"
     ],
     "05-report": [
-      "Zgłoś wpis.<br>Pomoc przychodzi szybko.",
+      "Zgłoś wpis.<br>Moderatorzy są powiadamiani.",
       "Moderowane, bezpieczniejsze miejsce"
     ]
   },
@@ -173,10 +173,10 @@
     ],
     "04-wiki": [
       "Vanliga frågor,<br><span class=\"hl\">besvarade</span>",
-      "Tydliga svar du kan lita på"
+      "Tydliga sammanfattningar med källor"
     ],
     "05-report": [
-      "Rapportera ett inlägg.<br>Hjälpen kommer snabbt.",
+      "Rapportera ett inlägg.<br>Moderatorerna får veta.",
       "En modererad, tryggare plats"
     ]
   },
@@ -191,10 +191,10 @@
     ],
     "04-wiki": [
       "常见问题，<br><span class=\"hl\">一一解答</span>",
-      "值得信赖的清晰解答"
+      "清晰摘要，附有来源"
     ],
     "05-report": [
-      "举报帖子。<br>帮助迅速到达。",
+      "举报帖子。<br>版主会收到通知。",
       "有人管理、更安全的空间"
     ]
   }

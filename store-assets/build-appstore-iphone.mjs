@@ -66,9 +66,10 @@ function composeHtml(dataUrl) {
     const img = document.getElementById('cap'); await img.decode(); await document.fonts.ready
     const c = document.createElement('canvas'); c.width = img.naturalWidth; c.height = img.naturalHeight
     const g = c.getContext('2d'); g.drawImage(img, 0, 0)
-    // The average colour of a band of the capture's rows.
-    const avg = (y, h) => { const d = g.getImageData(0, y, c.width, h).data; let r = 0, gg = 0, b = 0, n = d.length / 4
-      for (let i = 0; i < d.length; i += 4) { r += d[i]; gg += d[i + 1]; b += d[i + 2] } return [r / n, gg / n, b / n] }
+    // The colour of a band of the capture's rows: the median, so a line of text
+    // or a card's edge crossing the band doesn't grey the bar (2026-12-25).
+    const avg = (y, h) => { const d = g.getImageData(0, y, c.width, h).data
+      return [0, 1, 2].map((k) => { const v = []; for (let i = k; i < d.length; i += 4) v.push(d[i]); return v.sort((a, b) => a - b)[v.length >> 1] }) }
     const paint = (el, [r, gg, b]) => {
       el.style.background = 'rgb(' + [r, gg, b].map(Math.round).join(',') + ')'
       const ink = 0.299 * r + 0.587 * gg + 0.114 * b > 150 ? '#000' : '#fff'

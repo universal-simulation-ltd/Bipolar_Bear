@@ -34,7 +34,8 @@ const LANGS = ['en', 'es', 'fr', 'de', 'it', 'pt', 'pt-BR', 'nl', 'pl', 'sv', 'z
 // status bar and gesture bar the frame draws above and below it (dp).
 const CANVAS = { phone: [1440, 2560], tablet10: [1440, 2560], tablet7: [2560, 1440] }
 const CAP = {
-  phone: { w: 412, h: 868, sb: 28, nb: 20 },
+  // 36: the kit's status bar height, and the Pixel 9's own 1080 × 2424 screen shape.
+  phone: { w: 412, h: 868, sb: 36, nb: 20 },
   tablet7: { w: 960, h: 600, sb: 24, nb: 20 },
   tablet10: { w: 800, h: 1280, sb: 24, nb: 20 },
 }
@@ -89,15 +90,21 @@ const BATT = '<svg viewBox="0 0 11 18"><rect x="3" y="0" width="5" height="2" rx
 /** An Android device around a capture. w is the device's outer width (px). */
 function device(app, lang, cls, shot, { w, left, top, rot = 0, z = 1, center = false, cssClass = '' }) {
   const c = CAP[cls], tablet = cls !== 'phone'
-  const bez = tablet ? Math.round(w * 0.032) : Math.round(w * 0.024)
+  // The phone is the store kit's Pixel (kit.css .kind-pixel, checked by
+  // check-frames.mjs against the Pixel 9's screen mask): a 16 px bezel and
+  // superellipse(1.6) corners on 19% of the screen's width (2026-12-25; it was
+  // a round 7.5%).
+  const bez = tablet ? Math.round(w * 0.032) : 16
   const sw = w - 2 * bez, k = sw / c.w
+  const sr = tablet ? w * 0.022 : sw * 0.19, or = tablet ? w * 0.045 : sr + bez
+  const shape = tablet ? '' : ';corner-shape:superellipse(1.6)'
   const sh = (c.h + c.sb + c.nb) * k
   const src = pathToFileURL(path.join(RAW, app, lang, cls, `${shot}.png`)).href
   const tf = `${center ? 'translateX(-50%) ' : ''}rotate(${rot}deg)`
-  return `<div class="dev ${tablet ? 'tab' : 'pho'} ${cssClass}" style="width:${w}px;height:${sh + 2 * bez}px;padding:${bez}px;left:${center ? '50%' : left + 'px'};top:${top}px;transform:${tf};z-index:${z};border-radius:${tablet ? w * 0.045 : w * 0.095}px">
+  return `<div class="dev ${tablet ? 'tab' : 'pho'} ${cssClass}" style="width:${w}px;height:${sh + 2 * bez}px;padding:${bez}px;left:${center ? '50%' : left + 'px'};top:${top}px;transform:${tf};z-index:${z};border-radius:${or}px${shape}">
     ${tablet ? `<i class="cam" style="width:${bez * 0.32}px;height:${bez * 0.32}px;top:${bez * 0.34}px"></i>` : ''}
-    <div class="scr" style="border-radius:${tablet ? w * 0.022 : w * 0.075}px;height:${sh}px">
-      <div class="sb" style="height:${c.sb * k}px;font-size:${12.5 * k}px;padding:0 ${16 * k}px"><b>9:41</b>${tablet ? '' : `<i class="punch" style="width:${11 * k}px;height:${11 * k}px"></i>`}<span class="ic" style="gap:${5 * k}px;height:${12 * k}px">${WIFI}${SIGNAL}${BATT}</span></div>
+    <div class="scr" style="border-radius:${sr}px${shape};height:${sh}px">
+      <div class="sb" style="height:${c.sb * k}px;font-size:${(tablet ? 12.5 : 14) * k}px;padding:0 ${(tablet ? 16 : 27) * k}px"><b>9:41</b>${tablet ? '' : `<i class="punch" style="width:${sw * 0.04}px;height:${sw * 0.04}px;top:${sw * 0.042}px"></i>`}<span class="ic" style="gap:${5 * k}px;height:${12 * k}px">${WIFI}${SIGNAL}${BATT}</span></div>
       <img class="cap" src="${src}" style="height:${c.h * k}px" alt="">
       <div class="nb" style="height:${c.nb * k}px"><i style="width:${(tablet ? 120 : 108) * k}px;height:${4 * k}px"></i></div>
     </div>
@@ -154,9 +161,9 @@ const READY = `<script>
   function avg(img, y0, y1) {
     const c = document.createElement('canvas'); c.width = img.naturalWidth; c.height = y1 - y0
     const g = c.getContext('2d'); g.drawImage(img, 0, -y0)
-    const d = g.getImageData(0, 0, c.width, c.height).data; let r = 0, gg = 0, b = 0, n = 0
-    for (let i = 0; i < d.length; i += 16) { r += d[i]; gg += d[i + 1]; b += d[i + 2]; n++ }
-    return [r / n, gg / n, b / n]
+    // The median, so text or a card's edge crossing the rows doesn't grey the bar.
+    const d = g.getImageData(0, 0, c.width, c.height).data
+    return [0, 1, 2].map((k) => { const v = []; for (let i = k; i < d.length; i += 4) v.push(d[i]); return v.sort((a, b) => a - b)[v.length >> 1] })
   }
   const lum = ([r, g, b]) => 0.2126 * r + 0.7152 * g + 0.0722 * b
   const rgb = (c) => 'rgb(' + c.map(Math.round).join(',') + ')'
@@ -170,9 +177,10 @@ const READY = `<script>
     }
     // Shrink any text that would overflow its box, rather than clip it.
     for (const el of document.querySelectorAll('[data-fit]')) {
-      const maxH = +el.dataset.fit
+      const maxH = +el.dataset.fit, maxL = +(el.dataset.lines || 99)
+      const lines = () => { const r = document.createRange(); r.selectNodeContents(el); return Math.round(r.getBoundingClientRect().height / parseFloat(getComputedStyle(el).lineHeight)) }
       let fs = parseFloat(getComputedStyle(el).fontSize)
-      while ((el.scrollWidth > el.clientWidth + 1 || el.scrollHeight > maxH) && fs > 20) { fs *= 0.96; el.style.fontSize = fs + 'px' }
+      while ((el.scrollWidth > el.clientWidth + 1 || el.scrollHeight > maxH || lines() > maxL) && fs > 20) { fs *= 0.96; el.style.fontSize = fs + 'px' }
     }
     return true
   })()
@@ -238,13 +246,13 @@ function feature(app, lang, cls, s, ground) {
   }
   if (cls === 'tablet10') {
     return page(app, ground, `
-      <div class="head" data-fit="300" style="left:90px;right:90px;top:120px;font-size:${t.size || 110}px">${rich(t.head)}</div>
+      <div class="head" data-fit="300" data-lines="2" style="left:90px;right:90px;top:120px;font-size:${t.size || 110}px">${rich(t.head)}</div>
       ${t.cap ? `<div class="sub" data-fit="120" style="left:110px;right:110px;top:420px;font-size:44px">${rich(t.cap)}</div>` : ''}
       ${device(app, lang, 'tablet10', s.raw[0], { w: 1180, top: 560, center: true })}
       ${mark(ground, 60, 60, 46)}`)
   }
   return page(app, ground, `
-    <div class="head" data-fit="330" style="left:80px;right:80px;top:110px;font-size:${t.size || 112}px">${rich(t.head)}</div>
+    <div class="head" data-fit="330" data-lines="2" style="left:80px;right:80px;top:110px;font-size:${t.size || 112}px">${rich(t.head)}</div>
     ${device(app, lang, 'phone', s.raw[0], { w: 690, top: 455, center: true })}
     ${t.cap ? `<div class="sub" data-fit="120" style="left:90px;right:90px;top:1995px;font-size:50px">${rich(t.cap)}</div>` : ''}
     <div style="position:absolute;left:60px;right:60px;top:${t.cap ? 2090 : 2020}px">${chips(t.chips, t.hot, 44)}</div>
