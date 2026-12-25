@@ -2872,6 +2872,9 @@ psychiatrist advice) and would like to see if there's an impact."
   Escape / a swipe down close without Done: the answer is still Some, with no
   detail. No medicines on the list: it says so and offers **💊 Add them in My
   medicines** (opens the hub; the answer stays Some).
+- **Since v407**, with two or more medicines Some opens no sheet: it waits on
+  the medicine chips (`_medChipsHtml`), and the "Which ones?" line is gone. The
+  sheet, and what follows here, is for one medicine or none.
 - **Focus mode** (`_fmMedAnswer('some')` → `_medOpenSome('fm')`): Done or a
   close moves on like any answer; "Add them in My medicines" stays on the step.
   Back on the step, a line under the list says what was recorded with
