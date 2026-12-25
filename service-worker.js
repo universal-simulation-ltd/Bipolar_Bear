@@ -2331,7 +2331,9 @@
 //      budget line in all ten languages; the mood, energy and sleep sliders
 //      read out what they are set to. Touches js/shared/version-check.js,
 //      js/shared/i18n.js, js/journal.js, journal.html.
-const CACHE_NAME = 'bipolarbear-v481';
+// v482: Bipolar Anonymous: a post or reply waiting for a check (hiddenForReview).
+//      Touches js/anonymous.js, js/index.js, js/shared/i18n.js, css/anonymous.css.
+const CACHE_NAME = 'bipolarbear-v482';
 
 /**
  * Files that should be available offline. Each entry is precached on `install`.

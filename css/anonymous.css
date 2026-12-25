@@ -699,6 +699,9 @@
       font-size: 0.875rem; line-height: 1; cursor: pointer; font-family: inherit; touch-action: manipulation;
     }
     .pinned-badge { font-size: 0.6875rem; font-weight: 700; color: var(--muted); margin-bottom: 8px; letter-spacing: 0.2px; }
+    /* A post or reply waiting for a check (hiddenForReview) */
+    .held-badge { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 10px; font-size: 0.75rem; font-weight: 700; color: var(--muted); margin-bottom: 8px; }
+    .held-badge .sugg-btn { flex: none; padding: 8px 16px; }
     .pin-active { opacity: 1 !important; color: var(--yellow-dark); }
 
     /* ── Comment button ── */

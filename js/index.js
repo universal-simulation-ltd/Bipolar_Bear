@@ -391,7 +391,7 @@ if (window.BB && BB.userCount && BB.userCount.suite) {
           .then(snap => {
             const _newCount = snap.docs.filter(d => {
               const p = d.data();
-              return !p.deleted && !p.isTopic && !p.isSystem && p.name !== _myMonika;
+              return !p.deleted && !p.hiddenForReview && !p.isTopic && !p.isSystem && p.name !== _myMonika;
             }).length;
             // `count` drives Intl.PluralRules inside BB.t; `n` fills the
             // placeholder. Without count it always rendered the plural form,

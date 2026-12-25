@@ -912,6 +912,7 @@
           reportPost: 'Report post',
           postingDisabled: 'Posting disabled — your access has been revoked',
           pinnedBadge: 'Pinned',
+          heldBadge: "Waiting for a check", putBack: "Put back", putBackDone: "Back on the board",
         },
         feed: {
           greetMorning: 'Good morning. You are loved. Have a good day. 💛',
@@ -3100,6 +3101,7 @@
           reportPost: "Denunciar publicación",
           postingDisabled: "Publicación deshabilitada — se ha revocado tu acceso",
           pinnedBadge: "Fijado",
+          heldBadge: "Pendiente de revisión", putBack: "Volver a mostrar", putBackDone: "Visible de nuevo",
         },
         feed: {
           greetMorning: "Buenos días. Eres querido/a. Que tengas un buen día. 💛",
@@ -5304,6 +5306,7 @@
           reportPost: "Signaler la publication",
           postingDisabled: "Publication désactivée — ton accès a été révoqué",
           pinnedBadge: "Épinglé",
+          heldBadge: "En attente de vérification", putBack: "Remettre en ligne", putBackDone: "De nouveau visible",
         },
         feed: {
           greetMorning: "Bonjour. Tu es aimé(e). Passe une bonne journée. 💛",
@@ -7386,6 +7389,7 @@
           reportPost: "Beitrag melden",
           postingDisabled: "Posten deaktiviert — dein Zugang wurde entzogen",
           pinnedBadge: "Angeheftet",
+          heldBadge: "Wartet auf Prüfung", putBack: "Wieder anzeigen", putBackDone: "Wieder sichtbar",
         },
         feed: {
           greetMorning: "Guten Morgen. Du bist geliebt. Hab einen schönen Tag. 💛",
@@ -9521,6 +9525,7 @@
           reportPost: "Segnala post",
           postingDisabled: "Pubblicazione disattivata — il tuo accesso è stato revocato",
           pinnedBadge: "Fissato",
+          heldBadge: "In attesa di controllo", putBack: "Mostra di nuovo", putBackDone: "Di nuovo visibile",
         },
         feed: {
           greetMorning: "Buongiorno. Sei una persona amata. Buona giornata. 💛",
@@ -11656,6 +11661,7 @@
           reportPost: "Denunciar publicação",
           postingDisabled: "Publicação desativada — o teu acesso foi revogado",
           pinnedBadge: "Fixado",
+          heldBadge: "A aguardar verificação", putBack: "Voltar a mostrar", putBackDone: "Visível de novo",
         },
         feed: {
           greetMorning: "Bom dia. És amado. Tem um bom dia. 💛",
@@ -13791,6 +13797,7 @@
           reportPost: "Bericht melden",
           postingDisabled: "Plaatsen uitgeschakeld — je toegang is ingetrokken",
           pinnedBadge: "Vastgezet",
+          heldBadge: "Wacht op controle", putBack: "Weer tonen", putBackDone: "Weer zichtbaar",
         },
         feed: {
           greetMorning: "Goedemorgen. Je bent geliefd. Fijne dag. 💛",
@@ -15926,6 +15933,7 @@
           reportPost: "Zgłoś post",
           postingDisabled: "Publikowanie wyłączone — twój dostęp został cofnięty",
           pinnedBadge: "Przypięte",
+          heldBadge: "Czeka na sprawdzenie", putBack: "Pokaż ponownie", putBackDone: "Znów widoczne",
         },
         feed: {
           greetMorning: "Dzień dobry. Jesteś kochany. Miłego dnia. 💛",
@@ -18069,6 +18077,7 @@
           reportPost: "Rapportera inlägg",
           postingDisabled: "Publicering inaktiverad — din åtkomst har återkallats",
           pinnedBadge: "Fäst",
+          heldBadge: "Väntar på kontroll", putBack: "Visa igen", putBackDone: "Synligt igen",
         },
         feed: {
           greetMorning: "God morgon. Du är älskad. Ha en fin dag. 💛",
@@ -20204,6 +20213,7 @@
           reportPost: "举报帖子",
           postingDisabled: "发帖已停用 — 你的访问权限已被撤销",
           pinnedBadge: "已置顶",
+          heldBadge: "等待检查", putBack: "重新显示", putBackDone: "已重新显示",
         },
         feed: {
           greetMorning: "早上好。你是被爱着的。祝你有美好的一天。💛",

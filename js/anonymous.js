@@ -3137,6 +3137,7 @@ function _postIsUnseen(p, tab) {
   const seen = lastSeenMs[tab];
   const mine = profile.monika;
   if (p.isSystem || p.isAnnouncement || p.deleted || p.isTopic) return false;
+  if (_heldFrom(p) && !num(p.commentCount, 0)) return false; // not on the board for this person
   // Unread replies count on any post, your own included — that's how you
   // hear that somebody answered you.
   if (threadSeen[p.id]) {
@@ -5429,7 +5430,7 @@ async function openThread(postId) {
       // decrement that never landed) can't leave the post pulsing forever.
       markThreadSeen(postId, Math.max(snap.docs.length, num(post.commentCount, 0)));
       const comments = snap.docs.map(d => _maskAdmin({ id: d.id, ...d.data() }))
-        .filter(c => !c.name || (!blockedUsers.has(c.name) && !isBanned(c.name)));
+        .filter(c => !_heldFrom(c) && (!c.name || (!blockedUsers.has(c.name) && !isBanned(c.name))));
       _threadDocs = { post: localPosts.find(p => p.id === postId) || post, comments };
       const el = document.getElementById('thread-comments-list');
       // Measure before the innerHTML swap — afterwards the old scroll position
@@ -5545,7 +5546,48 @@ function authorLabel(item) {
   return `[${esc(item ? item.name : '')}]`;
 }
 
+// ── Waiting for a check ──────────────────────────────────────────
+// A post or reply the server has hidden until the admin looks at it
+// (hiddenForReview, functions/report-hide.js; only the server and the admin
+// can set or clear it). The admin and its author still see it, with a neutral
+// "Waiting for a check": the author is never told why. Everyone else sees that
+// line instead of the post, and only while it has replies, so nothing written
+// under it (the crisis bear's help card above all) is ever out of reach. A
+// hidden reply simply isn't drawn for them.
+function _heldFrom(p) {
+  return !!(p && p.hiddenForReview && !p.deleted && !profile.isAdmin && !(p.name && p.name === profile.monika));
+}
+function _heldBadge(p, commentId) {
+  if (!p || !p.hiddenForReview) return '';
+  const back = profile.isAdmin
+    ? ` <button type="button" class="sugg-btn sugg-yes" data-putback="${esc(commentId || '')}">${esc(_wt('anon.modbtn.putBack'))}</button>` : '';
+  return `<div class="held-badge">⏸️ ${esc(_wt('anon.modbtn.heldBadge'))}${back}</div>`;
+}
+// Admin: it's fine, show it again. reviewedAt stops reports hiding it twice.
+async function putBack(postId, commentId) {
+  if (!db || !profile.isAdmin || !postId) return;
+  const FV = firebase.firestore.FieldValue;
+  const post = db.collection(BB_BRAND.collections.posts).doc(postId);
+  try {
+    await _adminSession();
+    await (commentId ? post.collection('comments').doc(commentId) : post)
+      .update({ hiddenForReview: FV.delete(), hiddenAt: FV.delete(), reviewedAt: FV.serverTimestamp() });
+    showHint(_wt('anon.modbtn.putBackDone'));
+    if (!commentId && commentTargetId === postId) document.querySelector('#thread-original-post .held-badge')?.remove();
+  } catch (e) {
+    console.error('[Admin] put back failed', e);
+    showHint(_wt(_adminFailKey(e)));
+  }
+}
+document.addEventListener('click', e => {
+  const b = e.target.closest && e.target.closest('[data-putback]');
+  if (!b) return;
+  const card = b.closest('.post-card');
+  putBack(card ? card.dataset.pid : commentTargetId, b.dataset.putback);
+});
+
 function renderThreadHeader(p) {
+  if (_heldFrom(p)) return `<div class="thread-orig-post">${_heldBadge(p)}</div>`;
   // Live and retired daily topics both render under their member-style author
   // (see topicAuthor) with the topic label demoted to a sub-line, so opening a
   // topic thread looks like opening any other member's thread.
@@ -5574,6 +5616,7 @@ function renderThreadHeader(p) {
   const stableNum  = num(p.stable, 0);
   const showStable = stableNum > 0;
   return `<div class="thread-orig-post">
+    ${_heldBadge(p)}
     <div class="post-header">
       <div class="post-avatar">
         <div class="post-av-circle" style="background:${_avBg(g1, g2)};color:${_avInk(g1, g2)};">${esc(av)}</div>
@@ -5646,6 +5689,7 @@ function renderComment(c) {
   const muteBtn = !isMine && !isBot
     ? `<button class="icon-btn" data-cmute title="${esc(_wt('anon.modbtn.muteUser'))}">🚫</button>` : '';
   return `<div class="comment-card" data-cid="${esc(c.id)}" data-author="${esc(c.name)}">
+    ${_heldBadge(c, c.id)}
     ${isMine ? '' : '<span class="swipe-cue">↩️</span>'}
     <div class="comment-header">
       <div class="post-av-circle" style="width:28px;height:28px;font-size:0.6875rem;flex-shrink:0;background:${_avBg(g1, g2)};color:${_avInk(g1, g2)};">${esc(av)}</div>
@@ -5730,7 +5774,7 @@ function _threadPeople() {
     out.push({ ref, name: d.name, initials: d.initials || initials(d.name), grad1: d.grad1, grad2: d.grad2 });
   };
   const p = _threadDocs.post;
-  if (p && !p.isTopic && !p.isAnnouncement && !p.isSystem) add('post', p);
+  if (p && !p.isTopic && !p.isAnnouncement && !p.isSystem && !_heldFrom(p)) add('post', p);
   _threadDocs.comments.forEach(c => add(c.id, c));
   return out;
 }
@@ -6077,6 +6121,8 @@ function renderPosts(posts) {
   // snapshot, which may hold several topic docs. Deduping here — the single choke
   // point every render funnels through — makes duplicate topic cards impossible.
   posts = dedupeTopics(posts);
+  // Waiting for a check: only a post with replies keeps its place (see _heldFrom).
+  posts = posts.filter(p => !_heldFrom(p) || num(p.commentCount, 0) > 0);
   // Pinned posts this person has put away with their ✕, until a new comment.
   const pinHidden = _pinHiddenMap();
   _prunePinHidden(posts, pinHidden);
@@ -6420,6 +6466,10 @@ function renderPost(p) {
   if (p.deleted) {
     return `<div class="post-card"><div class="post-deleted">🛡️ ${esc(_wt('anon.feed.postDeleted'))}</div></div>`;
   }
+  // No data-pid: nothing to save, like or report on this card, only its replies.
+  if (_heldFrom(p)) {
+    return `<div class="post-card">${_heldBadge(p)}<div class="post-actions">${commentBtnHtml(p, num(p.commentCount, 0))}</div></div>`;
+  }
   const liked        = likedPosts.has(p.id);
   const likes        = num(p.likes, 0);
   const commentCount = num(p.commentCount, 0);
@@ -6447,7 +6497,7 @@ function renderPost(p) {
   const annBadge     = p.tab === 'announcements' && !p.pinned
     ? `<div class="pinned-badge">📢 ${esc(_wt('anon.tips.announcements'))}</div>` : '';
   return `<div class="post-card${p.pinned ? ' post-pinned' : ''}" data-pid="${esc(p.id)}">
-    ${pinnedBadge}${annBadge}
+    ${pinnedBadge}${annBadge}${_heldBadge(p)}
     <div class="post-header">
       <div class="post-avatar">
         <div class="post-av-circle" style="background:${_avBg(g1, g2)};color:${_avInk(g1, g2)};">${esc(av)}</div>
@@ -7454,7 +7504,13 @@ function openStableSettings() {
 // is a stamp, not an account id, and the server removes it as the report lands.
 async function _stampReport(doc) {
   const by = await _ownerStamp('bbAnonReports');
-  return by ? { ...doc, by } : doc;
+  if (!by) return doc;
+  // An ordinary report also says which board profile it's from, so one person
+  // counts once towards hiding a post (functions/report-hide.js checks it).
+  // The server removes both as the report lands.
+  const email = (_bbUser && _bbUser.email) || BB.storage.get('Anon_email') || '';
+  const profileId = doc.type === 'report' && email ? _cachedProfileId(String(email).toLowerCase().trim()) : null;
+  return profileId ? { ...doc, by, profile: profileId } : { ...doc, by };
 }
 
 // A report or SOS flag. It is written to bbAnonReports, which only the server

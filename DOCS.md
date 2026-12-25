@@ -1100,6 +1100,21 @@ add one anywhere, suggestions included.
   stored; how many get an email of their own is decided by
   `functions/report-mail.js` (sign-in codes share the same email allowance),
   and a summary email says when some are waiting.
+- **Several reports hide a post until the admin looks** (v482,
+  `functions/report-hide.js`, called by `onAnonReportCreated`). `HIDE_AFTER`
+  different people with a proved email address; SOS flags and blocks never
+  count, and admin, bear, topic, pinned and announcement posts are never
+  hidden. The team is emailed first: if that fails, nothing is hidden. The
+  post or reply gets `hiddenForReview`, `hiddenAt` and `reported`; the rules
+  refuse the first two, and `reviewedAt`, from members. The app (`_heldFrom`,
+  `_heldBadge`, `putBack` in `js/anonymous.js`) shows its author and the admin
+  the post with "Waiting for a check"; other members see only that line, and
+  only while the post has replies, so replies and the crisis bear's help card
+  stay in reach. Put back clears it and sets `reviewedAt`, after which reports
+  can't hide it again. Who has reported is kept as hashes in
+  `bbAnonReportTally` (server only, 7 days). Off: `HIDE_AFTER = 0`.
+  Tests: `scripts/test-report-hide.js`, `scripts/test-anon-held.mjs`, and the
+  rules suite.
 - **Bans.** A zero-tolerance breach means a permanent ban, anything else a
   temporary one: the ban sheet offers **Ban for 7 days** (`until` on the
   document) and **Ban permanently** (no `until`). `bbAnonBanned/{lower-case
