@@ -137,7 +137,8 @@ service cloud.firestore {
     // What a member writes is a plain post or reply: the marks the apps draw
     // differently are set by Cloud Functions or on the device, never sent.
     function memberDocOk() {
-      return !incoming().keys().hasAny(['isBot', 'botKind', 'forName', 'isAnnouncement', 'isSuggestion', 'isFooter'])
+      return !incoming().keys().hasAny(['isBot', 'botKind', 'forName', 'isAnnouncement', 'isSuggestion', 'isFooter',
+                                       'hiddenForReview', 'hiddenAt', 'reviewedAt'])   // functions/report-hide.js
         && incoming().get('isSystem', false) == false
         && incoming().get('isTopic', false) == false
         && incoming().get('wasTopic', false) == false
@@ -179,6 +180,8 @@ service cloud.firestore {
     match /verifyRateLimit/{docId} { allow read, write: if false; }
     match /betaSignups/{docId}     { allow read, write: if false; }
     match /bbAnonLinks/{uid}       { allow read, write: if false; }
+    // Who has reported a post, as hashes (functions/report-hide.js).
+    match /bbAnonReportTally/{id}  { allow read, write: if false; }
     // Who wrote each admin-label post (adminAnonPost; functions/privacy.js).
     match /bbAnonAdminAuthored/{id} { allow read, write: if false; }
     // Universal ID ↔ Bipolar Bear account join (uidSignIn / uidLink).
@@ -251,6 +254,7 @@ service cloud.firestore {
         return resource.data.get('timestamp', null) is timestamp
           && resource.data.timestamp < request.time - duration.value(6, 'd')
           && resource.data.get('reported', false) != true
+          && resource.data.get('hiddenForReview', false) != true
           && resource.data.get('pinned', false) != true
           && !isTopicDoc()
           && (!(resource.data.get('lastActivity', null) is timestamp)
@@ -346,7 +350,7 @@ service cloud.firestore {
         && incoming().get('timestamp', null) == request.time
         && incoming().keys().size() <= 20
         && shortText('postText') && shortText('postName') && shortText('targetName')
-        && shortText('reason') && shortText('reportedBy')
+        && shortText('reason') && shortText('reportedBy') && shortText('profile')
         && (!('by' in incoming()) || incoming().by == ownerStamp('bbAnonReports'));
     }
 

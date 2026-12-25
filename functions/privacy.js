@@ -36,6 +36,7 @@ const functionsV1 = require('firebase-functions/v1');
 const admin = require('firebase-admin');
 const crypto = require('crypto');
 
+const { TALLY, TALLY_DAYS } = require('./report-hide');
 const { FieldValue: FV, Timestamp: TS, FieldPath } = require('firebase-admin/firestore');
 
 const db = admin.firestore();
@@ -54,6 +55,7 @@ const RETENTION = {
   postDays: 7,                 // board posts with no activity (the board says so)
   reportedPostDays: 90,        // a reported post is kept for moderation, then goes
   reportDays: 90,              // bbAnonReports
+  reportTallyDays: TALLY_DAYS, // bbAnonReportTally: who has reported a post, as hashes
   reviewedSuggestionDays: 90,  // published or refused announcement suggestions
   translationDays: 7,          // bbAnonTranslations cache (posts only live a week)
   verifyMinutes: 30,           // anonVerify: a code is dead after 10 minutes; a verified one
@@ -462,7 +464,7 @@ async function sweepPosts(apply) {
     const d = doc.data();
     if (d.pinned || d.isTopic || d.tab === 'announcements') return;
     const age = now - millis(d.timestamp);
-    if (d.reported) { if (age > RETENTION.reportedPostDays * DAY) refs.push(doc.ref); return; }
+    if (d.reported || d.hiddenForReview) { if (age > RETENTION.reportedPostDays * DAY) refs.push(doc.ref); return; }
     if (millis(d.lastActivity) >= cutoff.toMillis()) return;
     refs.push(doc.ref);
   });
@@ -484,7 +486,7 @@ async function sweepAnnouncementReplies(apply) {
     const old = await ann.ref.collection('comments').where('timestamp', '<', cutoff).get();
     const refs = old.docs.filter((c) => {
       const d = c.data();
-      return !d.reported || now - millis(d.timestamp) > RETENTION.reportedPostDays * DAY;
+      return !(d.reported || d.hiddenForReview) || now - millis(d.timestamp) > RETENTION.reportedPostDays * DAY;
     }).map((c) => c.ref);
     if (!refs.length) continue;
     n += refs.length;
@@ -590,6 +592,7 @@ async function runPrivacySweep({ apply = true, secret } = {}) {
   }
   r.translations = await sweepByTime('bbAnonTranslations', 'updatedAt', RETENTION.translationDays * DAY, apply);
   r.reports = await sweepByTime('bbAnonReports', 'timestamp', RETENTION.reportDays * DAY, apply);
+  r.reportTally = await sweepByTime(TALLY, 'at', RETENTION.reportTallyDays * DAY, apply);
   r.suggestions = await sweepByTime('bbAnonAnnSuggestions', 'timestamp', RETENTION.reviewedSuggestionDays * DAY,
     apply, { filter: (d) => d.status === 'approved' || d.status === 'rejected' });
   r.feedback = await sweepByTime('feedback', 'ts', RETENTION.feedbackDays * DAY, apply, { asNumber: true });

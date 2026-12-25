@@ -41,11 +41,13 @@ console.log('Server: onAnonReportCreated');
   const sent = [];
   class Resend { constructor() { this.emails = { send: async m => { sent.push(m); return { error: null }; } }; } }
   const exportsObj = {};
-  new Function('exports', 'onDocumentCreated', 'REGION', 'RESEND_API_KEY', 'Resend', 'FROM_ADDRESS', 'FEEDBACK_TO', 'db', 'decideReportMail', 'admin', body)(
+  new Function('exports', 'onDocumentCreated', 'REGION', 'RESEND_API_KEY', 'Resend', 'FROM_ADDRESS', 'FEEDBACK_TO', 'db', 'decideReportMail', 'admin', 'hideAfterReports', body)(
     exportsObj, (_opts, fn) => fn, 'europe-west1', { value: () => 'k' }, Resend, 'from@x', 'bipolar@unisim.co.uk',
     // The email allowance (functions/report-mail.js) has its own test; here every report is within it.
     { collection: () => ({ doc: () => ({}) }), runTransaction: fn => fn({ get: async () => ({ exists: false }), set() {} }) },
-    () => ({ action: 'email', state: { waiting: 0 } }), {});
+    () => ({ action: 'email', state: { waiting: 0 } }), { firestore: { FieldValue: {} } },
+    // Hiding after several reports has its own test (scripts/test-report-hide.js).
+    async () => false);
   const run = (doc, id) => exportsObj.onAnonReportCreated({ data: { data: () => doc }, params: { reportId: id } });
   await run({ type: 'block', reason: 'Blocked by a member', targetName: 'Bob', postName: 'Bob', postText: 'nasty words', postId: 'p1', commentId: 'c9', kind: 'comment' }, 'r1');
   const m = sent.pop();

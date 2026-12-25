@@ -428,14 +428,53 @@ for (const mode of ['legacy', 'strict', 'adminStrict']) {
           'bbAnonPosts/recent': postDoc({ uid: 'owner', timestamp: TS.fromMillis(Date.now() - 2 * DAY) }),
           'bbAnonPosts/pinnedOld': postDoc({ uid: 'owner', timestamp: old, pinned: true }),
           'bbAnonPosts/reportedOld': postDoc({ uid: 'owner', timestamp: old, reported: true }),
+          'bbAnonPosts/hiddenOld': postDoc({ uid: 'owner', timestamp: old, hiddenForReview: true }),
           'bbAnonPosts/activeOld': postDoc({ uid: 'owner', timestamp: old, lastActivity: TS.now() }),
           'bbAnonPosts/old': postDoc({ uid: 'owner', timestamp: old }),
         });
         const db = who.anon('sweeper');
-        for (const id of ['recent', 'pinnedOld', 'reportedOld', 'activeOld']) {
+        for (const id of ['recent', 'pinnedOld', 'reportedOld', 'hiddenOld', 'activeOld']) {
           await assertFails(db.doc(`bbAnonPosts/${id}`).delete());
         }
         await assertSucceeds(db.doc('bbAnonPosts/old').delete());
+      });
+
+      it('only the admin can put back a hidden post or reply; everything else on it works as before', async () => {
+        const held = { hiddenForReview: true, hiddenAt: TS.now(), reported: true };
+        const path = 'bbAnonPosts/held', reply = 'bbAnonPosts/held/comments/c1';
+        await seed(env, {
+          [path]: postDoc({ owner: ownerStamp('author', path), ...held }),
+          [reply]: commentDoc({ owner: ownerStamp('author', reply), ...held }),
+          'bbAnonPosts/plain': postDoc({ owner: ownerStamp('author', 'bbAnonPosts/plain') }),
+          'bbAnonReportTally/held': { people: [] },
+        });
+        for (const db of [who.guest(), who.anon('a1'), who.anon('author')]) {
+          for (const p of [path, reply]) {
+            await assertFails(db.doc(p).update({ hiddenForReview: FV.delete() }));
+            await assertFails(db.doc(p).update({ hiddenForReview: false }));
+            await assertFails(db.doc(p).update({ reviewedAt: FV.serverTimestamp() }));
+          }
+          await assertFails(db.doc('bbAnonPosts/plain').update({ hiddenForReview: true }));
+          await assertFails(db.doc('bbAnonPosts/plain').update({ hiddenForReview: true, reported: true }));
+          await assertFails(db.doc('bbAnonReportTally/held').get());
+          await assertFails(db.doc('bbAnonReportTally/held').set({ people: [] }));
+        }
+        // Older apps don't know the field: what they send still works.
+        await assertSucceeds(who.anon('a1').doc(path).update({ likes: FV.increment(1) }));
+        await assertSucceeds(who.anon('author').doc(path).update({ name: 'NewName' }));
+        const mine = who.anon('a1').collection(path + '/comments').doc();
+        await assertSucceeds(mine.set(commentDoc({ owner: ownerStamp('a1', mine.path), timestamp: FV.serverTimestamp() })));
+        const back = { hiddenForReview: FV.delete(), hiddenAt: FV.delete(), reviewedAt: FV.serverTimestamp() };
+        await assertSucceeds(who.admin().doc(path).update(back));
+        await assertSucceeds(who.admin().doc(reply).update(back));
+        await assertSucceeds(who.anon('author').doc(reply).delete());
+      });
+
+      it('a report may name its board profile, as text', async () => {
+        const add = (over) => who.anon('a1').collection('bbAnonReports').add({ type: 'report', postId: 'p', timestamp: FV.serverTimestamp(), ...over });
+        await assertSucceeds(add({}));
+        await assertSucceeds(add({ profile: profileId('a@test') }));
+        await assertFails(add({ profile: { a: 1 } }));
       });
 
       it('daily topics are the server\'s: members and guests can\'t write, change or remove one', async () => {
@@ -466,7 +505,8 @@ for (const mode of ['legacy', 'strict', 'adminStrict']) {
         await assertSucceeds(add({ isSystem: false }));
         for (const over of [{ isBot: true }, { isBot: false }, { botKind: 'crisis' }, { forName: 'x' }, { isSystem: true },
           { isSystem: 1 }, { isTopic: true }, { isTopic: 1 }, { wasTopic: true }, { isAnnouncement: true },
-          { isSuggestion: true }, { isFooter: true }, { name: BEAR }, { name: BEAR.toUpperCase() }]) {
+          { isSuggestion: true }, { isFooter: true }, { hiddenForReview: true }, { hiddenForReview: false },
+          { hiddenAt: TS.now() }, { reviewedAt: TS.now() }, { name: BEAR }, { name: BEAR.toUpperCase() }]) {
           await assertFails(add(over));
         }
         const mine = db.collection('bbAnonPosts').doc();
@@ -524,7 +564,8 @@ for (const mode of ['legacy', 'strict', 'adminStrict']) {
           return r.set(commentDoc({ owner: ownerStamp('a1', r.path), timestamp: FV.serverTimestamp(), ...over })); };
         await assertSucceeds(add({}));
         for (const over of [{ isBot: true }, { isBot: 'yes' }, { isBot: false }, { botKind: 'crisis' }, { forName: 'Sam' },
-          { isSystem: true }, { name: BEAR }, { name: 'friendly neighborhood bear' }]) await assertFails(add(over));
+          { isSystem: true }, { hiddenForReview: true }, { hiddenAt: TS.now() }, { reviewedAt: TS.now() },
+          { name: BEAR }, { name: 'friendly neighborhood bear' }]) await assertFails(add(over));
         await assertFails(add({}, 'crisisbot_abc'));
         await assertFails(db.doc('bbAnonPosts/p1/comments/crisisbot_1').delete());
         await assertFails(db.doc('bbAnonPosts/p1/comments/crisisbot_1').update({ name: 'X' }));

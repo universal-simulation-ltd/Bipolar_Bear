@@ -9,6 +9,7 @@ const { Resend }               = require('resend');
 const { GoogleAuth }           = require('google-auth-library');
 const { BOT_NAME, looksLikeCrisis, crisisReplyText, alertDue } = require('./crisis-bot');
 const { decideReportMail } = require('./report-mail');
+const { hideAfterReports } = require('./report-hide');
 const { rotateDailyTopic } = require('./daily-topic');
 
 admin.initializeApp();
@@ -986,6 +987,31 @@ exports.onAnonSuggestionCreated = onDocumentCreated(
 const REPORT_REASONS = ['Unkind or rude', 'Misinformation', 'Spam', 'Other'];
 const BOARD_ID_RE = /^[A-Za-z0-9_-]{1,80}$/;
 
+/** Tell the team something is about to be hidden. True once the email has gone. */
+async function sendHiddenEmail({ what, postId, comment, link, crisis }) {
+  const resend = new Resend(RESEND_API_KEY.value());
+  const mail = {
+    from:    FROM_ADDRESS,
+    to:      FEEDBACK_TO,
+    subject: `[Bipolar Anonymous] ${crisis ? '🆘 Possible crisis in a hidden' : '⏸️ Hidden until you check it:'} ${what} (post ${postId})`,
+    text:    (crisis ? `Please look now: something in it may be from someone in crisis.\n\n` : '')
+           + `Three members reported this ${what}, so it is hidden from the board until you check it. `
+           + `Its author sees "Waiting for a check" and nothing about reports.\n\n`
+           + `Open it signed in as the admin, then choose Put back, or delete it.\n\n`
+           + `Post: ${postId}\n`
+           + (comment ? `Comment: ${comment}\n` : '')
+           + `Moderate: ${link}\n`,
+  };
+  for (let attempt = 0; attempt < 2; attempt++) {
+    try {
+      const { error } = await resend.emails.send(mail);
+      if (!error) return true;
+      console.error('[onAnonReportCreated] Resend error (hidden):', JSON.stringify(error));
+    } catch (e) { console.error('[onAnonReportCreated] Resend error (hidden):', e && e.message); }
+  }
+  return false;
+}
+
 exports.onAnonReportCreated = onDocumentCreated(
   { document: 'bbAnonReports/{reportId}', region: REGION, secrets: [RESEND_API_KEY] },
   async (event) => {
@@ -1003,8 +1029,18 @@ exports.onAnonReportCreated = onDocumentCreated(
       ? `https://bipolaranonymous.app/anonymous.html?post=${encodeURIComponent(postId)}`
       : '';
 
+    // Reported by several people: hidden until the admin looks (report-hide.js).
+    // That email is outside the allowance below: nothing is hidden without it.
+    const hidden = !isSos && !isBlock && await hideAfterReports({
+      db,
+      FieldValue: admin.firestore.FieldValue,
+      sendMail: ({ crisis }) => sendHiddenEmail({ what, postId, comment, link, crisis }),
+    }, { postId, commentId: comment, by: r.by, profile: r.profile })
+      .catch((e) => { console.error('[onAnonReportCreated] hiding failed', e); return false; });
+
     // Its own email, a summary that some are waiting, or neither (stored only).
-    // `by` has done its job once this is decided, so it isn't kept.
+    // `by` and `profile` have done their job once this is decided, so they
+    // aren't kept.
     const person = /^[0-9a-f]{64}$/.test(String(r.by || '')) ? String(r.by) : 'older';
     const limitRef = db.collection('bbAnonMailLimits').doc('reports');
     const { action, waiting } = await db.runTransaction(async (tx) => {
@@ -1014,7 +1050,14 @@ exports.onAnonReportCreated = onDocumentCreated(
       tx.set(limitRef, d.state);
       return { action: d.action, waiting: d.state.waiting };
     });
-    if ('by' in r) await event.data.ref.update({ by: admin.firestore.FieldValue.delete() }).catch(() => {});
+    if ('by' in r || 'profile' in r) {
+      const drop = admin.firestore.FieldValue.delete();
+      await event.data.ref.update({ by: drop, profile: drop }).catch(() => {});
+    }
+    if (hidden) {
+      console.log(`[onAnonReportCreated] hidden until checked (${event.params.reportId})`);
+      return;
+    }
     if (action === 'none') {
       console.log(`[onAnonReportCreated] stored, no email (${event.params.reportId})`);
       return;
