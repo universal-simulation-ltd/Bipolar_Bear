@@ -2327,7 +2327,11 @@
 //      anonymous.html, fab.js, js/journal.js, js/survival-kit.js,
 //      js/anonymous.js, js/shared/crisis.js, js/shared/safety-plan.js,
 //      js/shared/i18n.js.
-const CACHE_NAME = 'bipolarbear-v480';
+// v481: the "update available" banner, the sleep sync messages and the daily
+//      budget line in all ten languages; the mood, energy and sleep sliders
+//      read out what they are set to. Touches js/shared/version-check.js,
+//      js/shared/i18n.js, js/journal.js, journal.html.
+const CACHE_NAME = 'bipolarbear-v481';
 
 /**
  * Files that should be available offline. Each entry is precached on `install`.

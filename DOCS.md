@@ -2199,6 +2199,11 @@ index, journal, survival kit, Bipolar Anonymous and privacy:
 `radio` pills with a roving tabindex: Tab lands on the centred pill, ← → ↑ ↓
 Home End move, Enter picks. Calendar days say "date: mood" and are buttons.
 
+**Sliders** (v481): the journal's mood, energy and sleep sliders carry a
+translated `aria-label` and an `aria-valuetext` that follows the thumb, so a
+screen reader says the meaning and not only the number. `scripts/test-update-banner.mjs`
+checks them, and the update banner (`js/shared/version-check.js`), in every language.
+
 **Checking**: the Playwright audit used for this pass walks every visible text
 node (scrolling every scroller) and composites the colour down the real paint
 stack; with the accessibility snapshot it counts unnamed controls. Re-run it

@@ -706,7 +706,7 @@
     <div class="confirm-content" style="max-width:500px;">
       <h3 style="margin-bottom:4px;"><img src="images/moods/AI_Bear.png" style="max-width: 50px" ><br><span data-i18n="t143.fb.title">Personalised Feedback</span></h3>
       <p style="color:var(--text-muted-ink);font-size:0.8em;margin-bottom:8px;" data-i18n="t143.fb.sub">Based on your journal data only — not medical advice.</p>
-      <div id="feedbackRanges" class="fb-ranges" role="group" aria-label="Time range" data-i18n-title="journal.lifeChart.rangeLabel"></div>
+      <div id="feedbackRanges" class="fb-ranges" role="group" aria-label="Time range" data-i18n-aria-label="journal.lifeChart.rangeLabel"></div>
       <div id="feedbackBody" style="max-height:62vh;overflow-y:auto;"></div>
       <p onclick="const b=document.getElementById('rInfoBox');const open=b.style.display!=='none';b.style.display=open?'none':'block';document.getElementById('rInfoChevron').textContent=open?'▼':'▲';if(!open)this.scrollIntoView({behavior:'smooth',block:'start'});" style="color:var(--text-muted-ink);font-size:0.8em;margin-top:12px;margin-bottom:0;cursor:pointer;display:flex;align-items:center;gap:6px;-webkit-tap-highlight-color:transparent;">
         <span>ℹ️</span>
@@ -1366,7 +1366,7 @@
              when the entry uses the spectrum (see openEditModal / saveEditedEntry). -->
         <div id="editEntryMoodSpectrumWrap" style="display:none; margin-top:6px;">
           <input type="range" id="editEntryMoodNum" min="0" max="10" step="1" value="5"
-                 oninput="_onEditSpectrumInput(this.value)" style="width:100%;">
+                 oninput="_onEditSpectrumInput(this.value)" aria-label="Mood on a 0 to 10 spectrum" data-i18n-aria-label="t143.j.ariaMood" style="width:100%;">
           <div id="editEntryMoodNumLabel" style="text-align:center; font-weight:600; color:#495057; font-size:0.9em; margin-top:4px;">5 · Stable</div>
         </div>
       </div>
@@ -1632,7 +1632,7 @@
               </div>
               <span style="color:var(--text-muted-ink);font-size:1em;line-height:1;">▸</span>
             </summary>
-            <select id="appearanceSelect" aria-label="Appearance" onchange="window.BB&&BB.theme&&BB.theme.set(this.value);_syncAppearanceCurrent()" style="width:100%;margin-top:12px;padding:9px 10px;border:2px solid #e9ecef;border-radius:10px;font-size:0.85em;font-family:inherit;color:#495057;background:white;cursor:pointer;">
+            <select id="appearanceSelect" aria-label="Appearance" data-i18n-aria-label="anon.ux.theme" onchange="window.BB&&BB.theme&&BB.theme.set(this.value);_syncAppearanceCurrent()" style="width:100%;margin-top:12px;padding:9px 10px;border:2px solid #e9ecef;border-radius:10px;font-size:0.85em;font-family:inherit;color:#495057;background:white;cursor:pointer;">
               <option value="auto" data-i18n="anon.ux.themeAuto">Automatic (follows your phone)</option>
               <option value="light" data-i18n="anon.ux.themeLight">Light</option>
               <option value="dark" data-i18n="anon.ux.themeDark">Dark</option>

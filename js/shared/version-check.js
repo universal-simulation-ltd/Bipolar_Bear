@@ -47,6 +47,26 @@
     },
   };
 
+  // The banner's words, in the app's ten languages. Kept here rather than in
+  // i18n.js so an old cached i18n.js can't leave the banner without them.
+  var WORDS = {
+    en: { store: 'Update available. Tap to open the store.', stores: 'Update available. Please update in your app store.', web: 'New version available. Tap to refresh.', dismiss: 'Dismiss' },
+    es: { store: 'Hay una actualización. Toca para abrir la tienda.', stores: 'Hay una actualización. Actualiza la app en tu tienda.', web: 'Hay una versión nueva. Toca para recargar.', dismiss: 'Descartar' },
+    fr: { store: 'Mise à jour disponible. Touche pour ouvrir la boutique.', stores: 'Mise à jour disponible. Mets l’app à jour dans ta boutique.', web: 'Nouvelle version disponible. Touche pour actualiser.', dismiss: 'Ignorer' },
+    de: { store: 'Update verfügbar. Tippe, um den Store zu öffnen.', stores: 'Update verfügbar. Bitte aktualisiere die App in deinem Store.', web: 'Neue Version verfügbar. Tippe zum Aktualisieren.', dismiss: 'Schließen' },
+    it: { store: 'Aggiornamento disponibile. Tocca per aprire lo store.', stores: 'Aggiornamento disponibile. Aggiorna l’app dal tuo store.', web: 'Nuova versione disponibile. Tocca per aggiornare.', dismiss: 'Chiudi' },
+    pt: { store: 'Atualização disponível. Toca para abrir a loja.', stores: 'Atualização disponível. Atualiza a app na tua loja.', web: 'Nova versão disponível. Toca para atualizar.', dismiss: 'Dispensar' },
+    nl: { store: 'Update beschikbaar. Tik om de store te openen.', stores: 'Update beschikbaar. Werk de app bij in je store.', web: 'Nieuwe versie beschikbaar. Tik om te vernieuwen.', dismiss: 'Sluiten' },
+    pl: { store: 'Dostępna aktualizacja. Dotknij, aby otworzyć sklep.', stores: 'Dostępna aktualizacja. Zaktualizuj aplikację w sklepie.', web: 'Dostępna nowa wersja. Dotknij, aby odświeżyć.', dismiss: 'Zamknij' },
+    sv: { store: 'Uppdatering finns. Tryck för att öppna butiken.', stores: 'Uppdatering finns. Uppdatera appen i din butik.', web: 'Ny version finns. Tryck för att ladda om.', dismiss: 'Stäng' },
+    zh: { store: '有可用更新。点按即可打开应用商店。', stores: '有可用更新。请在应用商店中更新。', web: '有新版本。点按即可刷新。', dismiss: '关闭' },
+  };
+  function _words() {
+    var lang = 'en';
+    try { lang = (window.BB && BB.i18n && BB.i18n.getLang && BB.i18n.getLang()) || 'en'; } catch (_) {}
+    return WORDS[lang] || WORDS.en;
+  }
+
   /**
    * Numeric dotted-version comparison. "1.5" > "1.4", "1.4.1" > "1.4".
    * @returns {boolean} true iff remote is strictly newer than local
@@ -109,11 +129,8 @@
     var native   = window.BB && window.BB.platform && window.BB.platform.isNative();
     var storeUrl = native ? _storeUrl() : null;
 
-    var msg = native
-      ? (storeUrl
-          ? 'Update available — tap to open the store'
-          : 'Update available — please update via your app store')
-      : 'New version available — tap to refresh';
+    var words = _words();
+    var msg = native ? (storeUrl ? words.store : words.stores) : words.web;
 
     // Inject the slide-in keyframes once per page.
     if (!document.getElementById('bbUpdateBannerStyle')) {
@@ -150,7 +167,7 @@
 
     var dismiss = document.createElement('button');
     dismiss.textContent = '×';
-    dismiss.setAttribute('aria-label', 'Dismiss update notification');
+    dismiss.setAttribute('aria-label', words.dismiss);
     Object.assign(dismiss.style, {
       position:        'absolute',
       top:             'calc(env(safe-area-inset-top, 0px) + 8px)',

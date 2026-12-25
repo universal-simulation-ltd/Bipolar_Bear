@@ -5,6 +5,8 @@
 > that stretch.
 
 ## Next — after v1.40 (build 45)
+- 🌍 **More of the app in your language.** The "update available" banner, the messages when sleep can't be read from your phone's health app, and the daily budget line in the journal were always in English. They now follow the app's language. (`CACHE_NAME` v481)
+- ♿ **The journal's sliders say what they're set to.** With VoiceOver or TalkBack, the mood, energy and sleep sliders now read out their meaning as well as the number, for example "8, More than usual", and the step-by-step sliders are named in your language. (`CACHE_NAME` v481)
 - 🆘 **UK crisis lines: the last gaps.** NHS 111 now says **Call 111 and select the mental health option**, the NHS's own wording, instead of "option 2". The card shown after several low days has all three UK lines (it had two), and the bear's reply on Bipolar Anonymous no longer lists NHS 111 twice. The description of the **Depressed** mood, in the journal and the Survival Kit, gives the crisis lines for the country you're in instead of Samaritans only. Two wiki articles for the UK name all three lines. In every language. (`CACHE_NAME` v480)
 - 🖼️ **The website pictures are all back.** Three of the Bipolar Bear pictures on both welcome pages were missing. All the pictures are now much smaller files too. (`CACHE_NAME` v479)
 - 🆘 **UK crisis lines, all of them.** On a UK phone, the journal's **You matter** card and the Survival Kit's help box now show Samaritans, Shout (text SHOUT to 85258) and NHS 111, option 2. Before, the card had Samaritans only and the Survival Kit left out Shout. (`CACHE_NAME` v478)

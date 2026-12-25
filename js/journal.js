@@ -5888,7 +5888,10 @@ function _tt(k, vars, fallback) {
     let _fmEnergySuggestion = null; // auto-suggested energy level from health data
     let _fmSleepImported    = null; // imported sleep hours from health data
     let _fmSleepSuggestion  = null; // suggested sleep value shown as pre-fill
-    let _fmSleepError       = null; // error message if sleep import failed
+    let _fmSleepError       = null; // 'fail' | 'nodata' if sleep import failed
+    function _fmSleepErrorText() {
+      return _fmSleepError === 'nodata' ? '🤷 ' + BB.t('journal.sync.noSleep') : '❌ ' + BB.t('journal.sync.failed');
+    }
     let _fmSleepAutoSyncDone = false; // prevents re-auto-import after undo
     let _fmExtraSelected    = new Set();
     let _sleepSuggestedVal  = null;
@@ -6416,6 +6419,7 @@ function _tt(k, vars, fallback) {
       if (emoji) emoji.textContent = m.emoji;
       if (val) { val.textContent = m.label; val.style.color = _readableInk(m.color); }
       if (label) label.textContent = m.band;
+      if (slider) slider.setAttribute('aria-valuetext', `${m.label}, ${m.band}`);
     }
 
     function _paintEnergySpectrum(v, moveSlider) {
@@ -6431,6 +6435,7 @@ function _tt(k, vars, fallback) {
       if (emoji) emoji.textContent = m.emoji;
       if (val) { val.textContent = String(v); val.style.color = _readableInk(m.color); }
       if (label) label.textContent = m.label;
+      if (slider) slider.setAttribute('aria-valuetext', `${v}, ${m.label}`);
     }
 
     /** Classic-form sleep slider drag → commit the hours. */
@@ -6483,6 +6488,7 @@ function _tt(k, vars, fallback) {
       if (valEl) { valEl.textContent = _fmtMoodNum(n); valEl.style.color = _readableInk(color); }
       if (labelEl) labelEl.textContent = _moodLabelOf(Number(n));
       if (slider) slider.style.setProperty('--msc-accent', color);
+      if (slider) slider.setAttribute('aria-valuetext', `${_fmtMoodNum(n)}, ${_moodLabelOf(Number(n))}`);
       if (ctrl) ctrl.style.setProperty('--msc-accent', color);
     }
 
@@ -6516,6 +6522,8 @@ function _tt(k, vars, fallback) {
     function _onEditSpectrumInput(v) {
       const el = document.getElementById('editEntryMoodNumLabel');
       if (el) el.textContent = `${_fmtMoodNum(v)} · ${_moodLabelOf(Number(v))}`;
+      const slider = document.getElementById('editEntryMoodNum');
+      if (slider) slider.setAttribute('aria-valuetext', `${_fmtMoodNum(v)}, ${_moodLabelOf(Number(v))}`);
     }
     window._onEditSpectrumInput = _onEditSpectrumInput;
 
@@ -6540,6 +6548,7 @@ function _tt(k, vars, fallback) {
       if (valEl) { valEl.textContent = _fmtMoodNum(n); valEl.style.color = _readableInk(color); }
       if (labelEl) labelEl.textContent = _moodLabelOf(n);
       if (slider) slider.style.setProperty('--msc-accent', color);
+      if (slider) slider.setAttribute('aria-valuetext', `${_fmtMoodNum(n)}, ${_moodLabelOf(Number(n))}`);
       if (ctrl) ctrl.style.setProperty('--msc-accent', color);
       if (btn) btn.style.background = _FM_BTN_FILLS[color] || color;
       if (typeof _fmApplyMoodTheme === 'function') _fmApplyMoodTheme(cat);
@@ -6577,6 +6586,7 @@ function _tt(k, vars, fallback) {
       if (valEl) { valEl.textContent = m.label; valEl.style.color = _readableInk(m.color); }
       if (labelEl) labelEl.textContent = m.band;
       if (slider) slider.style.setProperty('--msc-accent', m.color);
+      if (slider) slider.setAttribute('aria-valuetext', `${m.label}, ${m.band}`);
       if (ctrl) { ctrl.style.setProperty('--msc-accent', m.color); ctrl.classList.add('committed'); }
       if (btn) btn.style.background = m.color;
       if (typeof scheduleDraftSave === 'function') scheduleDraftSave();
@@ -6619,6 +6629,7 @@ function _tt(k, vars, fallback) {
       if (valEl) { valEl.textContent = String(n); valEl.style.color = _readableInk(m.color); }
       if (labelEl) labelEl.textContent = m.label;
       if (slider) slider.style.setProperty('--msc-accent', m.color);
+      if (slider) slider.setAttribute('aria-valuetext', `${n}, ${m.label}`);
       if (ctrl) { ctrl.style.setProperty('--msc-accent', m.color); ctrl.classList.add('committed'); }
       if (btn) btn.style.background = m.color;
       if (typeof scheduleDraftSave === 'function') scheduleDraftSave();
@@ -8331,7 +8342,7 @@ function _tt(k, vars, fallback) {
                     <div id="fmMscLabel" class="msc-label">${_moodLabelOf(_initN)}</div>
                   </div>
                 </div>
-                <input type="range" id="fmMscSlider" class="msc-slider" min="0" max="10" step="1" value="${_initN}" oninput="_fmOnSpectrumSlide(this.value)" aria-label="Mood on a 0 to 10 spectrum">
+                <input type="range" id="fmMscSlider" class="msc-slider" min="0" max="10" step="1" value="${_initN}" oninput="_fmOnSpectrumSlide(this.value)" aria-label="${_esc(BB.t('t143.j.ariaMood'))}" aria-valuetext="${_esc(`${_fmtMoodNum(_initN)}, ${_moodLabelOf(_initN)}`)}">
                 <div class="msc-scale"><span>0 · ${BB.t('mood.depressed')}</span><span>5 · ${BB.t('mood.stable')}</span><span>10 · ${BB.t('mood.manic')}</span></div>
               </div>
               <button id="fmSpectrumContinue" onclick="_fmSpectrumTap(document.getElementById('fmMscSlider').value)" style="width:100%;margin-top:2px;padding:12px;background:${_sCol};color:white;border:none;border-radius:14px;font-size:0.95em;font-weight:700;cursor:pointer;-webkit-tap-highlight-color:transparent;">${BB.t('common.continue')} →</button>`;
@@ -8426,7 +8437,7 @@ function _tt(k, vars, fallback) {
                     </div>
                   </div>
                   <input type="range" id="fmEnscSlider" class="msc-slider msc-energy" min="${_FM_ENERGY_FULL_MIN}" max="${_FM_ENERGY_FULL_MAX}" step="1" value="${_initE}"
-                    oninput="_fmOnEnergySlide(this.value)" aria-label="Energy on a 0 to 10 scale where 5 is normal">
+                    oninput="_fmOnEnergySlide(this.value)" aria-label="${_esc(BB.t('t143.j.ariaEnergy'))}" aria-valuetext="${_esc(`${_initE}, ${_m.label}`)}">
                   <div class="msc-scale"><span>0 · ${_fmEnergyMeta(0).label}</span><span>5 · ${_fmEnergyMeta(5).label}</span><span>10 · ${_fmEnergyMeta(10).label}</span></div>
                 </div>
                 <button id="fmEnergySpectrumContinue" onclick="_fmEnergySliderTap(document.getElementById('fmEnscSlider').value)" style="width:100%;margin-top:2px;padding:12px;background:${_m.color};color:white;border:none;border-radius:14px;font-size:0.95em;font-weight:700;cursor:pointer;-webkit-tap-highlight-color:transparent;">${BB.t('common.continue')} →</button>`;
@@ -8499,8 +8510,7 @@ function _tt(k, vars, fallback) {
           if (!_wheelMode()) {
             const _autoSyncSleep = BB.storage.get('HealthSyncEnabled') === '1';
             const _showSleepSyncBtn = _autoSyncSleep && (_fmSleepError || (_fmSleepAutoSyncDone && !_fmSleepImported && !_sleepHealthSynced));
-            const _syncText = _fmSleepError === 'fail' ? '❌ Sync failed — try again'
-              : _fmSleepError === 'nodata' ? '🤷 No sleep data found — try again'
+            const _syncText = _fmSleepError ? _fmSleepErrorText()
               : '📱 ' + _syncSourceLabel();
             const _syncBtn = _showSleepSyncBtn ? `<button onclick="importSleepFromHealth()" style="width:100%;padding:11px 16px;margin-bottom:14px;background:rgba(255,149,0,0.08);border:2px solid rgba(255,149,0,0.35);border-radius:12px;color:var(--brand-ink);font-weight:600;font-size:0.88em;cursor:pointer;-webkit-tap-highlight-color:transparent;">${_syncText}</button>` : '';
             const _syncedRange = (_sleepHealthSynced && !_fmSleepClear) ? _fmSleepRanges().find(r => r.val === _committedBucket) : null;
@@ -8531,7 +8541,7 @@ function _tt(k, vars, fallback) {
                     </div>
                   </div>
                   <input type="range" id="fmSlscSlider" class="msc-slider msc-sleep" min="${_FM_SLEEP_FULL_MIN}" max="${_FM_SLEEP_FULL_MAX}" step="1" value="${Math.round(_initH)}"
-                    oninput="_fmOnSleepSlide(this.value)" aria-label="Hours of sleep from ${_FM_SLEEP_FULL_MIN} or fewer to ${_FM_SLEEP_FULL_MAX} or more">
+                    oninput="_fmOnSleepSlide(this.value)" aria-label="${_esc(BB.t('t143.j.ariaSleep'))}" aria-valuetext="${_esc(`${_m.label}, ${_m.band}`)}">
                   <div class="msc-scale"><span>≤${_FM_SLEEP_FULL_MIN}h</span><span>8h</span><span>≥${_FM_SLEEP_FULL_MAX}h</span></div>
                 </div>
                 <button id="fmSleepSpectrumContinue" onclick="_fmSleepSliderTap(document.getElementById('fmSlscSlider').value)" style="width:100%;margin-top:2px;padding:12px;background:${_m.color};color:white;border:none;border-radius:14px;font-size:0.95em;font-weight:700;cursor:pointer;-webkit-tap-highlight-color:transparent;">${BB.t('common.continue')} →</button>`
@@ -8587,7 +8597,7 @@ function _tt(k, vars, fallback) {
               };
             }), _sqHint);
             const _retryLinkFull = (BB.storage.get('HealthSyncEnabled') === '1' && _fmSleepError)
-              ? `<p style="text-align:center;margin:0;"><button onclick="importSleepFromHealth()" style="background:none;border:none;color:var(--brand-ink);font-size:0.82em;font-weight:600;cursor:pointer;text-decoration:underline;text-underline-offset:2px;-webkit-tap-highlight-color:transparent;">${_fmSleepError === 'nodata' ? '🤷 No sleep data found — try again' : '❌ Sync failed — try again'}</button></p>` : '';
+              ? `<p style="text-align:center;margin:0;"><button onclick="importSleepFromHealth()" style="background:none;border:none;color:var(--brand-ink);font-size:0.82em;font-weight:600;cursor:pointer;text-decoration:underline;text-underline-offset:2px;-webkit-tap-highlight-color:transparent;">${_fmSleepErrorText()}</button></p>` : '';
             return _fmHeroHtml() + _retryLinkFull + _fullSleepWheel;
           }
           const _sleepWheel = _fmWheelHtml(_fmSleepRanges().map(r => {
@@ -8609,7 +8619,7 @@ function _tt(k, vars, fallback) {
           }), _sqHint);
           // Small retry link when the auto-import errored (sync on, nothing pulled in)
           const _retryLink = (BB.storage.get('HealthSyncEnabled') === '1' && _fmSleepError)
-            ? `<p style="text-align:center;margin:0;"><button onclick="importSleepFromHealth()" style="background:none;border:none;color:var(--brand-ink);font-size:0.82em;font-weight:600;cursor:pointer;text-decoration:underline;text-underline-offset:2px;-webkit-tap-highlight-color:transparent;">${_fmSleepError === 'nodata' ? '🤷 No sleep data found — try again' : '❌ Sync failed — try again'}</button></p>` : '';
+            ? `<p style="text-align:center;margin:0;"><button onclick="importSleepFromHealth()" style="background:none;border:none;color:var(--brand-ink);font-size:0.82em;font-weight:600;cursor:pointer;text-decoration:underline;text-underline-offset:2px;-webkit-tap-highlight-color:transparent;">${_fmSleepErrorText()}</button></p>` : '';
           return _fmHeroHtml() + _retryLink + _sleepWheel;
         }
 
@@ -8811,7 +8821,7 @@ function _tt(k, vars, fallback) {
           const _budgetVal = localStorage.getItem('dailyBudget') || '';
           const _budgetInfo = _budgetVal
             ? `<div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:14px;padding:10px 14px;background:var(--brand-tint);border-radius:12px;border:1.5px solid rgba(255,149,0,0.3);">
-                <span style="font-size:0.9em;color:#495057;">💰 Daily budget: <b>${_budgetVal}</b></span>
+                <span style="font-size:0.9em;color:#495057;">💰 ${BB.t('journal.sync.dailyBudget', { amount: `<b>${_esc(_budgetVal)}</b>` })}</span>
                 <button onclick="showBudgetModal()" style="padding:4px 12px;background:var(--brand-btn);color:white;border:none;border-radius:8px;font-size:0.8em;font-weight:600;cursor:pointer;-webkit-tap-highlight-color:transparent;">${BB.t('common.change')}</button>
               </div>`
             : `<div style="text-align:center;margin-bottom:14px;">
@@ -15564,7 +15574,7 @@ ${BB.t('t143.j.labelColon', { label: BB.t('journal.label.medication') })} ${_esc
       if (!val) {
         el.innerHTML = `<button onclick="showBudgetModal()" style="padding:7px 16px;background:rgba(255,149,0,0.08);border:2px solid rgba(255,149,0,0.35);border-radius:10px;color:var(--brand-ink);font-weight:600;font-size:0.85em;cursor:pointer;-webkit-tap-highlight-color:transparent;">${BB.t('journal.btn.setDailyBudget')}</button>`;
       } else {
-        el.innerHTML = `<div style="display:flex;align-items:center;justify-content:space-between;padding:8px 12px;background:var(--brand-tint);border-radius:10px;border:1.5px solid rgba(255,149,0,0.3);"><span style="font-size:0.9em;color:#495057;">💰 Daily budget: <b>${val}</b></span><button onclick="showBudgetModal()" style="padding:3px 10px;background:var(--brand-btn);color:white;border:none;border-radius:7px;font-size:0.78em;font-weight:600;cursor:pointer;-webkit-tap-highlight-color:transparent;">${BB.t('common.change')}</button></div>`;
+        el.innerHTML = `<div style="display:flex;align-items:center;justify-content:space-between;padding:8px 12px;background:var(--brand-tint);border-radius:10px;border:1.5px solid rgba(255,149,0,0.3);"><span style="font-size:0.9em;color:#495057;">💰 ${BB.t('journal.sync.dailyBudget', { amount: `<b>${_esc(val)}</b>` })}</span><button onclick="showBudgetModal()" style="padding:3px 10px;background:var(--brand-btn);color:white;border:none;border-radius:7px;font-size:0.78em;font-weight:600;cursor:pointer;-webkit-tap-highlight-color:transparent;">${BB.t('common.change')}</button></div>`;
       }
     }
 

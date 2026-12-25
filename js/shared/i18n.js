@@ -1325,6 +1325,7 @@
           resumeEntry: '✏️ Continue your entry',
         },
         sync: {
+          failed: "Sync failed. Try again.", noSleep: "No sleep data found. Try again.", dailyBudget: "Daily budget: {amount}",
           apple: 'Synced from Apple Health',
           android: 'Synced from Health Connect',
           generic: 'Synced from Health',
@@ -3732,6 +3733,7 @@
           resetBoth: 'Los recordatorios y la sincronización de salud están activados en tu cuenta, pero este dispositivo aún no ha concedido esos permisos. Toca para volver a activarlos.',
         },
         sync: {
+          failed: "Error al sincronizar. Inténtalo de nuevo.", noSleep: "No se encontraron datos de sueño. Inténtalo de nuevo.", dailyBudget: "Presupuesto diario: {amount}",
           apple: 'Sincronizado desde Apple Health',
           android: 'Sincronizado desde Health Connect',
           generic: 'Sincronizado desde Salud',
@@ -6044,6 +6046,7 @@
           resetBoth: "Les rappels et la synchronisation santé sont activés pour ton compte, mais cet appareil n'a pas encore accordé ces autorisations. Touche pour les réactiver.",
         },
         sync: {
+          failed: "Échec de la synchronisation. Réessaie.", noSleep: "Aucune donnée de sommeil trouvée. Réessaie.", dailyBudget: "Budget quotidien : {amount}",
           apple: 'Synchronisé depuis Apple Health',
           android: 'Synchronisé depuis Health Connect',
           generic: 'Synchronisé depuis Santé',
@@ -8016,6 +8019,7 @@
           resetBoth: 'Erinnerungen und Gesundheitssynchronisierung sind für dein Konto aktiviert, aber dieses Gerät hat diese Berechtigungen noch nicht erteilt. Tippe, um sie wieder einzuschalten.',
         },
         sync: {
+          failed: "Synchronisierung fehlgeschlagen. Versuch es noch einmal.", noSleep: "Keine Schlafdaten gefunden. Versuch es noch einmal.", dailyBudget: "Tagesbudget: {amount}",
           apple: 'Aus Apple Health synchronisiert',
           android: 'Aus Health Connect synchronisiert',
           generic: 'Aus Health synchronisiert',
@@ -10150,6 +10154,7 @@
           resetBoth: 'I promemoria e la sincronizzazione Salute sono attivi per il tuo account, ma questo dispositivo non ha ancora concesso quei permessi. Tocca per riattivarli.',
         },
         sync: {
+          failed: "Sincronizzazione non riuscita. Riprova.", noSleep: "Nessun dato sul sonno trovato. Riprova.", dailyBudget: "Budget giornaliero: {amount}",
           apple: 'Sincronizzato da Apple Health',
           android: 'Sincronizzato da Health Connect',
           generic: 'Sincronizzato da Salute',
@@ -12284,6 +12289,7 @@
           resetBoth: 'Os lembretes e a sincronização de saúde estão ativos na tua conta, mas este dispositivo ainda não concedeu essas permissões. Toca para os reativar.',
         },
         sync: {
+          failed: "A sincronização falhou. Tenta de novo.", noSleep: "Não foram encontrados dados de sono. Tenta de novo.", dailyBudget: "Orçamento diário: {amount}",
           apple: 'Sincronizado do Apple Health',
           android: 'Sincronizado do Health Connect',
           generic: 'Sincronizado da Saúde',
@@ -14418,6 +14424,7 @@
           resetBoth: 'Herinneringen en gezondheidssynchronisatie staan aan voor je account, maar dit apparaat heeft die toestemmingen nog niet verleend. Tik om ze weer in te schakelen.',
         },
         sync: {
+          failed: "Synchroniseren mislukt. Probeer het opnieuw.", noSleep: "Geen slaapgegevens gevonden. Probeer het opnieuw.", dailyBudget: "Dagbudget: {amount}",
           apple: 'Gesynchroniseerd uit Apple Health',
           android: 'Gesynchroniseerd uit Health Connect',
           generic: 'Gesynchroniseerd uit Gezondheid',
@@ -16556,6 +16563,7 @@
           resetBoth: 'Przypomnienia i synchronizacja zdrowia są włączone na Twoim koncie, ale to urządzenie nie przyznało jeszcze tych uprawnień. Dotknij, aby włączyć je ponownie.',
         },
         sync: {
+          failed: "Synchronizacja nie powiodła się. Spróbuj ponownie.", noSleep: "Nie znaleziono danych o śnie. Spróbuj ponownie.", dailyBudget: "Budżet dzienny: {amount}",
           apple: 'Zsynchronizowano z Apple Health',
           android: 'Zsynchronizowano z Health Connect',
           generic: 'Zsynchronizowano z Health',
@@ -18694,6 +18702,7 @@
           resetBoth: 'Påminnelser och hälsosynk är på för ditt konto, men den här enheten har inte gett de behörigheterna ännu. Tryck för att slå på dem igen.',
         },
         sync: {
+          failed: "Synkningen misslyckades. Försök igen.", noSleep: "Ingen sömndata hittades. Försök igen.", dailyBudget: "Dagsbudget: {amount}",
           apple: 'Synkat från Apple Health',
           android: 'Synkat från Health Connect',
           generic: 'Synkat från Hälsa',
@@ -20826,6 +20835,7 @@
           resetBoth: '你的账户已开启提醒和健康同步，但此设备尚未授予这些权限。点按以重新开启。',
         },
         sync: {
+          failed: "同步失败。请重试。", noSleep: "未找到睡眠数据。请重试。", dailyBudget: "每日预算：{amount}",
           apple: '已从 Apple Health 同步',
           android: '已从 Health Connect 同步',
           generic: '已从健康同步',
