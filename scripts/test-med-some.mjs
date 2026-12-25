@@ -15,7 +15,7 @@
  * Done still records Some (no detail, `medication` 'not-taken'); a dose
  * that isn't a number is refused; with no medicines the sheet offers My
  * medicines and the answer stays Some; the classic form has the four
- * answers and a "Which ones?" line; a guest with a PIN stores it encrypted
+ * answers and the medicine chips; a guest with a PIN stores it encrypted
  * (nothing in the clear) and it decrypts with the detail; German.
  * Negative controls: Taken / No never open the sheet; old entries have no
  * medSome; the chart has no 💊 before a Some day.
@@ -188,6 +188,13 @@ console.log('Focus mode: Taken and No stay one tap; 🤏 Some asks which and the
   await sleep(400);
   assert.equal(await medStepShowing(page), true);
   await tapWheel(page, 'some');
+  // Two medicines: since v407 Some waits on the medicine chips, with no sheet.
+  await sleep(500);
+  assert.equal(await sheetOpen(page), false);
+  assert.equal(await medStepShowing(page), true, 'Some moved on before the medicines were picked');
+  ok('🤏 Some with two medicines waits on their chips, no sheet');
+  // The dose sheet itself (one medicine opens it by hand, below) with two in it.
+  await page.evaluate(() => _medOpenSome('fm'));
   await page.waitForSelector('#medsSomeModal.active');
   const rows = await page.evaluate(() => [...document.querySelectorAll('#medsSomeModal .msome-row')].map(r => ({
     name: r.querySelector('strong').textContent, usual: r.querySelector('.msome-usual')?.textContent, val: r.querySelector('input').value,
@@ -323,12 +330,15 @@ console.log('The classic form');
   assert.equal(await sheetOpen(page), false, 'Taken opened a sheet');
   ok('four answers on one row at 390 px; Taken is one tap');
   await page.click('#medicationSection .medication-btn[data-medication="some"]');
+  await sleep(300);
+  assert.equal(await sheetOpen(page), false, 'two medicines: Some opened the sheet');
+  await page.evaluate(() => _medOpenSome('form'));
   await page.waitForSelector('#medsSomeModal.active');
   await page.click('#medsSomeModal .msome-row[data-i="1"] .msome-seg [data-v="missed"]');
   assert.equal(await page.evaluate(() => document.querySelector('#medsSomeModal .msome-row[data-i="1"] input').disabled), true);
   await page.click('#medsSomeModal .msome-done');
   await sleep(300);
-  assert.match(await page.textContent('#medDosesRow'), /Lithium skipped[\s\S]*Which ones\?/);
+  assert.deepEqual(await page.evaluate(() => [...document.querySelectorAll('#medDosesRow button')].map(b => b.getAttribute('aria-pressed'))), ['true', 'false'], 'the chips say Lithium was missed');
   await page.evaluate(() => document.getElementById('medicationSection').scrollIntoView({ block: 'center' }));
   await shot(page, 'medsome-classic-en');
   await page.evaluate(() => document.getElementById('submitBtn').click());
@@ -339,7 +349,7 @@ console.log('The classic form');
   assert.equal(e.medication, 'not-taken');
   assert.deepEqual(e.medDoses, { Quetiapine: 'taken', Lithium: 'missed' });
   assert.deepEqual(Object.keys(e.medAmounts), ['Quetiapine']);
-  ok('Some with Lithium skipped: "Lithium skipped · Which ones?" under the buttons; saved with medication "not-taken"');
+  ok('Some with Lithium skipped: its chip turns to missed under the buttons; saved with medication "not-taken"');
   await ctx.close();
 }
 
@@ -348,7 +358,7 @@ console.log('A guest with a PIN: stored encrypted');
   const raw = crypto.getRandomValues(new Uint8Array(32));
   const keyB64 = Buffer.from(raw).toString('base64');
   const salt = Buffer.from(crypto.getRandomValues(new Uint8Array(16))).toString('base64');
-  const { ctx, page } = await open({ fm: false, meds: MEDS, days: 0, local: { bbGuestPinSalt: salt, bbPinEnabled: '1', bbPinCode: 'pbkdf2$1$x$y' }, session: { bb_guest_key: keyB64, bbPinUnlocked: '1' } });
+  const { ctx, page } = await open({ fm: false, meds: [MEDS[0]], days: 0, local: { bbGuestPinSalt: salt, bbPinEnabled: '1', bbPinCode: 'pbkdf2$1$x$y' }, session: { bb_guest_key: keyB64, bbPinUnlocked: '1' } });
   await page.waitForSelector('#medicationSection .medication-btn[data-medication="some"]', { state: 'attached' });
   await page.evaluate(() => document.querySelector('.mood-btn[data-mood="stable"]').click());
   await sleep(300);
@@ -419,7 +429,7 @@ console.log('The PDF report');
 
 console.log('German, and the native-feel sheet');
 {
-  const { ctx, page } = await open({ meds: MEDS, lang: 'de', touch: true, local: { bbNativeFeel: '1', wheelModeEnabled: '1' } });
+  const { ctx, page } = await open({ meds: [MEDS[0]], lang: 'de', touch: true, local: { bbNativeFeel: '1', wheelModeEnabled: '1' } });
   await toMedStep(page);
   assert.match(await page.locator(ANS('some')).textContent(), /Teilweise/);
   assert.equal(await page.evaluate(() => !!document.getElementById('fmWheel')), true, 'no wheel with the wheel on');

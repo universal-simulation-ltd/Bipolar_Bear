@@ -172,9 +172,10 @@ async function openPage(file, T, { native = null, local = {} } = {}) {
         getPlatform: () => 'ios',
         Plugins: {
           SecureStorage: {
-            getItem: k => Promise.resolve(store[k] ?? null),
-            setItem: (k, v) => { store[k] = v; return Promise.resolve(); },
-            removeItem: k => { window.__calls.push('keychain-remove:' + k); delete store[k]; return Promise.resolve(); },
+            // The bridge only has the plugin's native methods (js/shared/platform.js).
+            internalGetItem: ({ prefixedKey: k }) => Promise.resolve({ data: store[k.replace('capacitor-storage_', '')] ?? null }),
+            internalSetItem: ({ prefixedKey: k, data }) => { store[k.replace('capacitor-storage_', '')] = data; return Promise.resolve(); },
+            internalRemoveItem: ({ prefixedKey: k }) => { k = k.replace('capacitor-storage_', ''); window.__calls.push('keychain-remove:' + k); delete store[k]; return Promise.resolve(); },
           },
           BiometricAuthNative: {
             checkBiometry: () => Promise.resolve({ isAvailable: true, deviceIsSecure: true }),

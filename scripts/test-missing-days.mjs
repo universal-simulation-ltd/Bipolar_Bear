@@ -215,9 +215,11 @@ console.log('Quick check-in, one earlier day missing');
   await save(page);
   await waitAsk(page);
   const a = await ask(page);
-  assert.equal(a.title, 'Saved. 1 earlier day is missing');
-  assert.match(a.body, /isn't logged yet\. Fill it in now\?$/);
-  ok('"Saved. 1 earlier day is missing"');
+  // One day left is carried on by hand, never "Auto-fill all" (2026-12-19).
+  assert.equal(a.title, 'Saved. 1 more to go');
+  assert.match(a.body, /^Carry on with /);
+  assert.ok(!a.buttons || !a.buttons.some(b => /Auto-fill/.test(b)), 'Auto-fill offered for a single day');
+  ok('"Saved. 1 more to go", with no auto-fill for a single day');
   await ctx.close();
 }
 

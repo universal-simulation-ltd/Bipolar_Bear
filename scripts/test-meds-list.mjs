@@ -12,8 +12,8 @@
  * button; the form refuses a missing name, a missing dose and a duplicate;
  * removing asks first. The dock: the picker offers 💊 Medication; on the home
  * page it opens the journal, which opens the sheet (not while a PIN lock is
- * up) and drops ?openMeds=1; on the journal it opens the sheet in place; the
- * sheet's "Hide this button" takes it off the dock.
+ * up) and drops ?openMeds=1; on the journal it opens the sheet in place;
+ * hiding it takes it off the dock.
  * Negative controls: a refused form and a cancelled remove change nothing;
  * the sheet stays shut while the PIN lock is showing.
  *
@@ -219,11 +219,12 @@ console.log('The dock\'s 💊 Medication');
   await page.click('#medsExtraFab');
   await page.waitForSelector('#medsHubModal.active');
   assert.match(page.url(), /journal\.html$/);
-  await page.click('#medsHubModal .meds-dock-hide');
+  // No "Hide this button" in the sheet since v403: holding the dock button hides it (test-dock-hold.mjs).
+  assert.equal(await page.$('#medsHubModal .meds-dock-hide'), null);
+  await page.evaluate(() => { BBMeds.close(); window._hideExtraFab('meds'); });
   assert.equal(await page.evaluate(() => [1, 2, 3, 4].some(s => localStorage.getItem('bbFabSlot_' + s) === 'meds')), false);
   assert.equal(await page.isVisible('#medsExtraFab'), false);
-  assert.equal(await page.isVisible('#medsHubModal .meds-dock-hide'), false);
-  ok('on the journal 💊 opens the sheet in place; its "Hide this button" takes 💊 off the dock');
+  ok('on the journal 💊 opens the sheet in place; hiding it takes 💊 off the dock');
   await ctx.close();
 }
 console.log('The dock\'s 🧰 Survival Kit and 💬 Bipolar Anonymous');

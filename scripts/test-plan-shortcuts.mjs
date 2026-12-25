@@ -73,7 +73,7 @@ async function open(url, o = {}) {
   return { ctx, page };
 }
 const L = (page, k) => page.evaluate(x => localStorage.getItem(x), k);
-const DOCK = { extra: { bbFabsUnlocked: '1', bbFabFirstRunDone: '1', bbWaFabHidden: '' } };
+const DOCK = { extra: { bbFabsUnlocked: '1', bbFabFirstRunDone: '1', bbWaFabHidden: '', bbHomeFabHidden: '1' } };
 const PLAN = JSON.stringify({ warningSigns: ['Not sleeping'], coping: [], distraction: [], helpPeople: [], professionals: [], safeEnv: [], reasons: ['My dog'], updatedAt: 1 });
 const rowShown = page => page.evaluate(() => getComputedStyle(document.getElementById('chatModalPlan')).display !== 'none');
 const planOpen = page => page.evaluate(() => !!document.querySelector('.bbsp-sheet'));

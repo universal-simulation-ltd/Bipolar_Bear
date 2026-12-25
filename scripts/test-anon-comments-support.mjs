@@ -179,7 +179,9 @@ console.log('Announcements');
 await page.evaluate(() => { currentTab = 'announcements'; localPosts = []; renderPosts(announcementFeed()); });
 const ann = await page.evaluate(() => document.getElementById('post-list').innerText);
 assert.doesNotMatch(ann, /12 Steps/);
-assert.equal(await page.evaluate(() => typeof builtInAnnouncements), 'undefined');
+const cards = await page.evaluate(() => builtInAnnouncements());
+assert.ok(cards.length > 0);
+assert.doesNotMatch(JSON.stringify(cards), /12 Steps/);
 ok('the 12 Steps announcement is gone');
 
 assert.deepEqual(errors, []);

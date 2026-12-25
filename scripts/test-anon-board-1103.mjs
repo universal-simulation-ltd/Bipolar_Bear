@@ -121,11 +121,13 @@ assert.equal(await page.inputValue('#compose-ta'), 'Has anyone tried a light box
 assert.equal(await page.evaluate(() => document.getElementById('compose-post').disabled), false);
 ok('closing the sheet keeps it: ✏️ brings it back, ready to post');
 await closeAll();
-await page.evaluate(() => { currentTab = 'announcements'; document.getElementById('fab-compose').click(); });
-assert.equal(await page.inputValue('#compose-ta'), '');
+// Since 2026-12-05 members write in the chat only: ✏️ on Announcements goes to General first.
+await page.evaluate(() => { postsByTab.general = localPosts; currentTab = 'announcements'; document.getElementById('fab-compose').click(); });
+assert.equal(await page.evaluate(() => currentTab), 'general');
+assert.equal(await page.evaluate(() => composeMode()), 'post');
+assert.equal(await page.inputValue('#compose-ta'), 'Has anyone tried a light box?');
 await closeAll();
-await page.evaluate(() => { currentTab = 'general'; });
-ok('a suggested announcement starts empty, not with the General post (negative control)');
+ok('✏️ on Announcements takes a member to General, with the post they were writing there');
 await page.evaluate(() => { window.__fail = true; document.getElementById('fab-compose').click(); });
 await page.click('#compose-post');
 await page.waitForFunction(() => !document.getElementById('ov-compose').classList.contains('hidden') && document.getElementById('compose-ta').value);

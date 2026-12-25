@@ -18,7 +18,7 @@ function extractConst(name) {
   return src.slice(at, src.indexOf('];', at) + 2);
 }
 const names = ['_userEncrypt', '_userDecrypt', '_trkVal', '_trkEntryHas', '_trkStripEntry', '_trkTombstones', '_trkLimit', '_trkReadFirestore', '_trkWriteFirestore', '_trkPurgeFirestore', '_trkForget', '_trkSyncForget', 'getCustomFields'];
-const code = [extractConst('_TRK_BUILTINS'), extractConst('DEFAULT_CUSTOM_FIELDS'), ...names.map(extract)].join('\n\n');
+const code = [extractConst('_TRK_BUILTINS'), extractConst('DEFAULT_CUSTOM_FIELDS'), extractConst('FIELD_PICKER_FIELDS'), ...names.map(extract)].join('\n\n');
 const subtle = crypto.subtle;
 const newKey = () => subtle.importKey('raw', crypto.getRandomValues(new Uint8Array(32)), { name: 'AES-GCM' }, true, ['encrypt', 'decrypt']);
 

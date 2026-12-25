@@ -143,15 +143,6 @@ console.log('The admin\'s announcement');
 await page.click('#compose-cancel');
 await page.evaluate(() => { BB.storage.set('Anon_isAdmin', 'true'); });
 await openSheet();
-// Announcements hidden for now (James, 2026-12-16: SHOW_ANNOUNCEMENTS): no tickbox to keep.
-if (!(await page.evaluate(() => SHOW_ANNOUNCEMENTS))) {
-  assert.equal(await page.isVisible('#compose-ann-row'), false);
-  await page.fill('#compose-ta', 'Board news');
-  await page.click('#compose-cancel');
-  await openSheet();
-  assert.equal(await page.inputValue('#compose-ta'), 'Board news');
-  ok('announcements hidden: the admin has no announcement tick, and the words come back');
-} else {
 await page.click('#compose-ann-row');
 await page.fill('#compose-ta', 'Board news');
 await page.check('#compose-no-comments');
@@ -161,7 +152,6 @@ assert.equal(await page.isChecked('#compose-as-ann'), true);
 assert.equal(await page.isChecked('#compose-no-comments'), true);
 assert.equal(await page.inputValue('#compose-ta'), 'Board news');
 ok('the announcement tick and No comments come back too');
-}
 
 console.log('Posting');
 await page.evaluate(() => { document.getElementById('compose-post').disabled = false; });

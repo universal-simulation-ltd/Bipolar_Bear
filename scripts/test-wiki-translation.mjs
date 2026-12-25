@@ -82,9 +82,9 @@ async function openWiki(lang, theme, section) {
   page.on('dialog', d => d.dismiss());
   await page.route('**/*', route => {
     const u = route.request().url();
-    if (u.startsWith(BASE)) return /service-worker\.js|firebase-messaging-sw\.js/.test(u) ? route.abort() : route.continue();
     if (u.includes('firebasejs/') && u.includes('firebase-app-compat')) return route.fulfill({ contentType: 'text/javascript', body: FIREBASE_STUB });
     if (u.includes('firebasejs/')) return route.fulfill({ contentType: 'text/javascript', body: '' });
+    if (u.startsWith(BASE)) return /service-worker\.js|firebase-messaging-sw\.js/.test(u) ? route.abort() : route.continue();
     return route.abort();
   });
   await page.addInitScript(({ lang, theme }) => {

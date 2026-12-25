@@ -312,6 +312,9 @@ for (const lang of ['en', 'de']) {
     assert.equal(await page.evaluate(() => BB.medsReminder.takenToday('20:00')), true);
     ok('the in-app prompt names the medicine (names ticked) and ✅ Taken covers that time today');
     // Web: planned as timers while the page is open.
+    // (With today's 20:00 taken, the next is up to a day and a half off, past the
+    // planning window in the morning: so plan it with nothing taken yet.)
+    await page.evaluate(() => localStorage.removeItem('bbMedsTaken'));
     assert.ok(await page.evaluate(() => BB.medsReminder.schedule()) >= 1);
     await page.evaluate(() => BB.medsReminder.setShowNames(false));
     await page.evaluate(() => { localStorage.removeItem('bbMedsTaken'); BB.medsReminder.askTaken('20:00'); });
