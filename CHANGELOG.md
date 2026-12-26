@@ -5,6 +5,7 @@
 > that stretch.
 
 ## Next — after v1.40 (build 45)
+- ✨ **New features: nothing missed.** If you skip a few updates, the New features sheet now shows everything new since the last one you saw, newest first, not only the latest release. (`CACHE_NAME` v483)
 - ⏸️ **Bipolar Anonymous: posts can wait for a check.** When several members report the same post or reply, it is hidden from the board until a moderator has looked at it. Its author still sees it, marked **Waiting for a check**. Replies under a hidden post, and the help lines, can still be opened. In every language. (`CACHE_NAME` v482)
 - 🌍 **More of the app in your language.** The "update available" banner, the messages when sleep can't be read from your phone's health app, and the daily budget line in the journal were always in English. They now follow the app's language. (`CACHE_NAME` v481)
 - ♿ **The journal's sliders say what they're set to.** With VoiceOver or TalkBack, the mood, energy and sleep sliders now read out their meaning as well as the number, for example "8, More than usual", and the step-by-step sliders are named in your language. (`CACHE_NAME` v481)

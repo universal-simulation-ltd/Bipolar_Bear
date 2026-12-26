@@ -2333,7 +2333,9 @@
 //      js/shared/i18n.js, js/journal.js, journal.html.
 // v482: Bipolar Anonymous: a post or reply waiting for a check (hiddenForReview).
 //      Touches js/anonymous.js, js/index.js, js/shared/i18n.js, css/anonymous.css.
-const CACHE_NAME = 'bipolarbear-v482';
+// v483: New features: somebody who skipped releases sees everything they missed.
+//      Touches js/shared/whats-new.js.
+const CACHE_NAME = 'bipolarbear-v483';
 
 /**
  * Files that should be available offline. Each entry is precached on `install`.

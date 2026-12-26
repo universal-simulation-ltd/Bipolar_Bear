@@ -2620,6 +2620,9 @@ get a React copy, so the registry is plain data plus small functions:
   chat and safety plan, any `.confirm-modal.active` / `[aria-modal="true"]`.
   The journal also waits while the day's entry steps (or the classic form)
   are up, and while an account is still restoring.
+- Somebody who skipped releases sees everything new since the one they last
+  saw, newest first, in one sheet (v483, 2026-12-26). With nothing seen yet,
+  the newest release whole and only the switches of older ones.
 - The sheet: "✨ New features", "New in 1.44", one row per item (icon, title,
   the sentence, the real switch, every switch as `get()` says, so all off for
   something new), "You can change these any time in Settings", **Done**.

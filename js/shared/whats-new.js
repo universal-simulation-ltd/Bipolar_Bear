@@ -43,8 +43,8 @@
  *                tries again.
  *   BB.whatsNew.screenBusy()  the generic "something is on top" check.
  *
- * Bipolar Bear's entries are in bearReleases() at the bottom (1.44, 1.45,
- * 1.46: people who missed one see only the newest); js/index.js and
+ * Bipolar Bear's entries are in bearReleases() at the bottom; people who
+ * missed a release see its entries too, newest first. js/index.js and
  * js/journal.js call BB.whatsNew.startBear().
  */
 (function () {
@@ -141,12 +141,27 @@
     }
     function isSeen(v) { var s = lsGet(seenKey); return !!s && cmp(s, v) >= 0; }
     function markSeen() { var v = latest(); if (v) lsSet(seenKey, v); }
-    function items() {
-      var v = latest();
-      return (v ? releases[v] || [] : []).filter(function (it) {
-        try { return typeof it.applies !== 'function' || !!it.applies(); } catch (_) { return false; }
-      });
+    function applies(it) {
+      try { return typeof it.applies !== 'function' || !!it.applies(); } catch (_) { return false; }
     }
+    // Everything new since the release last seen, newest first, so skipping an
+    // update loses no switch (James, 2026-12-26; the same as @unisim/sdk's
+    // whatsNewSince). Nothing seen yet: the newest release whole, and only the
+    // switches of older ones.
+    function since() {
+      var seen = lsGet(seenKey), newest = latest(), versions = [], list = [], ids = {};
+      Object.keys(releases).sort(cmp).reverse().forEach(function (v) {
+        if (seen && cmp(v, seen) <= 0) return;
+        var add = (releases[v] || []).filter(function (it) {
+          return !ids[it.id] && (seen || v === newest || it.setting) && applies(it);
+        });
+        if (!add.length) return;
+        add.forEach(function (it) { ids[it.id] = 1; list.push(it); });
+        versions.unshift(v);
+      });
+      return { versions: versions, items: list };
+    }
+    function items() { return since().items; }
     function shouldShow(o) {
       o = o || {};
       var v = latest();
@@ -157,7 +172,7 @@
       return true;
     }
     function show() {
-      var v = latest(), list = items();
+      var missed = since(), v = missed.versions.join(', '), list = missed.items;
       markSeen();
       if (!list.length || document.querySelector('.bbwn-back')) return null;
       injectStyle();
