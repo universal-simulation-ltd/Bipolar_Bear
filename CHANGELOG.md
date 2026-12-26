@@ -5,6 +5,7 @@
 > that stretch.
 
 ## Next — after v1.40 (build 45)
+- ✏️ **Bipolar Anonymous: "Discard this post?"** Closing a post or comment you've started writing now asks first, with **Keep writing** and **Discard**. It asks however you close it: a swipe down, Cancel or ✕, a tap outside, or Android's back button. Before, it closed and kept the draft until you opened it again. (`CACHE_NAME` v484)
 - ✨ **New features: nothing missed.** If you skip a few updates, the New features sheet now shows everything new since the last one you saw, newest first, not only the latest release. (`CACHE_NAME` v483)
 - ⏸️ **Bipolar Anonymous: posts can wait for a check.** When several members report the same post or reply, it is hidden from the board until a moderator has looked at it. Its author still sees it, marked **Waiting for a check**. Replies under a hidden post, and the help lines, can still be opened. In every language. (`CACHE_NAME` v482)
 - 🌍 **More of the app in your language.** The "update available" banner, the messages when sleep can't be read from your phone's health app, and the daily budget line in the journal were always in English. They now follow the app's language. (`CACHE_NAME` v481)

@@ -737,21 +737,14 @@ document.querySelectorAll('.overlay').forEach(ov => {
   if (ov.id === 'ov-thread') return;
   ov.addEventListener('click', e => {
     if (e.target !== ov) return;
-    // A post being written isn't shut by a stray tap outside (2026-12-12):
-    // the sheet nudges; Cancel or a swipe down still close it, draft kept.
-    if (ov.id === 'ov-compose' && _draftHasWords(_composeDraftNow())) {
-      const sh = ov.querySelector('.sheet');
-      if (sh) { sh.classList.remove('sheet-nudge'); void sh.offsetWidth; sh.classList.add('sheet-nudge'); }
-      _haptic();
-      return;
-    }
+    if (ov.id === 'ov-compose') { _leaveCompose(); return; }   // asks first if something is written
     const via = _BACKDROP_VIA[ov.id] && document.getElementById(_BACKDROP_VIA[ov.id]);
     if (via) via.click(); else closeOv(ov.id);
   });
 });
 // Thread overlay needs special handling to also unsubscribe the comments listener
 document.getElementById('ov-thread').addEventListener('click', e => {
-  if (e.target === document.getElementById('ov-thread')) closeThread();
+  if (e.target === document.getElementById('ov-thread')) _leaveThread();
 });
 
 // Community Guidelines & Terms overlay (UGC agreement, guideline 1.2).
@@ -1374,8 +1367,8 @@ function _fitThreadTa() {
   ta.style.overflowY = ta.scrollHeight + 2 > max ? 'auto' : 'hidden';
 }
 
-// A comment being written survives closing the thread: reopening that post
-// brings it back. Every draft goes once a comment is sent anywhere (James,
+// A comment being written survives the thread closing for something else (a
+// medicine link, say): reopening that post brings it back. Every draft goes once a comment is sent anywhere (James,
 // 2026-10-30). In memory only: nothing typed is stored on the device.
 const _commentDrafts = new Map();
 function _keepCommentDraft() {
@@ -1384,6 +1377,48 @@ function _keepCommentDraft() {
   if (ta.value.trim()) _commentDrafts.set(commentTargetId, ta.value);
   else _commentDrafts.delete(commentTargetId);
 }
+
+// Closing a half-written post or comment asks first (James, 2026-12-26: "Are
+// you sure you want to discard this"), whichever way it's closed: a swipe down
+// (native-feel calls the sheet's _nfBack), ✕ / Cancel, a tap outside, Escape or
+// Android's back. Keep writing goes back to it; Discard deletes it.
+let _discardRun = null;
+function _askDiscard(titleKey, ta, discard) {
+  document.getElementById('discard-title').textContent = _wt(titleKey);
+  _discardRun = { ta, discard };
+  openOv('ov-discard');
+}
+function _hasComposeWords() { return _draftHasWords(_snapCompose()); }
+function _hasCommentWords() {
+  const v = document.getElementById('thread-ta').value.trim();
+  return !!v && !/^@\S+$/.test(v);   // only the "@Name" a reply starts with isn't writing
+}
+function _leaveCompose() {
+  if (!_hasComposeWords()) { closeOv('ov-compose'); return; }
+  _askDiscard('anon.discard.post', document.getElementById('compose-ta'), () => {
+    _composeDrafts.delete(_composeDraftKey());
+    closeOv('ov-compose');
+  });
+}
+function _leaveThread() {
+  if (!_hasCommentWords()) { closeThread(); return; }
+  _askDiscard('anon.discard.comment', document.getElementById('thread-ta'), () => {
+    _commentDrafts.delete(commentTargetId);
+    closeThread();
+  });
+}
+document.getElementById('ov-compose')._nfBack = () => { if (!_hasComposeWords()) return false; _leaveCompose(); return true; };
+document.getElementById('ov-thread')._nfBack  = () => { if (!_hasCommentWords()) return false; _leaveThread(); return true; };
+document.getElementById('discard-keep').addEventListener('click', () => {
+  closeOv('ov-discard');
+  if (_discardRun) _discardRun.ta.focus();
+  _discardRun = null;
+});
+document.getElementById('discard-confirm').addEventListener('click', () => {
+  closeOv('ov-discard');
+  if (_discardRun) _discardRun.discard();
+  _discardRun = null;
+});
 
 // Swipe a reply to the right to answer it: the composer gets "@Name " and focus.
 function _replyTo(author) {
@@ -5889,7 +5924,7 @@ function setupThread() {
   // pointerdown, so the box keeps focus (and the keyboard stays up) on a phone.
   _ml.addEventListener('pointerdown', e => { if (e.target.closest('.mention-opt')) e.preventDefault(); });
   _ml.addEventListener('click', e => { const o = e.target.closest('.mention-opt'); if (o) _pickMention(o.dataset.mref); });
-  document.getElementById('thread-close').addEventListener('click', closeThread);
+  document.getElementById('thread-close').addEventListener('click', _leaveThread);
 
   // Comment moderation controls (delegated — the comments list re-renders on
   // every snapshot, so per-button binding would be re-wired constantly).
@@ -6665,18 +6700,15 @@ function setupFAB() {
 // ─────────────────────────────────────────────────────────────────
 // Compose
 // ─────────────────────────────────────────────────────────────────
-// A post being written survives the sheet closing (✕, a swipe down, a tap
-// outside): ✏️ brings it back until it's posted or the app is closed (James,
-// 2026-11-03: "I typed a new thread then accidentally closed the drawer and it
-// disappeared"). In memory only, like comment drafts: nothing typed is stored
+// A post being written isn't lost by closing the drawer by accident (James,
+// 2026-11-03 and 2026-12-12). Since 2026-12-26 closing it asks before
+// discarding (_leaveCompose); a post that fails to send comes back from here.
+// In memory only, like comment drafts: nothing typed is stored
 // on the device. One per tab and mode, so a General post doesn't turn up as a
 // suggested announcement.
 // Since 2026-12-12 the WHOLE post is kept, not just its words (James: "I just
 // lost a poll I was mid writing"): the poll and its options, the admin's
-// announcement tick and its no-reactions / no-comments boxes. And with
-// something written the sheet is harder to shut by mistake: a tap outside
-// only nudges it, a swipe down needs a longer pull (native-feel's
-// data-nf-firm), and closing it says the draft is kept.
+// announcement tick and its no-reactions / no-comments boxes.
 const _composeDrafts = new Map();
 function _composeDraftKey() { return currentTab + ':' + composeMode(); }
 function _snapCompose() {
@@ -6692,12 +6724,10 @@ function _draftHasWords(d) {
   return !!d && (!!(d.text || '').trim() || (!!d.poll && d.poll.some(v => (v || '').trim())));
 }
 function _keepComposeDraft() {
-  const ov = document.getElementById('ov-compose');
   if (!document.getElementById('compose-ta')) return;
   const d = _snapCompose();
   if (_draftHasWords(d)) _composeDrafts.set(_composeDraftKey(), d);
   else _composeDrafts.delete(_composeDraftKey());
-  if (ov) ov.dataset.nfFirm = _draftHasWords(d) ? '1' : '';
 }
 function _composeDraftNow() { return _composeDrafts.get(_composeDraftKey()) || null; }
 // Put a kept draft back after the sheet's resets. Old drafts were plain text.
@@ -7082,16 +7112,9 @@ function setupCompose() {
       if ((ev === 'click' && e.target === ov) || ov.classList.contains('hidden')) return;
       _keepComposeDraft();
     }));
-    // Shutting it with something written: say it's kept, and where.
-    let wasOpen = false;
-    new MutationObserver(() => {
-      const open = !ov.classList.contains('hidden');
-      if (wasOpen && !open && _draftHasWords(_composeDraftNow())) showHint(_wt('anon.ux.draftKept'));
-      wasOpen = open;
-    }).observe(ov, { attributes: true, attributeFilter: ['class'] });
   }
 
-  document.getElementById('compose-cancel').addEventListener('click', () => closeOv('ov-compose'));
+  document.getElementById('compose-cancel').addEventListener('click', _leaveCompose);
 
   let _posting = false;
   post.addEventListener('click', async () => {
@@ -8391,7 +8414,8 @@ if ('serviceWorker' in navigator && !(window.isNative && window.isNative())) {
     if (top === 'locked') { leave(); return; }
     const ov = openSheet();
     if (ov) {
-      if (ov.id === 'ov-thread') { closeThread(); return; }
+      if (ov.id === 'ov-thread') { _leaveThread(); return; }
+      if (ov.id === 'ov-compose') { _leaveCompose(); return; }
       const via = _BACKDROP_VIA[ov.id] && document.getElementById(_BACKDROP_VIA[ov.id]);
       if (via) via.click(); else closeOv(ov.id);
       return;

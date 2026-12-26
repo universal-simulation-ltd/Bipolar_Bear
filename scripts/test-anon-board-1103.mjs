@@ -115,11 +115,12 @@ assert.equal(await hidden('ov-compose'), false);
 assert.equal(await page.inputValue('#compose-ta'), '');
 await page.fill('#compose-ta', 'Has anyone tried a light box?');
 await page.click('#compose-cancel');
-assert.equal(await hidden('ov-compose'), true);
-await page.evaluate(() => document.getElementById('fab-compose').click());
+assert.equal(await hidden('ov-discard'), false);
+await page.click('#discard-keep');
+assert.equal(await hidden('ov-compose'), false);
 assert.equal(await page.inputValue('#compose-ta'), 'Has anyone tried a light box?');
 assert.equal(await page.evaluate(() => document.getElementById('compose-post').disabled), false);
-ok('closing the sheet keeps it: ✏️ brings it back, ready to post');
+ok('Cancel asks before discarding it; Keep writing leaves it ready to post');
 await closeAll();
 // Since 2026-12-05 members write in the chat only: ✏️ on Announcements goes to General first.
 await page.evaluate(() => { postsByTab.general = localPosts; currentTab = 'announcements'; document.getElementById('fab-compose').click(); });

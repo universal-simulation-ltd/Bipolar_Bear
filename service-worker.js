@@ -2335,7 +2335,10 @@
 //      Touches js/anonymous.js, js/index.js, js/shared/i18n.js, css/anonymous.css.
 // v483: New features: somebody who skipped releases sees everything they missed.
 //      Touches js/shared/whats-new.js.
-const CACHE_NAME = 'bipolarbear-v483';
+// v484: Bipolar Anonymous: closing a half-written post or comment asks before
+//      discarding it. Touches anonymous.html, js/anonymous.js,
+//      js/shared/native-feel.js, js/shared/i18n.js, css/anonymous.css.
+const CACHE_NAME = 'bipolarbear-v484';
 
 /**
  * Files that should be available offline. Each entry is precached on `install`.

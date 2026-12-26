@@ -651,7 +651,7 @@
     /* The notification opt-in can open on top of another sheet (the comment
        thread, after a reply). Every overlay shares z-index 100 and the thread
        comes later in the DOM, so without this it opens hidden behind it. */
-    #ov-notif-ask { z-index: 110; }
+    #ov-notif-ask, #ov-discard { z-index: 110; }
     /* Sheets that can open over the comment thread (the ⋯ menu and what it
        leads to) or over the settings sheet sit above both. */
     #ov-actions, #ov-mute, #ov-sos, #ov-report, #ov-self-delete,
@@ -1429,10 +1429,6 @@
     }
     button.help-row.kit-row { width: 100%; border: none; cursor: pointer; text-align: left; font: inherit; }
 
-    /* A tap outside a post being written nudges the sheet instead of shutting it (2026-12-12). */
-    @keyframes sheet-nudge { 0%,100% { transform: translateY(0); } 30% { transform: translateY(-10px); } 60% { transform: translateY(4px); } }
-    .sheet.sheet-nudge { animation: sheet-nudge .35s ease-out; }
-    @media (prefers-reduced-motion: reduce) { .sheet.sheet-nudge { animation: none; } }
 
 /* The welcome message after the first moniker (2026-12-12). */
 .sheet.welcome-msg { text-align: center; }

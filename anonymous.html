@@ -844,6 +844,22 @@
 </div>
 
 <!-- ═══════════════════════════════════════════════════════════════ -->
+<!-- OVERLAY: Discard a half-written post or comment?                -->
+<!-- ═══════════════════════════════════════════════════════════════ -->
+<div id="ov-discard" class="overlay hidden">
+  <div class="sheet">
+    <div class="sheet-icon">✏️</div>
+    <!-- Filled by _askDiscard(): a post or a comment. -->
+    <div class="sheet-title" id="discard-title"></div>
+    <div class="sheet-sub" data-i18n="anon.discard.sub">What you've written will be deleted.</div>
+    <div class="btn-row">
+      <button class="btn-secondary" id="discard-keep" style="flex:1;" data-i18n="anon.discard.keep">Keep writing</button>
+      <button class="btn-danger"    id="discard-confirm" data-i18n="anon.discard.confirm">Discard</button>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════════════════════════ -->
 <!-- OVERLAY: Admin delete confirm                                   -->
 <!-- ═══════════════════════════════════════════════════════════════ -->
 <div id="ov-admin-delete" class="overlay hidden">

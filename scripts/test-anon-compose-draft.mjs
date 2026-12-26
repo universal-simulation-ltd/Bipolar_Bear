@@ -1,11 +1,10 @@
 #!/usr/bin/env node
 /**
- * Bipolar Anonymous: a post being written isn't lost (James, 2026-12-12: "too
- * easy to close the drawer when writing a post by mistake, I just lost a poll
- * I was mid writing"). Closing keeps the words AND the poll (options, and the
- * admin's ticks); a tap outside with something written only nudges the sheet
- * (negative control: an empty sheet still closes on a tap outside); closing
- * says the draft is kept; posting clears it (negative control).
+ * Bipolar Anonymous: closing a half-written post or comment asks first (James,
+ * 2026-12-26: "Are you sure you want to discard this"). A swipe down, Cancel or
+ * the ✕, a tap outside and Escape (Android's back takes the same road) all ask;
+ * Keep writing leaves everything as it was; Discard empties it. Negative
+ * controls: with nothing written the sheets just close, and posting asks nothing.
  *
  *   PLAYWRIGHT_MODULE=file:///…/node_modules/playwright/index.mjs node scripts/test-anon-compose-draft.mjs
  */
@@ -74,6 +73,7 @@ await page.evaluate(() => {
   BB.storage.set('Anon_isAdmin', 'true');
   BB.storage.set('Anon_hasPosted', 'true');
   setupCompose();   // initBoard() runs these after sign-in, which never happens here
+  setupThread();
   setupFAB();
   document.querySelectorAll('.screen').forEach(s => { s.style.display = 'none'; s.classList.remove('active'); });
   const b = document.getElementById('screen-board'); b.style.display = 'flex'; b.classList.add('active');
@@ -86,8 +86,8 @@ const tapOutside = () => page.mouse.click(195, 40);
 // Real swipes, by touch, from the sheet's top edge.
 const cdp = await ctx.newCDPSession(page);
 await cdp.send('Emulation.setTouchEmulationEnabled', { enabled: true, maxTouchPoints: 1 });
-async function swipe(dy, ms) {
-  const r = await page.evaluate(() => { const b = document.querySelector('#ov-compose .sheet').getBoundingClientRect(); return { x: b.left + 12, y: b.top + 6 }; });
+async function swipe(dy, ms, ov = 'ov-compose') {
+  const r = await page.evaluate(o => { const b = document.querySelector('#' + o + ' .sheet').getBoundingClientRect(); return { x: b.left + 12, y: b.top + 6 }; }, ov);
   const tp = (type, p) => cdp.send('Input.dispatchTouchEvent', { type, touchPoints: p ? [{ x: p.x, y: p.y }] : [] });
   await tp('touchStart', r);
   const steps = 10;
@@ -116,51 +116,98 @@ await inputs.nth(0).fill('Reading');
 await inputs.nth(1).fill('Music');
 await page.click('#compose-poll-more');
 await inputs.nth(2).fill('A walk');
-await tapOutside();
-assert.equal(await isOpen(), true);
-assert.equal(await page.evaluate(() => document.querySelector('#ov-compose .sheet').classList.contains('sheet-nudge')), true);
-ok('a tap outside only nudges the sheet while something is written');
-assert.equal(await page.evaluate(() => document.getElementById('ov-compose').dataset.nfFirm), '1');
-ok('the sheet is marked for the longer pull (data-nf-firm)');
+const poll = () => page.evaluate(() => [...document.querySelectorAll('#compose-poll .poll-opt-input')].map(i => i.value));
+const asking = () => page.evaluate(() => !document.getElementById('ov-discard').classList.contains('hidden'));
+const intact = async () => {
+  assert.equal(await isOpen(), true);
+  assert.equal(await page.inputValue('#compose-ta'), 'Which helps you sleep?');
+  assert.deepEqual(await poll(), ['Reading', 'Music', 'A walk']);
+  assert.equal(await page.evaluate(() => document.querySelector('#ov-compose .sheet').style.transform), '');
+};
+await swipe(60, 400);
+assert.equal(await asking(), false);
+ok('a short 60 px pull springs back and asks nothing (negative control)');
+for (const [how, go] of [
+  ['a swipe down', () => swipe(150, 400)],
+  ['Cancel', () => page.click('#compose-cancel')],
+  ['a tap outside', tapOutside],
+  ['Escape', () => page.keyboard.press('Escape')],
+]) {
+  await go();
+  await page.waitForTimeout(150);
+  assert.equal(await asking(), true, how);
+  assert.equal(await page.textContent('#discard-title'), 'Discard this post?');
+  if (how === 'a swipe down' && process.env.SHOT) await page.screenshot({ path: process.env.SHOT });
+  await page.click('#discard-keep');
+  assert.equal(await asking(), false);
+  assert.equal(await page.evaluate(() => document.activeElement.id), 'compose-ta');
+  await page.waitForTimeout(350);
+  await intact();
+  ok(how + ' asks; Keep writing leaves the words and the poll as they were');
+}
 await swipe(150, 400);
-assert.equal(await isOpen(), true);
-ok('a slow 150 px pull springs back: still open (it would close an empty sheet)');
-await swipe(150, 60);
-assert.equal(await isOpen(), true);
-ok('a quick 150 px flick doesn\'t close it either');
-await swipe(280, 400);
+await swipe(150, 400, 'ov-discard');
+assert.equal(await asking(), false);
+await intact();
+ok('swiping the question itself away means Keep writing');
+await swipe(150, 400);
+await page.click('#discard-confirm');
 assert.equal(await isOpen(), false);
-await page.waitForFunction(() => /Draft kept/.test(document.body.innerText), null, { timeout: 3000 });
-ok('a long pull (over 220 px) closes it and says "Draft kept: tap ✏️ to carry on"');
-await openSheet();
-assert.equal(await page.inputValue('#compose-ta'), 'Which helps you sleep?');
-assert.equal(await visible('#compose-poll'), true);
-assert.deepEqual(await page.evaluate(() => [...document.querySelectorAll('#compose-poll .poll-opt-input')].map(i => i.value)), ['Reading', 'Music', 'A walk']);
-assert.match(await page.textContent('#compose-poll-toggle'), /Remove/i);
-ok('✏️ brings back the words and the poll, all three options');
-
-console.log('The admin\'s announcement');
-await page.click('#compose-cancel');
-await page.evaluate(() => { BB.storage.set('Anon_isAdmin', 'true'); });
-await openSheet();
-await page.click('#compose-ann-row');
-await page.fill('#compose-ta', 'Board news');
-await page.check('#compose-no-comments');
-await page.click('#compose-cancel');
-await openSheet();
-assert.equal(await page.isChecked('#compose-as-ann'), true);
-assert.equal(await page.isChecked('#compose-no-comments'), true);
-assert.equal(await page.inputValue('#compose-ta'), 'Board news');
-ok('the announcement tick and No comments come back too');
-
-console.log('Posting');
-await page.evaluate(() => { document.getElementById('compose-post').disabled = false; });
-await page.click('#compose-post');
-await page.waitForFunction(() => window.__calls.length > 0, null, { timeout: 5000 });
+assert.equal(await asking(), false);
 await openSheet();
 assert.equal(await page.inputValue('#compose-ta'), '');
-assert.equal(await page.isChecked('#compose-as-ann'), false);
-ok('once posted, ✏️ opens empty (negative control)');
+assert.equal(await visible('#compose-poll'), false);
+ok('Discard closes it, and ✏️ opens empty');
+
+console.log('Posting');
+await page.fill('#compose-ta', 'Board news');
+await page.evaluate(() => { BB.storage.set('Anon_isAdmin', 'true'); closeOv('ov-compose'); });
+await openSheet();
+await page.click('#compose-ann-row');
+await page.click('#compose-post');
+await page.waitForFunction(() => window.__calls.length > 0, null, { timeout: 5000 });
+assert.equal(await asking(), false);
+await openSheet();
+assert.equal(await page.inputValue('#compose-ta'), '');
+ok('posting asks nothing, and ✏️ opens empty after it (negative control)');
+// The first post also offers notifications: shut that too.
+await page.evaluate(() => document.querySelectorAll('.overlay:not(.hidden)').forEach(o => o.classList.add('hidden')));
+
+console.log('A comment half written');
+const threadOpen = () => page.evaluate(() => !document.getElementById('ov-thread').classList.contains('hidden'));
+const openIt = async (text) => { await page.evaluate(t => {
+  commentTargetId = 'p1';
+  const ta = document.getElementById('thread-ta');
+  ta.value = t; if (t) _keepCommentDraft();
+  openOv('ov-thread');
+}, text); await page.waitForTimeout(500); };   // let it finish sliding up
+await openIt('');
+await swipe(150, 400, 'ov-thread');
+assert.equal(await threadOpen(), false);
+await openIt('@TestBear ');
+await page.click('#thread-close');
+assert.equal(await threadOpen(), false);
+ok('an empty comment, or only the @name a reply starts with, just closes (negative control)');
+for (const [how, go] of [
+  ['a swipe down', () => swipe(150, 400, 'ov-thread')],
+  ['the ✕', () => page.click('#thread-close')],
+]) {
+  await openIt('It gets easier');
+  await go();
+  await page.waitForTimeout(150);
+  assert.equal(await asking(), true, how);
+  assert.equal(await page.textContent('#discard-title'), 'Discard this comment?');
+  await page.click('#discard-keep');
+  await page.waitForTimeout(350);
+  assert.equal(await threadOpen(), true);
+  assert.equal(await page.inputValue('#thread-ta'), 'It gets easier');
+  await go();
+  await page.waitForTimeout(150);
+  await page.click('#discard-confirm');
+  assert.equal(await threadOpen(), false);
+  assert.equal(await page.evaluate(() => _commentDrafts.has('p1')), false);
+  ok(how + ' asks; Keep writing keeps the comment, Discard deletes it and closes the thread');
+}
 
 assert.deepEqual(errors, []);
 console.log(`\n${passed} passed`);

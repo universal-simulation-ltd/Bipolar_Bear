@@ -124,7 +124,7 @@ assert.equal((await page.inputValue('#compose-ta')).length, 2000);
 c = await cnt();
 assert.equal(c.text, '2,000 / 2,000'); assert.equal(c.max, true);
 ok('typing stops at 2,000 and the count turns red');
-await page.evaluate(() => { document.getElementById('compose-cancel').click(); });
+await page.evaluate(() => { document.getElementById('compose-cancel').click(); document.getElementById('discard-confirm').click(); });
 await page.evaluate(() => { document.getElementById('compose-ta').value = ''; _composeDrafts.clear(); });
 assert.equal(await page.evaluate(() => document.getElementById('thread-ta').maxLength), 2000);
 assert.ok(await page.evaluate(() => !!document.querySelector('#thread-ta + .ta-count')));
