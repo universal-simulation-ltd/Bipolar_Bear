@@ -1759,6 +1759,12 @@ if (window.BB && BB.userCount && BB.userCount.suite) {
       if (_e1) _e1.textContent = email;
       if (_e2) _e2.textContent = email;
       // Admin only: preview the awareness-day / holiday themes (js/shared/awareness.js).
+      const _rate = document.getElementById('idxRateBtn');
+      if (_rate) {
+        const P = BB.platform;
+        _rate.style.display = P && P.isNative() ? 'flex' : 'none';
+        document.getElementById('idxRateLabel').textContent = BB.t(P && P.isIOS() ? 'rate.appStore' : 'rate.googlePlay');
+      }
       const _evSt = document.getElementById('idxEventThemesStatus');
       if (_evSt && window.BB && BB.awareness && BB.awareness.settingsStatus) _evSt.textContent = BB.awareness.settingsStatus();
       const _apBtn = document.getElementById('idxAwarePreviewBtn');

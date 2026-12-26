@@ -16996,6 +16996,11 @@ ${BB.t('t143.j.labelColon', { label: BB.t('journal.label.medication') })} ${_esc
     function _syncSettingsIndex() {
       const mob = document.getElementById('setIdxMobile');
       if (mob) mob.style.display = isNative() ? '' : 'none';
+      const rate = document.getElementById('setIdxRate');
+      if (rate) {
+        rate.style.display = isNative() ? '' : 'none';
+        rate.querySelector('.set-idx-t').textContent = BB.t(BB.platform.isIOS() ? 'rate.appStore' : 'rate.googlePlay');
+      }
       const acc = document.querySelector('#setIdxAccount .set-idx-d');
       if (acc) acc.textContent = BB.t(currentUser ? 'journal.settings.idxAccountDesc' : 'journal.settings.idxAccountGuestDesc');
     }

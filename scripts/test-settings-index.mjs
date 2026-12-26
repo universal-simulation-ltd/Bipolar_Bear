@@ -167,7 +167,7 @@ console.log('Settings → Advanced is an index');
   await page.evaluate(() => showSettingsModal());
   await page.evaluate(() => { window.isNative = () => true; });
   await page.click('#advancedSettingsBtn');
-  assert.deepEqual(await rows(page), ['📱 Mobile', '📓 Journal', '🎯 Focus mode', '📊 Stats', '👤 Account']);
+  assert.deepEqual(await rows(page), ['📱 Mobile', '📓 Journal', '🎯 Focus mode', '📊 Stats', '👤 Account', '⭐ Review on Google Play']);
   await page.click('#setIdxMobile');
   assert.deepEqual(await shown(page), ['settingsMobilePanel']);
   await page.click('#settingsMobilePanel button[data-i18n="common.back"]');

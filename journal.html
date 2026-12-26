@@ -1756,6 +1756,11 @@
             <span class="set-idx-txt"><span class="set-idx-t" data-i18n="journal.settings.idxAccount">👤 Account</span><span class="set-idx-d">Sign out, email, password, language, delete account</span></span>
             <span class="set-idx-chev" aria-hidden="true">›</span>
           </button>
+          <!-- Phone apps only (_syncSettingsIndex): fab.js's review card. -->
+          <button type="button" id="setIdxRate" class="set-idx-row" onclick="closeSettingsModal();openReviewModal()" style="display:none;">
+            <span class="set-idx-txt"><span class="set-idx-t"></span></span>
+            <span class="set-idx-chev" aria-hidden="true">›</span>
+          </button>
         </div>
 
         <button onclick="_closeSettingsIndex()" style="width:100%;margin-top:16px;background:rgba(255,149,0,0.1);border:1.5px solid var(--brand-primary);color:var(--brand-ink);font-size:0.9em;cursor:pointer;padding:10px;font-weight:600;border-radius:20px;" data-i18n="common.back">← Back</button>

@@ -2338,7 +2338,9 @@
 // v484: Bipolar Anonymous: closing a half-written post or comment asks before
 //      discarding it. Touches anonymous.html, js/anonymous.js,
 //      js/shared/native-feel.js, js/shared/i18n.js, css/anonymous.css.
-const CACHE_NAME = 'bipolarbear-v484';
+// v485: a review row in Customise and in Settings ▸ Advanced, phone apps only.
+//      Touches index.html, journal.html, js/index.js, js/journal.js.
+const CACHE_NAME = 'bipolarbear-v485';
 
 /**
  * Files that should be available offline. Each entry is precached on `install`.

@@ -5,6 +5,7 @@
 > that stretch.
 
 ## Next — after v1.40 (build 45)
+- ⭐ **Leave a review from settings.** In the phone apps, Customise on the home page and Settings ▸ Advanced in the journal now have a row that opens a review in your phone's own store. (`CACHE_NAME` v485)
 - ✏️ **Bipolar Anonymous: "Discard this post?"** Closing a post or comment you've started writing now asks first, with **Keep writing** and **Discard**. It asks however you close it: a swipe down, Cancel or ✕, a tap outside, or Android's back button. Before, it closed and kept the draft until you opened it again. (`CACHE_NAME` v484)
 - ✨ **New features: nothing missed.** If you skip a few updates, the New features sheet now shows everything new since the last one you saw, newest first, not only the latest release. (`CACHE_NAME` v483)
 - ⏸️ **Bipolar Anonymous: posts can wait for a check.** When several members report the same post or reply, it is hidden from the board until a moderator has looked at it. Its author still sees it, marked **Waiting for a check**. Replies under a hidden post, and the help lines, can still be opened. In every language. (`CACHE_NAME` v482)
