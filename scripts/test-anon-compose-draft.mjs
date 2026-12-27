@@ -87,6 +87,8 @@ const tapOutside = () => page.mouse.click(195, 40);
 const cdp = await ctx.newCDPSession(page);
 await cdp.send('Emulation.setTouchEmulationEnabled', { enabled: true, maxTouchPoints: 1 });
 async function swipe(dy, ms, ov = 'ov-compose') {
+  // On a busy computer the sheet can still be sliding up: measure it once it has stopped.
+  await page.evaluate(o => Promise.all(document.querySelector('#' + o + ' .sheet').getAnimations().map(a => a.finished.catch(() => {}))), ov);
   const r = await page.evaluate(o => { const b = document.querySelector('#' + o + ' .sheet').getBoundingClientRect(); return { x: b.left + 12, y: b.top + 6 }; }, ov);
   const tp = (type, p) => cdp.send('Input.dispatchTouchEvent', { type, touchPoints: p ? [{ x: p.x, y: p.y }] : [] });
   await tp('touchStart', r);
