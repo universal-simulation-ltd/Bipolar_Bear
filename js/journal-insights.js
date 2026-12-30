@@ -209,6 +209,8 @@
       // 🤏 Some (2026-10-25): `some` marks the day in the medication strip;
       // `dose` is "Quetiapine 100 mg (usual 200 mg)" when a dose changed.
       var dose = null;
+      // Read against the agreed plans (v486): a day that followed one is taken.
+      var eff = root.BBMeds && root.BBMeds.effective ? root.BBMeds.effective(e) : { status: e.medication || null, answer: e.medSome ? 'some' : e.medication || null };
       if (e.medSome && root.BBMeds && typeof root.BBMeds.someMarker === 'function') { try { dose = root.BBMeds.someMarker(e); } catch (_) {} }
       // Scale trackers' answers, '-2' … '2' (journal.js _cfScaleNum), for
       // the tracker line over the mood area (2026-12-10).
@@ -219,7 +221,7 @@
       });
       byKey[k] = {
         _ts: ts, cat: moodCat(e.mood), score: moodScore(e.mood), sleep: sleep,
-        med: e.medication || null, auto: !!e.autoFilled, some: !!e.medSome, dose: dose, sc: sc
+        med: eff.status, auto: !!e.autoFilled, some: eff.answer === 'some', dose: dose, sc: sc
       };
       var ds = dayStart(d);
       if (!first || ds < first) first = ds;

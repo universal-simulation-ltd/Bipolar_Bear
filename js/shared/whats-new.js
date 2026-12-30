@@ -360,6 +360,15 @@
           setting: null,
           applies: function () { return true; } },
       ],
+      '1.52': [
+        // An agreed plan per medicine (v486): always there, so a note. Only
+        // for someone with medicines on their list.
+        { id: 'medPlan', icon: '🤝', titleKey: 'medPlan.wnTitle', bodyKey: 'medPlan.wnBody',
+          setting: null,
+          applies: function () {
+            try { return JSON.parse(localStorage.getItem('currentMedList') || '[]').length > 0; } catch (_) { return false; }
+          } },
+      ],
     };
   }
   /** Existing user = onboarding done, or entries already on this device. */

@@ -71,7 +71,7 @@
         sleep: num(e.sleep), auto: !!e.autoFilled,
         outside: e.outside || null, exercise: e.exercise || null,
         alcohol: e.alcohol || null, stress: e.stress || null,
-        med: e.medication || null,
+        med: root.BBMeds && root.BBMeds.effective ? root.BBMeds.effective(e).status : (e.medication || null),
       };
     });
     return map;

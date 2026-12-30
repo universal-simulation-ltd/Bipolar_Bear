@@ -18,6 +18,9 @@
   -webkit-tap-highlight-color: transparent; overflow-wrap: anywhere; text-align: left;
 }
 .med-dose-chip.missed { border-color: #e8590c; background: #fff4e6; color: #a94600; }
+/* Not taken by agreement with the prescriber (v486): neither taken nor missed. */
+.med-dose-chip.agreed { border: 1.5px dashed #1971c2; background: #e7f5ff; color: #1864ab; }
+.med-dose-chip .mdc-note { display: block; font-size: 0.86em; font-weight: 400; }
 .med-dose-chip .mdc-dose { font-weight: 400; opacity: 0.8; }
 .med-doses-next { margin-top: 12px; }
 .med-doses-next button {
@@ -27,6 +30,7 @@
 html.theme-dark .med-doses-q { color: var(--dk-text); }
 html.theme-dark .med-dose-chip { background: #1f3324; color: #8ce99a; border-color: #2f9e44; }
 html.theme-dark .med-dose-chip.missed { background: #3a2617; color: #ffc078; border-color: #e8590c; }
+html.theme-dark .med-dose-chip.agreed { background: #17293a; color: #a5d8ff; border-color: #4dabf7; }
 
 /* ── 💊 My medicines: a page on phones, a sheet on wider screens ── */
 #medsHubModal { z-index: 1002; }
@@ -74,6 +78,19 @@ html.theme-dark .med-dose-chip.missed { background: #3a2617; color: #ffc078; bor
 .meds-dock-hide { display: block; margin: 10px auto 0; color: var(--text-muted-ink); font-size: 0.8em; }
 .meds-bar { height: 7px; border-radius: 4px; background: #f1f3f5; overflow: hidden; margin-top: 4px; }
 .meds-bar > span { display: block; height: 100%; background: #51cf66; border-radius: 4px; }
+.meds-bar { display: flex; }
+.meds-bar > span.agreed { background: #4d8ddb; border-radius: 0 4px 4px 0; }
+/* The agreed plan (v486): in a medicine's ✏️ form, and its line in the list. */
+.meds-plan { border: 1px solid #e9ecef; border-radius: 10px; padding: 8px 12px 12px; margin: 0; min-width: 0; display: grid; gap: 6px; }
+.meds-plan legend { font-size: 0.8em; font-weight: 700; color: #495057; padding: 0 4px; }
+.meds-form .meds-plan .mp-opt { display: flex; align-items: center; gap: 10px; min-height: 40px; font-size: 0.9em; cursor: pointer; }
+.meds-form .meds-plan .mp-opt input { width: 20px; height: 20px; margin: 0; flex-shrink: 0; accent-color: var(--brand-primary); }
+.meds-form .meds-plan label[hidden] { display: none; }
+.meds-plan-tag { display: inline-block; margin-top: 4px; padding: 3px 9px; border-radius: 10px; background: #e7f5ff; color: #1864ab; font-size: 0.85em; font-weight: 600; }
+.mp-past { margin-top: 4px; }
+html.theme-dark .meds-plan { border-color: rgba(255,255,255,0.16); }
+html.theme-dark .meds-plan legend { color: var(--dk-text); }
+html.theme-dark .meds-plan-tag { background: #17293a; color: #a5d8ff; }
 .meds-empty { font-size: 0.84em; color: var(--text-muted-ink); font-style: italic; padding: 4px 0; }
 .meds-form { display: grid; gap: 8px; }
 .meds-form label { font-size: 0.78em; font-weight: 600; color: #495057; display: grid; gap: 3px; }

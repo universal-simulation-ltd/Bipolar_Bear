@@ -2340,7 +2340,10 @@
 //      js/shared/native-feel.js, js/shared/i18n.js, css/anonymous.css.
 // v485: a review row in Customise and in Settings ▸ Advanced, phone apps only.
 //      Touches index.html, journal.html, js/index.js, js/journal.js.
-const CACHE_NAME = 'bipolarbear-v485';
+// v486: An agreed plan per medicine (medAgreedPlans): not taking it for now, or a
+//   lower dose, agreed with the prescriber, counts as taken. New
+//   js/shared/i18n-medplan.js.
+const CACHE_NAME = 'bipolarbear-v486';
 
 /**
  * Files that should be available offline. Each entry is precached on `install`.
@@ -2396,6 +2399,7 @@ const STATIC_ASSETS = [
   './js/shared/meds-reminder.js',
   './js/shared/i18n-medsrem.js',
   './js/shared/i18n-medsome.js',
+  './js/shared/i18n-medplan.js',
   './js/shared/i18n-journalpw.js',
   './js/shared/i18n-missing.js',
   './js/shared/pin-guard.js',

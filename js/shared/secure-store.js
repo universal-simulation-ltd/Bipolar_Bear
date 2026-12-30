@@ -53,7 +53,7 @@
 
   var SETTINGS = ['currentMedList', 'moodDefinitions', 'moodMemories', 'copingStrategies',
     'myCommitments', 'customReminders', 'survivalGratitude', 'rememberThis', 'medHistory',
-    'medSideEffects', 'medBloodLevels', 'medPastChanges', 'medBloodPlans',
+    'medSideEffects', 'medBloodLevels', 'medPastChanges', 'medBloodPlans', 'medAgreedPlans',
     'sleepTarget']; // 😴 My usual sleep, "8-8.5" or "" (js/shared/sleep-target.js)
   // Merged rather than replaced when this device has something to add.
   var UNION_FIELDS = {
@@ -62,6 +62,7 @@
     medBloodLevels: function (a, b) { return mergeById(a, b); },
     medPastChanges: function (a, b) { return mergeById(a, b); },
     medBloodPlans: function (a, b) { return mergeById(a, b); },
+    medAgreedPlans: function (a, b) { return mergeById(a, b); },
   };
   var STRING_FIELDS = { rememberThis: true, sleepTarget: true };
   var PERSONAL = ['personalName', 'personalDOB', 'personalMedicalNum', 'personalDiagnosis',
@@ -456,11 +457,17 @@
   //                   range the person's prescriber gave them (never a
   //                   default), and the due date whose "had your test?" card
   //                   they dismissed. No `date`: these aren't dated records.
+  //   medAgreedPlans  {id, date:'YYYY-MM-DD' (from), to?:'YYYY-MM-DD' (the day
+  //                   it ended: the first day back to usual), name, mode:
+  //                   'off'|'low', dose? (low), was?: [older names]}
+  //                   — what the person has agreed with their prescriber: not
+  //                   taking a medicine for now, or a lower dose (v486). Read
+  //                   by js/journal-meds.js (agreedOn); entries aren't changed.
   // Each record also carries `updatedAt` (ms). Deleting leaves a tombstone
   // {id, deleted:true, updatedAt} with nothing else in it, so a copy on
   // another device can't bring the item back. Devices merge by id: the newer
   // updatedAt wins (mergeById).
-  var LOG_FIELDS = { sideEffects: 'medSideEffects', bloodLevels: 'medBloodLevels', pastChanges: 'medPastChanges', bloodPlans: 'medBloodPlans' };
+  var LOG_FIELDS = { sideEffects: 'medSideEffects', bloodLevels: 'medBloodLevels', pastChanges: 'medPastChanges', bloodPlans: 'medBloodPlans', agreedPlans: 'medAgreedPlans' };
   var DATE_RE = /^\d{4}-\d{2}-\d{2}$/;
   function _str(v, max) { return String(v == null ? '' : v).trim().slice(0, max); }
   function _isItem(x) { return !!x && typeof x === 'object' && typeof x.id === 'string' && x.id !== ''; }
@@ -523,6 +530,18 @@
       var f = _str(x.from, 60), t = _str(x.to, 60);
       if (f) out.from = f;
       if (t) out.to = t;
+    } else if (kind === 'agreedPlans') {
+      if (x.mode !== 'off' && x.mode !== 'low') return null;
+      out.mode = x.mode;
+      out.name = _str(x.name, 120);
+      if (!out.name) return null;
+      if (x.mode === 'low') { out.dose = _str(x.dose, 80); if (!out.dose) return null; }
+      if (x.to != null && x.to !== '') {
+        if (!DATE_RE.test(String(x.to)) || x.to <= x.date) return null;
+        out.to = x.to;
+      }
+      var was = (Array.isArray(x.was) ? x.was : []).map(function (n) { return _str(n, 120); }).filter(Boolean).slice(-10);
+      if (was.length) out.was = was;
     } else return null;
     return out;
   }

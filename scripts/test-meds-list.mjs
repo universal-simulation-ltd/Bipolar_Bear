@@ -95,6 +95,9 @@ async function fill(page, scope, name, dose) {
   await page.waitForTimeout(150);
 }
 
+/** The add form's refusal: waited for, as the page can still be busy just after it loads. */
+const errSays = (page, w) => page.waitForFunction(x => (document.querySelector('#medsHubModal .meds-add .mf-err')?.textContent || '').includes(x), w, { timeout: 5000 });
+
 console.log('Your medicines, in the 💊 My medicines sheet');
 {
   const { ctx, page } = await open('/journal.html');
@@ -110,9 +113,9 @@ console.log('Your medicines, in the 💊 My medicines sheet');
 
   // Negative controls: a refused form saves nothing.
   await fill(page, '#medsHubModal .meds-add form', '', '800 mg');
-  assert.match(await page.textContent('#medsHubModal .meds-add .mf-err'), /name/);
+  await errSays(page, 'name');
   await fill(page, '#medsHubModal .meds-add form', 'Lithium', '');
-  assert.match(await page.textContent('#medsHubModal .meds-add .mf-err'), /dose/);
+  await errSays(page, 'dose');
   assert.equal(await L(page, 'currentMedList'), null);
   ok('a missing name or dose is refused and nothing is saved');
 

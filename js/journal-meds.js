@@ -17,6 +17,14 @@
  * ("migrate on read"); nothing is rewritten, so nothing is lost. A new day
  * still gets `medication` (all taken → 'taken', any missed → 'not-taken').
  *
+ * An agreed plan (v486, DOCS §2.38): the person and their prescriber have
+ * agreed not to take a medicine for now, or a lower dose (BB.medLog
+ * 'agreedPlans'). Entries keep the facts ('missed' = not taken); effective()
+ * reads them against the plans, so a day that followed the plan counts as
+ * taken everywhere, back to the plan's start, and ending or deleting a plan
+ * puts the old count back. Anything that counts or shows the day's answer
+ * reads effective(), not `medication`.
+ *
  * Side effects, blood levels and changes from before the medicine history
  * began live in BB.medLog (medSideEffects / medBloodLevels / medPastChanges).
  *
@@ -77,11 +85,11 @@
 
   // ── a day's doses ───────────────────────────────────────────────────────────
   var STATUSES = { taken: 1, 'not-taken': 1, unsure: 1 };
-  /** 'taken' when every medicine was taken, 'not-taken' when any was missed. */
-  function aggregate(per) {
+  /** 'taken' when every medicine was taken, 'not-taken' when any was missed (off: plannedOff, not counted as missed). */
+  function aggregate(per, off) {
     var names = Object.keys(per || {});
     if (!names.length) return null;
-    return names.some(function (n) { return per[n] === 'missed'; }) ? 'not-taken' : 'taken';
+    return names.some(function (n) { return per[n] === 'missed' && !(off && off[norm(n)]); }) ? 'not-taken' : 'taken';
   }
   /**
    * What an entry says about medication, whichever build saved it.
@@ -107,22 +115,95 @@
    * `prev`: what was already chosen (kept for "not taken", where the person
    * picks which). Taken → all taken; not taken → the ones already marked,
    * the rest missed; unsure / no answer / no medicines → null.
+   * `off` (plannedOff): medicines agreed not to be taken; they stay 'missed'
+   * (not taken) under either answer unless the person ticked them.
    */
-  function dosesForAnswer(answer, names, prev) {
+  function dosesForAnswer(answer, names, prev, off) {
+    off = off || {};
     names = (names || []).filter(function (n) { return String(n).trim(); });
     if (!names.length || (answer !== 'taken' && answer !== 'not-taken')) return null;
     var out = {};
     var p = {};
     Object.keys(prev || {}).forEach(function (k) { p[norm(k)] = prev[k]; });
     names.forEach(function (n) {
-      if (answer === 'taken') out[n] = 'taken';
+      if (off[norm(n)]) out[n] = p[norm(n)] === 'taken' ? 'taken' : 'missed';
+      else if (answer === 'taken') out[n] = 'taken';
       else out[n] = p[norm(n)] === 'taken' ? 'taken' : 'missed';
     });
     // "Not taken" with every medicine ticked as taken isn't a real answer:
     // treat it as all missed.
-    if (answer === 'not-taken' && aggregate(out) === 'taken') names.forEach(function (n) { out[n] = 'missed'; });
+    if (answer === 'not-taken' && aggregate(out, off) === 'taken') names.forEach(function (n) { if (!off[norm(n)]) out[n] = 'missed'; });
     return out;
   }
+  // ── agreed plans (v486) ─────────────────────────────────────────────────────
+  var _planSrc = function () { return []; };
+  /** Tests (Node): the plans to read. The browser reads BB.medLog. */
+  function setPlanSource(fn) { _planSrc = typeof fn === 'function' ? fn : function () { return fn || []; }; }
+  function _planIs(p, name) {
+    var n = norm(name);
+    return norm(p.name) === n || (Array.isArray(p.was) && p.was.some(function (w) { return norm(w) === n; }));
+  }
+  /** The plan for a medicine on day k, or null. `to` is the first day back to usual. The latest start wins. */
+  function agreedOn(name, k, plans) {
+    var best = null;
+    if (!k) return null;
+    (plans || _planSrc()).forEach(function (p) {
+      if (!p || p.deleted || !p.date || p.date > k || (p.to && k >= p.to) || !_planIs(p, name)) return;
+      if (!best || p.date > best.date) best = p;
+    });
+    return best;
+  }
+  /** Of these medicines, the ones agreed not to be taken on day k: {norm(name): true}. */
+  function plannedOff(names, k) {
+    var out = {};
+    (names || []).forEach(function (n) { var p = agreedOn(n, k); if (p && p.mode === 'off') out[norm(n)] = true; });
+    return out;
+  }
+  /**
+   * What an entry means once the agreed plans are applied.
+   * → {status: 'taken'|'not-taken'|'unsure'|null   the day, for every total
+   *    answer: the same, or 'some'                 the day, as it is shown
+   *    perMed: {name: 'taken'|'missed'|'agreed'}|null, agreed: [names]}
+   * A day with only one answer for everything can't say which medicine was
+   * missed, so no plan changes it.
+   */
+  function effective(e) {
+    var d = dosesOf(e), some = !!(e && e.medSome);
+    var out = { status: d.status, answer: some ? 'some' : d.status, perMed: d.perMed, agreed: [] };
+    if (!d.perMed || d.status === 'unsure') return out;
+    var off = plannedOff(namesWith(d.perMed, 'missed'), entryDay(e)), per = {}, missed = 0, taken = 0;
+    Object.keys(d.perMed).forEach(function (n) {
+      var v = d.perMed[n];
+      if (v === 'missed' && off[norm(n)]) { v = 'agreed'; out.agreed.push(n); }
+      if (v === 'missed') missed++;
+      if (v === 'taken') taken++;
+      per[n] = v;
+    });
+    out.perMed = per;
+    // `medication` was saved with a plan that has since been ended or deleted.
+    var stale = missed > 0 && d.status === 'taken';
+    if (!out.agreed.length && !stale) return out;
+    if (missed) {
+      out.status = 'not-taken';
+      out.answer = taken ? (some || stale || out.agreed.length ? 'some' : 'not-taken') : 'not-taken';
+    } else {
+      out.status = 'taken';
+      // Some also records another dose of a medicine that was taken: keep it.
+      out.answer = some && someOf(e).meds.some(function (m) { return m.doseChanged; }) ? 'some' : 'taken';
+    }
+    return out;
+  }
+  /** The plans as dated changes, for Before / after (never for listOnDay: the medicine stays on the list). */
+  function planEvents(plans) {
+    var out = [];
+    (plans || []).forEach(function (p) {
+      if (!p || p.deleted || !fromKey(p.date)) return;
+      out.push({ key: 'a:' + p.id, at: fromKey(p.date).toISOString(), day: p.date, type: p.mode === 'off' ? 'planOff' : 'planLow', name: p.name, to: p.dose, source: 'user' });
+      if (p.to && fromKey(p.to)) out.push({ key: 'a:' + p.id + ':end', at: fromKey(p.to).toISOString(), day: p.to, type: 'planEnd', name: p.name, source: 'user' });
+    });
+    return out;
+  }
+
   function namesWith(per, v) { return Object.keys(per || {}).filter(function (n) { return per[n] === v; }); }
 
   // ── "Some": part of the medication taken (2026-10-25) ──────────────────────
@@ -157,6 +238,7 @@
    */
   function someOf(e) {
     if (!e || !e.medSome) return null;
+    var off = plannedOff(Object.keys(dosesOf(e).perMed || {}), entryDay(e));
     var per = dosesOf(e).perMed || {};
     var am = e.medAmounts && typeof e.medAmounts === 'object' && !Array.isArray(e.medAmounts) ? e.medAmounts : {};
     var meds = Object.keys(per).map(function (n) {
@@ -171,7 +253,7 @@
       // (2026-11-06: a skipped dose is already the Meds row's Took some).
       var doseChanged = per[n] === 'taken' && amount != null && u.amount != null && (Math.abs(amount - u.amount) > 1e-9 || norm(unit) !== norm(u.unit));
       var changed = per[n] === 'missed' || doseChanged;
-      return { name: n, status: per[n], amount: per[n] === 'taken' ? amount : null, unit: unit, usual: usual, changed: changed, doseChanged: doseChanged };
+      return { name: n, status: per[n], amount: per[n] === 'taken' ? amount : null, unit: unit, usual: usual, changed: changed, doseChanged: doseChanged, agreed: per[n] === 'missed' && !!off[norm(n)] };
     });
     return { detail: meds.length > 0, meds: meds };
   }
@@ -179,7 +261,7 @@
   function doseLog(entries, fromK, toK) {
     var by = _latestByDay(entries, false);
     return Object.keys(by).filter(function (k) { return (!fromK || k >= fromK) && (!toK || k <= toK); }).sort().reverse()
-      .map(function (k) { var s = someOf(by[k].e); return s ? { day: k, some: s } : null; }).filter(Boolean);
+      .map(function (k) { var s = effective(by[k].e).answer === 'some' ? someOf(by[k].e) : null; return s ? { day: k, some: s } : null; }).filter(Boolean);
   }
   /** The Some days with a changed dose (or a skipped medicine) in [a, b]. */
   function doseChangeDays(entries, a, b) {
@@ -226,7 +308,7 @@
   /** Changes that can be compared: started, stopped or a new dose. Newest first. */
   function changeEvents(events) {
     return (events || []).filter(function (e) {
-      return (e.type === 'add' || e.type === 'stop' || e.type === 'dose') && e.source !== 'import';
+      return (e.type === 'add' || e.type === 'stop' || e.type === 'dose' || /^plan/.test(e.type)) && e.source !== 'import';
     }).slice().reverse();
   }
 
@@ -243,7 +325,7 @@
     return by;
   }
   /**
-   * Taken / missed per medicine over days [fromKey, toKey] (inclusive), only
+   * Taken / missed / agreed (not taken, as agreed) per medicine over days [fromKey, toKey] (inclusive), only
    * from days recorded per medicine; plus the overall share of answered days
    * marked taken (old single answers included).
    */
@@ -252,18 +334,21 @@
     var per = {}, answered = 0, taken = 0, perDays = 0;
     Object.keys(by).forEach(function (k) {
       if ((fromK && k < fromK) || (toK && k > toK)) return;
-      var d = dosesOf(by[k].e);
+      var d = effective(by[k].e), am = by[k].e.medAmounts || {};
       if (d.status === 'taken' || d.status === 'not-taken') { answered++; if (d.status === 'taken') taken++; }
       if (!d.perMed) return;
       perDays++;
       Object.keys(d.perMed).forEach(function (n) {
         var id = norm(n);
-        var r = per[id] || (per[id] = { name: n, taken: 0, missed: 0, last: '' });
+        var r = per[id] || (per[id] = { name: n, taken: 0, missed: 0, agreed: 0, low: 0, last: '' });
         if (k >= r.last) { r.name = n; r.last = k; }
-        r[d.perMed[n] === 'taken' ? 'taken' : 'missed']++;
+        r[d.perMed[n]]++;
+        // At the agreed lower dose: unless that day says another amount.
+        var pl = d.perMed[n] === 'taken' ? agreedOn(n, k) : null;
+        if (pl && pl.mode === 'low' && !(am[n] && isNum(am[n].amount) && Number(am[n].amount) !== parseDose(pl.dose).amount)) r.low++;
       });
     });
-    var meds = Object.keys(per).map(function (id) { var r = per[id]; return { name: r.name, taken: r.taken, missed: r.missed, days: r.taken + r.missed }; })
+    var meds = Object.keys(per).map(function (id) { var r = per[id]; return { name: r.name, taken: r.taken, missed: r.missed, agreed: r.agreed, low: r.low, days: r.taken + r.missed + r.agreed }; })
       .sort(function (a, b) { return b.days - a.days || (a.name < b.name ? -1 : 1); });
     return { meds: meds, answered: answered, taken: taken, perDays: perDays, pct: answered ? Math.round(taken / answered * 100) : null };
   }
@@ -271,7 +356,7 @@
   function missedLog(entries, fromK) {
     var by = _latestByDay(entries, false);
     return Object.keys(by).filter(function (k) { return !fromK || k >= fromK; }).sort().reverse().map(function (k) {
-      var d = dosesOf(by[k].e);
+      var d = effective(by[k].e);
       if (d.perMed) { var m = namesWith(d.perMed, 'missed'); return m.length ? { day: k, names: m } : null; }
       // Some with no detail: part of it wasn't taken, but not "missed".
       if (by[k].e.medSome) return d.status === 'not-taken' ? { day: k, names: null, some: true } : null;
@@ -380,7 +465,7 @@
         cat: cat,
         sleep: isNum(e.sleep) ? Number(e.sleep) : null,
         energy: isNum(e.energy) ? Number(e.energy) : null,
-        med: dosesOf(e).status,
+        med: effective(e).status,
         custom: cf,
       };
     });
@@ -493,6 +578,7 @@
   var api = {
     MIN_DAYS: MIN_DAYS, MAX_WINDOW: MAX_WINDOW,
     norm: norm, dayKey: dayKey, fromKey: fromKey, addDays: addDays, diffDays: diffDays, entryDay: entryDay, moodCat: moodCat,
+    setPlanSource: setPlanSource, agreedOn: agreedOn, plannedOff: plannedOff, effective: effective, planEvents: planEvents,
     aggregate: aggregate, dosesOf: dosesOf, dosesForAnswer: dosesForAnswer, namesWith: namesWith,
     parseDose: parseDose, readAmount: readAmount, someOf: someOf, doseLog: doseLog, doseChangeDays: doseChangeDays,
     allEvents: allEvents, listOnDay: listOnDay, changeEvents: changeEvents,
@@ -547,6 +633,19 @@
   function history() { try { return (BB.medHistory && BB.medHistory.get()) || []; } catch (_) { return []; } }
   function logList(kind) { try { return (BB.medLog && BB.medLog.list(kind)) || []; } catch (_) { return []; } }
   function events() { return allEvents(history(), logList('pastChanges')); }
+  // Read for every entry drawn, so parsed once per change of the stored list.
+  var _plRaw, _plList = [];
+  setPlanSource(function () {
+    var raw = lsGet('medAgreedPlans');
+    if (raw !== _plRaw) { _plRaw = raw; _plList = raw ? logList('agreedPlans') : []; }
+    return _plList;
+  });
+  /** events() plus the agreed plans, oldest first: for Before / after only. */
+  function compareEvents() {
+    return events().concat(planEvents(logList('agreedPlans'))).sort(function (a, b) { return a.at < b.at ? -1 : a.at > b.at ? 1 : 0; });
+  }
+  /** medPlan.* (js/shared/i18n-medplan.js): the agreed plan. */
+  function tp(key, vars) { return tt('medPlan.' + key, vars); }
   function todayKey() { return dayKey(new Date()); }
 
   /** The medicines for a day's answer: the list that day (today: the current list). */
@@ -561,6 +660,9 @@
     if (ev.type === 'add') return ev.to ? t('evAddDose', { name: ev.name, dose: ev.to }) : t('evAdd', { name: ev.name });
     if (ev.type === 'stop') return t('evStop', { name: ev.name });
     if (ev.type === 'dose') return t('evDose', { name: ev.name, from: ev.from || t('na'), to: ev.to || t('na') });
+    if (ev.type === 'planOff') return tp('evOff', { name: ev.name });
+    if (ev.type === 'planLow') return tp('evLow', { name: ev.name, dose: ev.to || '' });
+    if (ev.type === 'planEnd') return tp('evEnd', { name: ev.name });
     return ev.name;
   }
 
@@ -569,18 +671,25 @@
    * Markup for the per-medicine chips. `onToggle` is the global function
    * name the chips call with the medicine's index. `ask`: show the "Which
    * did you miss?" heading. Empty with fewer than two medicines (one
-   * medicine's answer is the day's answer).
+   * medicine's answer is the day's answer), unless that one isn't being taken
+   * by agreement: then its chip says so. opts.day: the entry's day.
    */
   function chipsHtml(names, doses, onToggle, opts) {
     opts = opts || {};
-    if (!names || names.length < 2 || !doses) return '';
+    if (!names || !names.length || !doses) return '';
+    var day = opts.day || todayKey(), off = plannedOff(names, day);
+    if (names.length < 2 && !off[norm(names[0])]) return '';
     var list = currentList(), dose = {};
     list.forEach(function (m) { dose[norm(m.name)] = m.dosage; });
     var chips = names.map(function (n, i) {
       var missed = doses[n] === 'missed';
-      var lbl = t(missed ? 'chipMissed' : 'chipTaken', { name: n });
-      return '<button type="button" class="med-dose-chip' + (missed ? ' missed' : '') + '" aria-pressed="' + (!missed) + '" aria-label="' + esc(lbl) + '" onclick="' + onToggle + '(' + i + ')">' +
-        '<span aria-hidden="true">' + (missed ? '❌' : '✅') + '</span><span>' + esc(n) + (dose[norm(n)] ? ' <span class="mdc-dose">' + esc(dose[norm(n)]) + '</span>' : '') + '</span></button>';
+      var agreed = missed && !!off[norm(n)];
+      var pl = agreedOn(n, day);
+      var shown = pl && pl.mode === 'low' ? pl.dose : dose[norm(n)];
+      var note = agreed ? tp('chipOff') : pl && pl.mode === 'low' && !missed ? tp('chipLow') : '';
+      var lbl = agreed ? n + ': ' + note : t(missed ? 'chipMissed' : 'chipTaken', { name: n });
+      return '<button type="button" class="med-dose-chip' + (agreed ? ' agreed' : missed ? ' missed' : '') + '" aria-pressed="' + (!missed) + '" aria-label="' + esc(lbl) + '" onclick="' + onToggle + '(' + i + ')">' +
+        '<span aria-hidden="true">' + (agreed ? '🤝' : missed ? '❌' : '✅') + '</span><span>' + esc(n) + (shown ? ' <span class="mdc-dose">' + esc(shown) + '</span>' : '') + (note ? '<span class="mdc-note">' + esc(note) + '</span>' : '') + '</span></button>';
     }).join('');
     return '<div class="med-doses" role="group" aria-label="' + esc(t('whichMissed')) + '">' +
       (opts.ask ? '<div class="med-doses-q">' + esc(t('whichMissed')) + '</div>' : '') +
@@ -592,19 +701,20 @@
   /** "Missed: Lithium" style text for an entry, or '' (lists, calendar, PDF). A Some day: its doses. */
   function entryNote(e) {
     if (e && e.medSome) return someText(e);
-    var d = dosesOf(e);
+    var d = effective(e);
     if (!d.perMed) return '';
     var m = namesWith(d.perMed, 'missed');
-    return m.length ? t('missedList', { names: m.join(', ') }) : '';
+    return (m.length ? [t('missedList', { names: m.join(', ') })] : []).concat(d.agreed.map(function (n) { return tp('noteOff', { name: n }); })).join(' · ');
   }
   /** "Lithium: taken; Quetiapine: missed" for the CSV ("taken 100 mg (usual 200 mg)" on a Some day). */
   function csvCell(e) {
     var d = dosesOf(e);
     if (!d.perMed) return e && e.medSome ? 'some' : '';
-    var s = someOf(e), by = {};
+    var s = someOf(e), by = {}, off = plannedOff(Object.keys(d.perMed), entryDay(e));
     if (s) s.meds.forEach(function (m) { by[m.name] = m; });
     return Object.keys(d.perMed).map(function (n) {
       var m = by[n], v = d.perMed[n];
+      if (v === 'missed' && off[norm(n)]) v = 'not taken (agreed)';
       if (m && v === 'taken' && m.amount != null) v += ' ' + String(m.amount) + (m.unit ? ' ' + m.unit : '') + (m.usual ? ' (usual ' + m.usual + ')' : '');
       return n + ': ' + v;
     }).join('; ');
@@ -616,6 +726,7 @@
   function fmtDose(amount, unit) { return fmtNum(amount, 3) + (unit ? ' ' + unit : ''); }
   /** One medicine on a Some day: "Quetiapine 100 mg (usual 200 mg)", "Lithium skipped", "Lithium 800 mg". */
   function someItemText(m) {
+    if (m.agreed) return tp('noteOff', { name: m.name });
     if (m.status === 'missed') return ts('skippedOne', { name: m.name });
     if (m.changed) return ts('changed', { name: m.name, dose: fmtDose(m.amount, m.unit), usual: m.usual });
     return m.amount != null ? m.name + ' ' + fmtDose(m.amount, m.unit) : (m.usual ? m.name + ' ' + m.usual : m.name);
@@ -881,15 +992,86 @@
     return '<div class="mf-2"><label>' + esc(t('medName')) + '<input name="name" maxlength="80" autocomplete="off" placeholder="' + esc(t('medNamePh')) + '" value="' + esc(m ? m.name : '') + '"></label>' +
       '<label>' + esc(t('medDose')) + '<input name="dose" maxlength="80" autocomplete="off" placeholder="' + esc(t('medDosePh')) + '" value="' + esc(m ? m.dosage : '') + '"></label></div>';
   }
+  // ── the agreed plan (v486) ──
+  // Set per medicine in its ✏️ form: as usual, not taking for
+  // now, or a lower dose, with the day it started (a past day corrects the
+  // days since). Going back to usual ends the plan on the chosen day; a day on
+  // or before its start removes it.
+  function _planNow(name) { return agreedOn(name, todayKey()); }
+  function _planTag(name) {
+    var p = _planNow(name);
+    if (!p) return '';
+    return '<span class="meds-plan-tag">🤝 ' + esc(tp(p.mode === 'off' ? 'tagOff' : 'tagLow', { dose: p.dose || '', date: fmtDate(p.date) })) + '</span>';
+  }
+  function _planFields(m, i) {
+    var p = _planNow(m.name), mode = p ? p.mode : 'usual';
+    var opt = function (v) {
+      return '<label class="mp-opt"><input type="radio" name="plan" value="' + v + '"' + (v === mode ? ' checked' : '') + ' onchange="BBMeds._planPick(this.form,' + i + ')"><span>' + esc(tp(v)) + '</span></label>';
+    };
+    var past = logList('agreedPlans').filter(function (x) { return x.to && _planIs(x, m.name); }).reverse().map(function (x) {
+      return '<div class="meds-row"><div class="mr-main">' + esc(x.mode === 'off' ? tp('off') : tp('low') + ': ' + x.dose) + '<div class="mr-sub">' + esc(t('rangeLine', { from: fmtDate(x.date), to: fmtDate(addDays(x.to, -1)) })) + '</div></div>' +
+        '<button type="button" class="meds-del" aria-label="' + esc(t('deleteItem')) + '" title="' + esc(t('deleteItem')) + '" onclick="BBMeds._del(\'agreedPlans\',\'' + esc(x.id) + '\')">🗑️</button></div>';
+    }).join('');
+    return '<fieldset class="meds-plan"><legend>' + esc(tp('legend')) + '</legend>' + opt('usual') + opt('off') + opt('low') +
+      '<label class="mp-dose"' + (mode === 'low' ? '' : ' hidden') + '><span>' + esc(tp('lowDose')) + '</span><input name="planDose" maxlength="80" autocomplete="off" value="' + esc(p && p.dose ? p.dose : '') + '"></label>' +
+      '<label class="mp-date"' + (p ? '' : ' hidden') + '><span>' + esc(tp('since')) + '</span><input type="date" name="planDate" max="' + todayKey() + '" value="' + esc(p ? p.date : todayKey()) + '"></label>' +
+      (past ? '<div class="mp-past"><div class="mr-sub">' + esc(tp('earlier')) + '</div>' + past + '</div>' : '') + '</fieldset>';
+  }
+  /**
+   * Save the form's plan for a medicine. → an error message, or null and (when
+   * something changed) a promise in `done`. `oldName` is on the entries so far.
+   */
+  function _planSave(oldName, name, mode, dose, date) {
+    var p = _planNow(oldName), today = todayKey(), put = [], drop = [];
+    var renamed = norm(oldName) !== norm(name);
+    if (mode !== 'usual' || p) {
+      if (!fromKey(date) || date > today) return { err: tp('badDate') };
+      if (mode === 'low' && !dose) return { err: tp('needDose') };
+    }
+    var mine = logList('agreedPlans').filter(function (x) { return _planIs(x, oldName); }).map(function (x) {
+      var c = Object.assign({}, x);
+      if (renamed) { c.was = (c.was || []).filter(function (w) { return norm(w) !== norm(name); }).concat([c.name]); c.name = name; }
+      return c;
+    });
+    var cur = p ? mine.filter(function (x) { return x.id === p.id; })[0] : null;
+    if (mode === 'usual') {
+      if (cur) { if (date <= cur.date) { drop.push(cur.id); cur = null; } else cur.to = date; }
+    } else {
+      // From this day on this plan replaces what was there: later ones go,
+      // one still running is ended.
+      var same = cur && (cur.mode === mode || date <= cur.date) ? cur : null;
+      mine.forEach(function (x) {
+        if (x === same) return;
+        if (x.date >= date) drop.push(x.id); else if (!x.to || x.to > date) x.to = date;
+      });
+      var next = same || { name: name };
+      if (!same) { if (renamed) next.was = [oldName]; mine.push(next); }
+      next.mode = mode; next.date = date; delete next.to;
+      if (mode === 'low') next.dose = dose; else delete next.dose;
+    }
+    var before = {};
+    logList('agreedPlans').forEach(function (x) { before[x.id] = JSON.stringify(x); });
+    mine.forEach(function (x) { if (drop.indexOf(x.id) < 0 && (!x.id || JSON.stringify(x) !== before[x.id])) put.push(x); });
+    if (!put.length && !drop.length) return { err: null };
+    // The device copy is written at once, so nothing here waits for the network.
+    var jobs = drop.map(function (id) { return BB.medLog.remove('agreedPlans', id); }).concat(put.map(function (x) { return BB.medLog.put('agreedPlans', x); }));
+    return { err: null, changed: true, done: Promise.all(jobs) };
+  }
+  /** The plans changed: every total, the check-in and the reminders follow. */
+  function afterPlanChange() {
+    try { if (BB.medsReminder) BB.medsReminder.schedule(); } catch (_) {}
+    try { root.dispatchEvent(new CustomEvent('bb:medplanchange')); } catch (_) {}
+  }
+
   function listHtml() {
     var L = currentList();
     var rows = L.map(function (m, i) {
       if (i === _editIdx) {
-        return '<form class="meds-form meds-cur-edit" onsubmit="event.preventDefault();BBMeds._medSave(this,' + i + ')">' + _medFields(m) +
+        return '<form class="meds-form meds-cur-edit" onsubmit="event.preventDefault();BBMeds._medSave(this,' + i + ')">' + _medFields(m) + _planFields(m, i) +
           '<div class="mf-err" aria-live="polite"></div><div class="meds-cur-btns"><button type="submit" class="meds-btn primary">' + esc(tt('common.save')) + '</button>' +
           '<button type="button" class="meds-btn" onclick="BBMeds._medEdit(-1)">' + esc(tt('common.cancel')) + '</button></div></form>';
       }
-      return '<div class="meds-row meds-cur"><div class="mr-main"><strong>' + esc(m.name) + '</strong>' + (m.dosage ? '<div class="mr-sub">' + esc(m.dosage) + '</div>' : '') + '</div>' +
+      return '<div class="meds-row meds-cur"><div class="mr-main"><strong>' + esc(m.name) + '</strong>' + (m.dosage ? '<div class="mr-sub">' + esc(m.dosage) + '</div>' : '') + _planTag(m.name) + '</div>' +
         '<button type="button" class="meds-del meds-edit" aria-label="' + esc(t('medChangeA', { name: m.name })) + '" title="' + esc(t('medChangeA', { name: m.name })) + '" onclick="BBMeds._medEdit(' + i + ')">✏️</button>' +
         '<button type="button" class="meds-del meds-rm" aria-label="' + esc(t('medRemoveA', { name: m.name })) + '" title="' + esc(t('medRemoveA', { name: m.name })) + '" onclick="BBMeds._medRemove(' + i + ')">🗑️</button></div>';
     }).join('');
@@ -930,7 +1112,7 @@
       '<label class="bb-switch"><input type="checkbox" role="switch" id="medsRemOn"' + (s.enabled ? ' checked' : '') + ' onchange="BBMeds._remOn(this)"><span class="bb-slider"></span></label></div>' +
       '<div class="mf-err mrem-msg" role="status" aria-live="polite">' + esc(_remMsg) + '</div>';
     if (!s.enabled) return head + (R.isWeb() ? '<p class="mrem-hint">' + esc(tr('webNote')) + '</p>' : '') + '</div>';
-    var rows = L.map(function (m, i) { return _remMedHtml(m.name, i, R.timesFor(m.name)); });
+    var rows = L.map(function (m, i) { var p = _planNow(m.name); return _remMedHtml(m.name, i, R.timesFor(m.name), p && p.mode === 'off'); });
     var all = R.timesFor(R.ALL);
     if (all.length) rows.push(_remMedHtml(tr('allMeds'), -1, all));
     return head + '<p class="mrem-hint">' + esc(tr('intro')) + '</p>' +
@@ -939,7 +1121,7 @@
       '<p class="mrem-hint" id="medsRemNamesHint">' + esc(tr('namesHint')) + '</p>' +
       (R.isWeb() ? '<p class="mrem-hint">' + esc(tr('webNote')) + '</p>' : '') + '</div>';
   }
-  function _remMedHtml(name, i, times) {
+  function _remMedHtml(name, i, times, paused) {
     var chips = times.map(function (tm) {
       return '<span class="mrem-chip">' + esc(tm) + '<button type="button" aria-label="' + esc(tr('removeTime', { time: tm, name: name })) + '" onclick="BBMeds._remDel(' + i + ',\'' + tm + '\')">×</button></span>';
     }).join('');
@@ -953,7 +1135,7 @@
       }
     }
     return '<div class="mrem-med"><div class="mrem-name">' + (i < 0 ? '' : '💊 ') + esc(name) + '</div>' +
-      '<div class="mrem-times">' + (chips || '<span class="mrem-off">' + esc(tr('noTime')) + '</span>') + '</div>' +
+      '<div class="mrem-times">' + (chips || '<span class="mrem-off">' + esc(tr('noTime')) + '</span>') + '</div>' + (paused && chips ? '<div class="mrem-off">' + esc(tp('remPaused')) + '</div>' : '') +
       '<form class="mrem-add" onsubmit="event.preventDefault();BBMeds._remAdd(this,' + i + ')">' +
       '<input type="time" name="t" value="' + dflt + '" aria-label="' + esc(tr('timeFor', { name: name })) + '">' +
       '<button type="submit" class="meds-btn">' + esc(tr('addTime')) + '</button></form></div>';
@@ -967,15 +1149,20 @@
   /** The list index → the medicine's name (-1: all my medicines). */
   function _remKey(i) { if (i < 0) return BB.medsReminder.ALL; var m = currentList()[i]; return m ? m.name : null; }
 
+  /** "Taken on 4 of 30 days · Not taken, as agreed: 26" */
+  function takenText(r) {
+    return t('takenOf', { taken: r.taken, days: r.days }) + (r.agreed ? ' · ' + tp('rowOff', { n: r.agreed }) : '') + (r.low ? ' · ' + tp('rowLow', { n: r.low }) : '');
+  }
   // Doses: taken / missed per medicine, and the missed-dose history.
   function dosesHtml() {
     var to = todayKey(), from = addDays(to, -29);
     var a = adherence(_entries, from, to);
     var rows = a.meds.map(function (r) {
-      var pct = r.days ? Math.round(r.taken / r.days * 100) : 0;
+      var pct = r.days ? Math.round((r.taken + r.agreed) / r.days * 100) : 0;
+      var own = r.days ? Math.round(r.taken / r.days * 100) : 0;
       return '<div class="meds-row"><div class="mr-main"><strong>' + esc(r.name) + '</strong>' +
-        '<div class="mr-sub">' + esc(t('takenOf', { taken: r.taken, days: r.days })) + '</div>' +
-        '<div class="meds-bar" aria-hidden="true"><span style="width:' + pct + '%"></span></div></div>' +
+        '<div class="mr-sub">' + esc(takenText(r)) + '</div>' +
+        '<div class="meds-bar" aria-hidden="true"><span style="width:' + own + '%"></span>' + (r.agreed ? '<span class="agreed" style="width:' + (pct - own) + '%"></span>' : '') + '</div></div>' +
         '<div class="mr-date">' + pct + '%</div></div>';
     }).join('');
     var missed = missedLog(_entries);
@@ -1115,7 +1302,7 @@
   }
   /** The change the PDF compares: the one picked last, else the newest with enough data. */
   function reportComparison(entries) {
-    var evs = events(), list = changeEvents(evs);
+    var evs = compareEvents(), list = changeEvents(evs);
     var p = pickedChange(list);
     if (p) { var r = compare(entries, p, { events: evs }); return r.ok ? r : null; }
     for (var i = 0; i < list.length; i++) { var c = compare(entries, list[i], { events: evs }); if (c.ok) return c; }
@@ -1194,7 +1381,7 @@
     return ts('cmpDoses', { before: b.length, after: a.length }) + ' ' + list + (b.length + a.length > 6 ? '; …' : '');
   }
   function compareHtml() {
-    var evs = events(), list = changeEvents(evs);
+    var evs = compareEvents(), list = changeEvents(evs);
     var sel = pickedChange(list) || list[0] || null;
     var picker = list.length ? '<label class="meds-form"><span style="font-size:0.78em;font-weight:600;">' + esc(t('cmpPick')) + '</span><select id="medsCmpPick">' +
       list.map(function (e) {
@@ -1260,16 +1447,34 @@
       var name = _val(form, 'name'), dose = _val(form, 'dose');
       var c = _checkMed(name, dose, i);
       if (c.err) { _formErr(form, c.err); return; }
+      var pl = _planSave(was.name, name, _val(form, 'plan') || 'usual', _val(form, 'planDose'), _val(form, 'planDate'));
+      if (pl.err) { _formErr(form, pl.err); return; }
       L[i] = { name: name, dosage: dose };
       _editIdx = -1;
       if (_saveList(L, { rename: { from: was.name, to: name } })) render();
+      if (pl.changed) afterPlanChange();
+    },
+    /** A plan option was picked: the fields it needs, and the day that makes sense for it. */
+    _planPick: function (form, i) {
+      var m = currentList()[i], p = m ? _planNow(m.name) : null, mode = _val(form, 'plan');
+      var dose = form.querySelector('.mp-dose'), date = form.querySelector('.mp-date');
+      dose.hidden = mode !== 'low';
+      date.hidden = mode === 'usual' && !p;
+      date.querySelector('span').textContent = tp(mode === 'usual' ? 'again' : 'since');
+      form.elements.planDate.value = p && p.mode === mode ? p.date : todayKey();
+      _formErr(form, '');
+      if (!date.hidden) { try { date.scrollIntoView({ block: 'nearest', behavior: 'smooth' }); } catch (_) {} }
     },
     _medRemove: function (i) {
       var L = currentList(), m = L[i];
       if (!m || !confirm(t('medRemoveConfirm', { name: m.name }))) return;
       L.splice(i, 1);
       _editIdx = -1;
+      // Off the list: its plan ends with today, so adding it again starts afresh.
+      var p = _planNow(m.name);
+      if (p) BB.medLog.put('agreedPlans', Object.assign({}, p, { to: addDays(todayKey(), 1) }));
       if (_saveList(L)) render();
+      if (p) afterPlanChange();
     },
     _remOn: function (el) {
       var on = !!el.checked;
@@ -1301,7 +1506,7 @@
     _more: function () { _showAllMissed = true; render(); },
     _del: function (kind, id) {
       if (!confirm(t('deleteConfirm'))) return;
-      BB.medLog.remove(kind, id).then(render, render).then(function () { if (kind === 'bloodLevels') afterBloodChange(); });
+      BB.medLog.remove(kind, id).then(render, render).then(function () { if (kind === 'bloodLevels') afterBloodChange(); if (kind === 'agreedPlans') afterPlanChange(); });
     },
     _addSide: function (form) {
       BB.medLog.put('sideEffects', { date: _val(form, 'date'), text: _val(form, 'text'), med: _val(form, 'med') }).then(function (r) { _afterSave(r, form); });
@@ -1498,20 +1703,27 @@
         var someLines = someDays.length ? doc.splitTextToSize(someDays.slice(0, 20).map(function (x) {
           return fmtDate(x.day, { day: 'numeric', month: 'short' }) + ': ' + x.some.meds.filter(function (m) { return m.doseChanged; }).map(someItemText).join(', ');
         }).join(' · '), inner) : [];
-        var h = 12 + a.meds.length * 5 + 6 + missedLines.length * 3.4 + 4 + (someLines.length ? 5.3 + someLines.length * 3.4 : 0);
+        var h = 12 + a.meds.length * 5 + a.meds.filter(function (r) { return r.agreed || r.low; }).length * 3.5 + 6 + missedLines.length * 3.4 + 4 + (someLines.length ? 5.3 + someLines.length * 3.4 : 0);
         y = _box(doc, o, y, h, t('pdfMedsTitle'));
         var ty = y + 12;
         doc.setFontSize(7); doc.setFont(undefined, 'bold'); doc.setTextColor(60, 60, 60);
         doc.text(t('pdfAdherence'), x0, ty); ty += 4.5;
         a.meds.forEach(function (r) {
-          var pct = r.days ? r.taken / r.days : 0;
+          var pct = r.days ? (r.taken + r.agreed) / r.days : 0;
           doc.setFont(undefined, 'normal'); doc.setTextColor(40, 40, 40);
           doc.text(doc.splitTextToSize(r.name, 50)[0], x0, ty);
           doc.setFillColor(235, 235, 235); doc.rect(x0 + 52, ty - 2.6, 80, 3, 'F');
-          doc.setFillColor(81, 207, 102); doc.rect(x0 + 52, ty - 2.6, Math.max(80 * pct, 0.4), 3, 'F');
+          var own = r.days ? r.taken / r.days : 0;
+          doc.setFillColor(81, 207, 102); doc.rect(x0 + 52, ty - 2.6, Math.max(80 * own, 0.4), 3, 'F');
+          if (r.agreed) { doc.setFillColor(77, 141, 219); doc.rect(x0 + 52 + 80 * own, ty - 2.6, 80 * (pct - own), 3, 'F'); }
           doc.setTextColor(120, 120, 120);
           doc.text(t('takenOf', { taken: r.taken, days: r.days }) + ' (' + Math.round(pct * 100) + '%)', x0 + 135, ty);
           ty += 5;
+          // The plan on its own line: beside the bar it would run off the page.
+          if (r.agreed || r.low) {
+            doc.text([r.agreed ? tp('rowOff', { n: r.agreed }) : '', r.low ? tp('rowLow', { n: r.low }) : ''].filter(Boolean).join(' · '), x0 + 52, ty - 1);
+            ty += 3.5;
+          }
         });
         ty += 1.5;
         doc.setFont(undefined, 'bold'); doc.setTextColor(60, 60, 60);

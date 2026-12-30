@@ -1105,7 +1105,7 @@ function _tt(k, vars, fallback) {
       [
         'trackGoals', 'trackBudget', 'trackExercise', 'trackOutside',
         'trackAnxiety', 'trackAlcohol', 'trackEmotions',
-        'customTrackingFields', 'deletedCustomTrackers', 'currentMedList', 'medHistory', 'medSideEffects', 'medBloodLevels', 'medPastChanges', 'medBloodPlans', 'sleepTarget', 'bbMedsCompareKey', 'bbBloodChartTest', 'dailyGoals', 'dailyBudget',
+        'customTrackingFields', 'deletedCustomTrackers', 'currentMedList', 'medHistory', 'medSideEffects', 'medBloodLevels', 'medPastChanges', 'medBloodPlans', 'medAgreedPlans', 'sleepTarget', 'bbMedsCompareKey', 'bbBloodChartTest', 'dailyGoals', 'dailyBudget',
         'statsStartDate', 'unlockedAchievements',
         'bbOnboardingStep',
         'bbFavAnniShown',
@@ -3263,9 +3263,10 @@ function _tt(k, vars, fallback) {
                 const _G='var(--ok-ink)',_R='var(--bad-ink)',_N='var(--text-muted-ink)';
                 const _chips = [];
                 const _Y = BB.t('journal.value.yes'), _No = BB.t('journal.value.no'), _Mo = BB.t('journal.chip.more'), _Nm = BB.t('journal.chip.normal'), _Le = BB.t('journal.chip.less');
-                if (entry.medSome) _chips.push([BB.t('medSome.chip'), _N]);
-                else if (entry.medication) _chips.push([entry.medication==='taken'?BB.t('t143.j.chipTaken'):entry.medication==='unsure'?BB.t('t143.j.chipUnsure'):BB.t('t143.j.chipNotTaken'), entry.medication==='taken'?_G:entry.medication==='unsure'?_N:_R]);
-                { const _mn = window.BBMeds ? BBMeds.entryNote(entry) : ''; if (_mn) _chips.push([_esc(_mn), entry.medSome ? _N : _R]); }
+                const _ma = _medAnswerOf(entry);
+                if (_ma === 'some') _chips.push([BB.t('medSome.chip'), _N]);
+                else if (_ma) _chips.push([_ma==='taken'?BB.t('t143.j.chipTaken'):_ma==='unsure'?BB.t('t143.j.chipUnsure'):BB.t('t143.j.chipNotTaken'), _ma==='taken'?_G:_ma==='unsure'?_N:_R]);
+                { const _mn = window.BBMeds ? BBMeds.entryNote(entry) : ''; if (_mn) _chips.push([_esc(_mn), _ma === 'not-taken' ? _R : _N]); }
                 if (entry.goals)      _chips.push([`🏅 ${entry.goals==='some'?_Y:_No}`, entry.goals==='some'?_G:_R]);
                 if (entry.budget)     _chips.push([`💰 ${entry.budget==='yes'?_Y:_No}`, entry.budget==='yes'?_G:_R]);
                 if (entry.exercise)   _chips.push([`🏋️ ${entry.exercise==='yes'?_Y:_No}`, entry.exercise==='yes'?_G:_R]);
@@ -3528,7 +3529,7 @@ function _tt(k, vars, fallback) {
       const secondIsTied = secondCommon && _sortedMoods[2] && _sortedMoods[2][1] === secondCommon[1];
 
       // Calculate medication adherence
-      const medTakenCount = statsEntries.filter(e => e.medication === 'taken' || !e.medication).length;
+      const medTakenCount = statsEntries.filter(e => (_medStatusOf(e) || 'taken') === 'taken').length;
       const medAdherence = ((medTakenCount / statsEntries.length) * 100).toFixed(0);
 
       // Calculate current streak (only for all-time view)
@@ -3734,7 +3735,7 @@ function _tt(k, vars, fallback) {
         const _hubBtn = window.BBMeds ? `<div style="text-align:center;margin:0 0 10px;"><button type="button" class="meds-btn" onclick="BBMeds.open('doses')">${_esc(BB.t('meds144.hubBtn'))}</button></div>` : '';
         body.innerHTML = _hubBtn + sorted.map(e => {
           const d = _bbDate(e.date,{day:'numeric',month:'short'});
-          const taken = e.medication === 'taken' || !e.medication;
+          const taken = (_medStatusOf(e) || 'taken') === 'taken';
           const _mn = window.BBMeds ? BBMeds.entryNote(e) : '';
           return row(d, (taken ? BB.t('journal.med.taken') : BB.t('journal.editMood.notTaken')) + (_mn ? ' · ' + _esc(_mn) : ''));
         }).join('');
@@ -3860,7 +3861,7 @@ function _tt(k, vars, fallback) {
         rows.push(`<div style="margin-bottom:6px;"><b>${_lb('energy')}</b> ${_energyStr(entry.energy)}${_stepsStr}</div>`);
       }
       if (entry.sleep  != null) rows.push(`<div style="margin-bottom:6px;"><b>${_lb('sleep')}</b> ${entry.sleep}h</div>`);
-      rows.push(`<div style="margin-bottom:6px;"><b>${_lb('medication')}</b> ${entry.medSome ? BB.t('medSome.some') + (window.BBMeds ? ' · ' + _esc(BBMeds.entryNote(entry)) : '') : entry.medication === 'not-taken' ? BB.t('journal.med.notTaken') : entry.medication === 'unsure' ? BB.t('journal.med.unsure') : BB.t('journal.med.taken')}</div>`);
+      rows.push(`<div style="margin-bottom:6px;"><b>${_lb('medication')}</b> ${_medAnswerOf(entry) === 'some' ? BB.t('medSome.some') + (window.BBMeds ? ' · ' + _esc(BBMeds.entryNote(entry)) : '') : _medAnswerOf(entry) === 'not-taken' ? BB.t('journal.med.notTaken') : _medAnswerOf(entry) === 'unsure' ? BB.t('journal.med.unsure') : BB.t('journal.med.taken')}</div>`);
       if (entry.goals)  rows.push(`<div style="margin-bottom:6px;"><b>${_lb('goals')}</b> ${cap(entry.goals)}</div>`);
       if (entry.budget) rows.push(`<div style="margin-bottom:6px;"><b>${_lb('budget')}</b> ${entry.budget === 'yes' ? BB.t('t143.j.keptBudget') : BB.t('t143.j.notKeptBudget')}</div>`);
       if (entry.anxiety && entry.anxiety !== 'none')           rows.push(`<div style="margin-bottom:6px;"><b>${_lb('anxiety')}</b> ${cap(entry.anxiety)}</div>`);
@@ -7957,8 +7958,9 @@ function _tt(k, vars, fallback) {
         html += row(opts.map(([v, k]) => pill(a.med === v, `_afAskPick('med','${v}')`, _esc(BB.t(k)))).join(''));
         if (a.med === 'some' && names.length >= 2 && window.BBMeds) {
           const doses = {};
-          names.forEach(n => { doses[n] = a.skip[_afMedKey(n)] ? 'missed' : 'taken'; });
-          html += `<div style="margin:-4px 0 14px;">${BBMeds.chipsHtml(names, doses, '_afAskMedToggle', { ask: true })}</div>`;
+          const off = _medOff(names, _afMedDay());
+          names.forEach(n => { doses[n] = _afMedDose(n, off); });
+          html += `<div style="margin:-4px 0 14px;">${BBMeds.chipsHtml(names, doses, '_afAskMedToggle', { ask: true, day: _afMedDay() })}</div>`;
         }
       }
 
@@ -8001,13 +8003,28 @@ function _tt(k, vars, fallback) {
       return out;
     }
 
+    /** The day the chips are about: the entry's, or the last one being filled. */
+    function _afMedDay() {
+      if (_afAsk && _afAsk.where === 'day') return _medDayKey();
+      const days = (_autoFillPlan || []).filter(p => p.include).map(p => p.key).sort();
+      return days.length ? days[days.length - 1] : _medDayKey();
+    }
+    /** A medicine's dose from the chips: agreed not to be taken (`off`) = not taken unless ticked. */
+    function _afMedDose(n, off) {
+      const a = _afAsk || {}, k = _afMedKey(n);
+      if (off[k]) return (a.took || {})[k] ? 'taken' : 'missed';
+      return (a.skip || {})[k] ? 'missed' : 'taken';
+    }
+
     /** A 🤏 Some chip: flip that medicine between taken and skipped. */
     function _afAskMedToggle(i) {
       const a = _afAsk;
       const n = _afMedNames()[i];
       if (!a || n == null) return;
       const k = _afMedKey(n);
-      if (a.skip[k]) delete a.skip[k]; else a.skip[k] = true;
+      // One agreed not to be taken starts as not taken: a tap says it was.
+      const m = _medOff([n], _afMedDay())[k] ? (a.took || (a.took = {})) : a.skip;
+      if (m[k]) delete m[k]; else m[k] = true;
       const body = document.getElementById('afAskBody-' + a.where);
       if (body) body.innerHTML = _afAskHtml();
     }
@@ -8020,23 +8037,24 @@ function _tt(k, vars, fallback) {
      * Some with no detail (as the Some sheet saves it). `medication` stays
      * the single answer older builds read.
      */
-    function _afMedFields(names) {
+    function _afMedFields(names, day) {
       const a = _afAsk || {};
+      const off = _medOff(names, day);
       const med = a.med || null;
       const plain = v => {
         let medDoses = null;
-        try { if (v && window.BBMeds) medDoses = BBMeds.dosesForAnswer(v, names); } catch (e) {}
+        try { if (v && window.BBMeds) medDoses = BBMeds.dosesForAnswer(v, names, null, off); } catch (e) {}
         return { medication: v, medDoses, medSome: null, medAmounts: null };
       };
       if (med !== 'some') return plain(med);
       const skip = a.skip || {};
       const noDetail = { medication: 'not-taken', medDoses: null, medSome: true, medAmounts: null };
-      if (!Object.keys(skip).length || !names.length || !window.BBMeds) return noDetail;
+      if ((!Object.keys(skip).length && !Object.keys(a.took || {}).length) || !names.length || !window.BBMeds) return noDetail;
       const doses = {};
-      names.forEach(n => { doses[n] = skip[_afMedKey(n)] ? 'missed' : 'taken'; });
-      const missed = names.filter(n => doses[n] === 'missed').length;
-      if (missed === 0) return plain('taken');
-      if (missed === names.length) return { medication: 'not-taken', medDoses: doses, medSome: null, medAmounts: null };
+      names.forEach(n => { doses[n] = _afMedDose(n, off); });
+      const missed = names.filter(n => doses[n] === 'missed' && !off[_afMedKey(n)]).length;
+      if (missed === 0) return { ...plain('taken'), medDoses: doses };
+      if (!names.some(n => doses[n] === 'taken')) return { medication: 'not-taken', medDoses: doses, medSome: null, medAmounts: null };
       return { medication: 'not-taken', medDoses: doses, medSome: true, medAmounts: null };
     }
 
@@ -9609,7 +9627,7 @@ function _tt(k, vars, fallback) {
       // This prevents lethargic energy from dominating when few other fields are answered.
       _f(_energyScore(e.energy), -50, 50);
       if (e.sleep != null) _f(_SLEEP_BAND_SCORE[BB.sleepTarget.band(e.sleep)] || 0, -15, 20);
-      if (e.medication === 'not-taken' && !e.medSome) _f(8, 0, 8); // not taking meds → manic/hypomanic signal; taken is neutral (a 🤏 Some day can be a prescribed lower dose: neutral)
+      if (_medAnswerOf(e) === 'not-taken') _f(8, 0, 8); // not taking meds → manic/hypomanic signal; taken is neutral (a 🤏 Some day can be a prescribed lower dose: neutral)
       if (e.irritability != null) _f(e.irritability === 'yes' ? 8 : e.irritability === 'medium' ? 0 : -4, -4, 8);
       if (e.anxiety != null)     _f(e.anxiety === 'high' ? -10 : e.anxiety === 'medium' ? 0 : 5, -10, 5);
       if (e.stress != null)      _f(e.stress === 'high' ? -8 : e.stress === 'medium' ? 0 : 4, -8, 4);
@@ -9866,8 +9884,8 @@ function _tt(k, vars, fallback) {
       // ── 4. Medication → mood ──
       // Answered days only (2026-11-25): an unanswered day used to count as
       // taken and Unsure as missed.
-      const medTaken  = sorted.filter(e => e.medication === 'taken');
-      const medMissed = sorted.filter(e => e.medication === 'not-taken');
+      const medTaken  = sorted.filter(e => _medStatusOf(e) === 'taken');
+      const medMissed = sorted.filter(e => _medStatusOf(e) === 'not-taken');
       if (medMissed.length >= 5 && medTaken.length >= 5) {
         // Positive = closer to stable on the days it was taken.
         const diff = avgOff(medMissed) - avgOff(medTaken);
@@ -10224,7 +10242,7 @@ function _tt(k, vars, fallback) {
       const sorted = [...entries].sort((a,b) => new Date(a.date) - new Date(b.date));
       let streak = 0, best = 0;
       for (const e of sorted) {
-        if (!e.medication || e.medication === 'taken') { streak++; best = Math.max(best, streak); }
+        if ((_medStatusOf(e) || 'taken') === 'taken') { streak++; best = Math.max(best, streak); }
         else streak = 0;
       }
       return best;
@@ -11846,7 +11864,7 @@ ${BB.t('t143.j.labelColon', { label: BB.t('journal.label.medication') })} ${_esc
           'medHistory', // the dated medication changes (v343); merged back in on import
           // The medication list itself (it was missing until 1.44) and the
           // per-medicine logs; all merged back in on import, never replaced.
-          'currentMedList', 'medSideEffects', 'medBloodLevels', 'medPastChanges', 'medBloodPlans',
+          'currentMedList', 'medSideEffects', 'medBloodLevels', 'medPastChanges', 'medBloodPlans', 'medAgreedPlans',
           'sleepTarget', // 😴 My usual sleep
         ];
         const settings = {};
@@ -12308,7 +12326,7 @@ ${BB.t('t143.j.labelColon', { label: BB.t('journal.label.medication') })} ${_esc
         {
           let _pdfText = '';
           try {
-            _pdfText = JSON.stringify(entries) + ['personalName','personalAddress','personalDiagnosis','personalEmergencyContact','personalNotes','currentMedList','customTrackingFields','medSideEffects','medBloodLevels','medPastChanges','medBloodPlans']
+            _pdfText = JSON.stringify(entries) + ['personalName','personalAddress','personalDiagnosis','personalEmergencyContact','personalNotes','currentMedList','customTrackingFields','medSideEffects','medBloodLevels','medPastChanges','medBloodPlans','medAgreedPlans']
               .map(k => localStorage.getItem(k) || '').join(' ');
           } catch (_) {}
           await _pdfStep('fonts', 0.42);
@@ -12402,10 +12420,10 @@ ${BB.t('t143.j.labelColon', { label: BB.t('journal.label.medication') })} ${_esc
         const avgEnergyRecent = recent.length ? (recent.reduce((s,e)=>s+e.energy,0)/recent.length).toFixed(1) : '-';
         const _recentSleep = recent.filter(e=>e.sleep!=null);
         const avgSleepRecent = _recentSleep.length ? (_recentSleep.reduce((s,e)=>s+e.sleep,0)/_recentSleep.length).toFixed(1) : '-';
-        const medsTakenAll = allEntries.filter(e=>e.medication==='taken').length;
-        const medsTakenRecent = recent.filter(e=>e.medication==='taken').length;
-        const missedAll = allEntries.filter(e=>e.medication!=='taken').length;
-        const missedRecent = recent.filter(e=>e.medication!=='taken').length;
+        const medsTakenAll = allEntries.filter(e=>_medStatusOf(e)==='taken').length;
+        const medsTakenRecent = recent.filter(e=>_medStatusOf(e)==='taken').length;
+        const missedAll = allEntries.filter(e=>_medStatusOf(e)!=='taken').length;
+        const missedRecent = recent.filter(e=>_medStatusOf(e)!=='taken').length;
         // The goals step stores 'some' for Yes / On track and 'none' for No
         // ('completed' and 'not-100' only in old entries). Counting 'completed'
         // alone made "Goals completed" read 0% for everyone (2026-10-16).
@@ -13678,7 +13696,7 @@ ${BB.t('t143.j.labelColon', { label: BB.t('journal.label.medication') })} ${_esc
         }
 
         if (settings) {
-          const _mergedKeys = ['medHistory', 'currentMedList', 'medSideEffects', 'medBloodLevels', 'medPastChanges', 'medBloodPlans'];
+          const _mergedKeys = ['medHistory', 'currentMedList', 'medSideEffects', 'medBloodLevels', 'medPastChanges', 'medBloodPlans', 'medAgreedPlans'];
           Object.keys(settings).forEach(k => { if (!_mergedKeys.includes(k)) localStorage.setItem(k, settings[k]); });
           const _parse = v => { try { return typeof v === 'string' ? JSON.parse(v) : v; } catch (_) { return null; } };
           const _secPatch = {};
@@ -14423,7 +14441,7 @@ ${BB.t('t143.j.labelColon', { label: BB.t('journal.label.medication') })} ${_esc
         localStorage.removeItem('customReminders');
         localStorage.removeItem('currentMedList');
         localStorage.removeItem('medHistory');
-        ['medSideEffects', 'medBloodLevels', 'medPastChanges', 'medBloodPlans', 'sleepTarget', 'bbMedsCompareKey'].forEach(k => localStorage.removeItem(k));
+        ['medSideEffects', 'medBloodLevels', 'medPastChanges', 'medBloodPlans', 'medAgreedPlans', 'sleepTarget', 'bbMedsCompareKey'].forEach(k => localStorage.removeItem(k));
         try { if (window.BBMeds) BBMeds.clearDueReminder(); } catch (_) {}
         localStorage.removeItem('dailyGoals');
         localStorage.removeItem('dailyBudget');
@@ -14904,7 +14922,7 @@ ${BB.t('t143.j.labelColon', { label: BB.t('journal.label.medication') })} ${_esc
         return;
       }
       selectedMedAmounts = null;
-      selectedMedDoses = window.BBMeds ? BBMeds.dosesForAnswer(selectedMedication, _medNamesNow(), was === 'some' ? null : selectedMedDoses) : null;
+      selectedMedDoses = window.BBMeds ? BBMeds.dosesForAnswer(selectedMedication, _medNamesNow(), was === 'some' ? null : selectedMedDoses, _medOff(_medNamesNow())) : null;
     }
 
     // ── 🤏 Some (2026-10-25; the sheet is js/journal-meds.js openSome) ──
@@ -14913,8 +14931,24 @@ ${BB.t('t143.j.labelColon', { label: BB.t('journal.label.medication') })} ${_esc
     // as before; Some asks which medicines and the dose. The entry keeps
     // `medication` for older builds (_medFieldsForSave) and adds medSome +
     // medAmounts, all inside the encrypted entry.
-    /** The answer an entry shows: 'some' for a Some day, else its `medication`. */
-    function _medAnswerOf(e) { return e && e.medSome ? 'some' : ((e && e.medication) || null); }
+    /**
+     * The answer an entry shows: 'some' for a Some day, else its `medication`,
+     * read against the agreed plans (v486, BBMeds.effective): a day whose only
+     * medicines not taken were agreed with the prescriber is 'taken'.
+     */
+    function _medAnswerOf(e) {
+      if (e && window.BBMeds && BBMeds.effective) return BBMeds.effective(e).answer;
+      return e && e.medSome ? 'some' : ((e && e.medication) || null);
+    }
+    /** The day's one answer for the totals ('taken' | 'not-taken' | 'unsure' | null), agreed plans applied. */
+    function _medStatusOf(e) {
+      if (e && window.BBMeds && BBMeds.effective) return BBMeds.effective(e).status;
+      return (e && e.medication) || null;
+    }
+    /** Of `names`, the medicines agreed not to be taken on `day` (default: the entry's). */
+    function _medOff(names, day) {
+      try { return BBMeds.plannedOff(names, day || _medDayKey()); } catch (_) { return {}; }
+    }
     /** The entry's medication fields from the answer being written. */
     function _medFieldsForSave() {
       if (selectedMedication === 'some') {
@@ -14922,7 +14956,7 @@ ${BB.t('t143.j.labelColon', { label: BB.t('journal.label.medication') })} ${_esc
         const amounts = doses && selectedMedAmounts && Object.keys(selectedMedAmounts).length ? { ...selectedMedAmounts } : null;
         // For older builds: all taken (some at another dose) → taken; any
         // skipped, or no detail (not all of it was taken) → not taken.
-        const agg = doses && window.BBMeds ? BBMeds.aggregate(doses) : null;
+        const agg = doses && window.BBMeds ? BBMeds.aggregate(doses, _medOff(Object.keys(doses))) : null;
         return { medication: agg || 'not-taken', medDoses: doses, medSome: true, medAmounts: amounts };
       }
       const out = { medication: selectedMedication, medDoses: _medDosesForSave() };
@@ -14931,11 +14965,12 @@ ${BB.t('t143.j.labelColon', { label: BB.t('journal.label.medication') })} ${_esc
       return out;
     }
     /** The answer being written, shaped like an entry (for BBMeds.entryNote). */
-    function _medSomeNow() { return { medSome: true, medication: 'not-taken', medDoses: selectedMedDoses, medAmounts: selectedMedAmounts }; }
+    function _medSomeNow() { return { date: _medDayKey() + 'T12:00:00', medSome: true, medication: 'not-taken', medDoses: selectedMedDoses, medAmounts: selectedMedAmounts }; }
     /** "Taken" / "No / Forgot" / "Unsure" / "Some" for the PDF and the chart's tooltip. */
     function _medPdfText(e) {
-      if (e && e.medSome) return BB.t('medSome.pdf');
-      return e.medication === 'not-taken' ? BB.t('journal.pdf.noForgot') : e.medication === 'unsure' ? BB.t('journal.pdf.unsure') : BB.t('t143.pdf.taken');
+      const a = _medAnswerOf(e);
+      if (a === 'some') return BB.t('medSome.pdf');
+      return a === 'not-taken' ? BB.t('journal.pdf.noForgot') : a === 'unsure' ? BB.t('journal.pdf.unsure') : BB.t('t143.pdf.taken');
     }
     /**
      * Ask which medicines were taken and the dose. where: 'fm' (focus mode:
@@ -14984,14 +15019,16 @@ ${BB.t('t143.j.labelColon', { label: BB.t('journal.label.medication') })} ${_esc
       const names = _medNamesNow();
       const n = names[i];
       if (!n || !window.BBMeds) return;
-      const cur = Object.assign({}, selectedMedDoses || BBMeds.dosesForAnswer(selectedMedication || 'taken', names) || {});
-      names.forEach(x => { if (!cur[x]) cur[x] = 'taken'; });
+      const off = _medOff(names), isOff = x => !!off[BBMeds.norm(x)];
+      const cur = Object.assign({}, selectedMedDoses || BBMeds.dosesForAnswer(selectedMedication || 'taken', names, null, off) || {});
+      names.forEach(x => { if (!cur[x]) cur[x] = isOff(x) ? 'missed' : 'taken'; });
       cur[n] = cur[n] === 'missed' ? 'taken' : 'missed';
       selectedMedDoses = cur;
       // None missed → Taken; every one missed → Not taken; anything in
       // between is 🤏 Some (2026-11-04: one tap used to jump to Not taken).
-      const missed = names.filter(x => cur[x] === 'missed').length;
-      selectedMedication = missed === 0 ? 'taken' : missed === names.length ? 'not-taken' : 'some';
+      // One not taken by agreement counts as neither (v486).
+      const missed = names.filter(x => cur[x] === 'missed' && !isOff(x)).length;
+      selectedMedication = missed === 0 ? 'taken' : names.some(x => cur[x] === 'taken') ? 'some' : 'not-taken';
       if (selectedMedication === 'some' && selectedMedAmounts) {
         // Keep any doses the Some sheet recorded, for medicines still taken.
         const keep = {};
@@ -15009,7 +15046,7 @@ ${BB.t('t143.j.labelColon', { label: BB.t('journal.label.medication') })} ${_esc
       if (editingEntry && !selectedMedDoses) return null;
       const names = _medNamesNow();
       if (!names.length) return null;
-      return BBMeds.dosesForAnswer(selectedMedication, names, selectedMedDoses);
+      return BBMeds.dosesForAnswer(selectedMedication, names, selectedMedDoses, _medOff(names));
     }
     function _medChipsHtml(fm) {
       const sel = selectedMedication;
@@ -15017,14 +15054,15 @@ ${BB.t('t143.j.labelColon', { label: BB.t('journal.label.medication') })} ${_esc
       // wheel's Taken default), and under 🤏 Some (2026-11-06). Unsure: none.
       if (!window.BBMeds || sel === 'unsure') return '';
       const names = _medNamesNow();
-      if (names.length < 2) return '';
+      const off = _medOff(names);
+      if (names.length < 2 && !Object.keys(off).length) return '';
       const doses = selectedMedDoses
-        || BBMeds.dosesForAnswer(sel === 'not-taken' ? 'not-taken' : 'taken', names);
+        || BBMeds.dosesForAnswer(sel === 'not-taken' ? 'not-taken' : 'taken', names, null, off);
       if (!doses) return '';
       const ask = sel === 'not-taken' || sel === 'some';
       // Focus mode waits for Next while some are missed, so the person can
       // keep tapping until the answer is right.
-      return BBMeds.chipsHtml(names, doses, fm ? '_fmMedToggle' : '_medToggle', fm && ask ? { ask: true, nextFn: '_fmMedNext' } : { ask });
+      return BBMeds.chipsHtml(names, doses, fm ? '_fmMedToggle' : '_medToggle', Object.assign({ day: _medDayKey() }, fm && ask ? { ask: true, nextFn: '_fmMedNext' } : { ask }));
     }
     /** Classic form: the chips under the buttons (and what 🤏 Some recorded). */
     function _renderMedDosesRow() {
@@ -15057,6 +15095,17 @@ ${BB.t('t143.j.labelColon', { label: BB.t('journal.label.medication') })} ${_esc
     function _fmMedNext() { _fmAdvance(); }
     window._fmMedAnswer = _fmMedAnswer; window._fmMedToggle = _fmMedToggle; window._fmMedNext = _fmMedNext; window._medToggle = _medToggle;
     window._medOpenSome = _medOpenSome;
+
+    // An agreed plan was set, changed or ended in 💊 My medicines (v486): the
+    // answer on the form starts again from the plan (an entry being edited
+    // keeps what it recorded), and the list, stats and charts are redrawn.
+    window.addEventListener('bb:medplanchange', () => {
+      if (!editingEntry && selectedMedication === 'taken') selectedMedDoses = null;
+      _renderMedDosesRow();
+      if (typeof _fmActive !== 'undefined' && _fmActive && typeof window._fmRerenderStep === 'function') window._fmRerenderStep();
+      // A load already running read the old plan: go again after it.
+      (function reload() { if (_loadInProgress) setTimeout(reload, 400); else loadEntries(); })();
+    });
 
     // Every change to the medication list goes in the dated medHistory first
     // (js/shared/secure-store.js, v343); call it before the new list is stored.
@@ -16313,7 +16362,7 @@ ${BB.t('t143.j.labelColon', { label: BB.t('journal.label.medication') })} ${_esc
       const ans = k => a.ans[k] || null;
       let names = [];
       try { if (a.med && window.BBMeds) names = BBMeds.namesForDay(plan.key); } catch (e) {}
-      const med = _afMedFields(names);
+      const med = _afMedFields(names, plan.key);
       const custom = {};
       Object.keys(a.ans).forEach(k => { if (k.startsWith('custom:') && a.ans[k]) custom[k.slice(7)] = a.ans[k]; });
       const date = new Date(plan.date);
@@ -19612,7 +19661,7 @@ ${BB.t('t143.j.labelColon', { label: BB.t('journal.label.medication') })} ${_esc
         });
 
         const entryCount = last7.length;
-        const medsTaken = last7.filter(e => !e.medication || e.medication === 'taken').length;
+        const medsTaken = last7.filter(e => (_medStatusOf(e) || 'taken') === 'taken').length;
         // Always a positive emoji — a weekly nudge should never read as a
         // telling-off. Party only for a full 7/7, a plain smile otherwise.
         const summaryEmoji = entryCount >= 7 ? '🎉' : '🙂';

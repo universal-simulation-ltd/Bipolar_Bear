@@ -309,18 +309,19 @@ console.log('Offer once after the first result');
 
 console.log('New features sheet');
 {
-  // An updating user (onboarding done, saw 1.45), journal idle → the newest,
-  // 1.50, shown once (🧠 Brain Exercises with the thank-you, 2026-12-11); 1.46
+  // An updating user (onboarding done, saw 1.45), journal idle → everything
+  // since, newest first (v483): 1.52 (🤝 the agreed plan, v486), 1.50 (🧠 Brain
+  // Exercises with the thank-you, 2026-12-11) and 1.46, shown once; then 1.46
   // (🌬️ Breathing; scripts/test-breathing.mjs has the rest) through the registry.
   const MEDS = [{ name: 'Lithium', dosage: '400 mg' }];
   const { ctx, page } = await open('/journal.html', { seen: false, levels: LEVELS, meds: MEDS, grant: true, extra: { bbWhatsNewSeen: '1.45' } });
   await page.waitForSelector('.bbwn-back', { timeout: 15000 });
   const rowsOf = () => page.evaluate(() => [...document.querySelectorAll('.bbwn-item')].map(li => ({ id: li.dataset.id, sw: !!li.querySelector('input'), on: !!li.querySelector('input:checked') })));
   const rows50 = await rowsOf();
-  assert.deepEqual(rows50, [{ id: 'brainExercises', sw: false, on: false }], 'web 1.50: ' + JSON.stringify(rows50));
-  assert.match(await page.textContent('.bbwn-sheet'), /New features[\s\S]*New in 1\.50[\s\S]*Bear Arcade is now Brain Exercises[\s\S]*thank you to the member who asked for this/);
-  assert.equal(await page.evaluate(() => localStorage.getItem('bbWhatsNewSeen')), '1.50');
-  ok('an updating user sees "New features · New in 1.50" once the journal is idle: Brain Exercises and the thank-you, as a note');
+  assert.deepEqual(rows50, ['medPlan', 'brainExercises', 'breathing', 'breathPrompts'].map(id => ({ id, sw: false, on: false })), 'web since 1.45: ' + JSON.stringify(rows50));
+  assert.match(await page.textContent('.bbwn-sheet'), /New features[\s\S]*New in 1\.46, 1\.50, 1\.52[\s\S]*Agreed changes to your medicines[\s\S]*Bear Arcade is now Brain Exercises[\s\S]*thank you to the member who asked for this/);
+  assert.equal(await page.evaluate(() => localStorage.getItem('bbWhatsNewSeen')), '1.52');
+  ok('an updating user sees "New features" once the journal is idle: everything since 1.45, newest first, as notes');
   await shot(page, 'whatsnew-en-light');
   await page.click('.bbwn-done');
   await page.evaluate(() => BB.whatsNew.create({ releases: { '1.46': BB.whatsNew.bearReleases({ bioMode: () => null, bioType: null, isNative: () => false })['1.46'] }, seenKey: '__n' }).show());
@@ -378,7 +379,7 @@ console.log('New features sheet');
 {
   // A fresh install (onboarding not done): marked seen, never shown.
   const { ctx, page } = await open('/journal.html', { seen: false, onboarded: false, days: 0 });
-  await page.waitForFunction(() => localStorage.getItem('bbWhatsNewSeen') === '1.50', null, { timeout: 15000 });
+  await page.waitForFunction(() => localStorage.getItem('bbWhatsNewSeen') === '1.52', null, { timeout: 15000 });
   await page.waitForTimeout(1500);
   assert.equal(await page.$('.bbwn-back'), null);
   ok('a fresh install marks it seen without showing it');

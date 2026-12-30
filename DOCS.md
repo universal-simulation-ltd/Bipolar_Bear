@@ -3367,6 +3367,50 @@ alarm and false alarms.
 - Tests: `scripts/test-anon-post-limits.mjs` (12), `scripts/test-anon-songs.mjs`
   (11), the rules suite (`scripts/firestore-rules`, 223).
 
+### 2.38 🤝 The agreed plan: not taking a medicine, or a lower dose, by agreement (2026-12-30, v486)
+
+A person can agree with their prescriber not to take one medicine for now, or
+to take a lower dose. Before v486 those days were saved as Some with
+`medication: 'not-taken'`, so every total read them as missed.
+
+**Setting it.** 💊 My medicines ▸ ✏️ on a medicine: Take it as usual / Not
+taking for now / Lower dose (with the agreed dose), and a Since date, today or
+earlier. Back to usual asks from which day; a day on or before the plan's start
+removes it. Ended plans are listed in the form and can be deleted. Renaming the
+medicine keeps its plan (`was`); taking it off the list ends the plan after today.
+
+**Stored** as `medAgreedPlans` (`BB.medLog` kind `agreedPlans`):
+`{id, name, mode: 'off'|'low', date, to?, dose?, was?}`, `to` being the first day
+back to usual. Encrypted in `secureEnc` like the other medicine logs, merged by
+id, in the backup file, and cleared by log out and delete all.
+
+**Entries never change.** A medicine not taken stays `'missed'` in `medDoses`.
+`BBMeds.effective(entry)` reads it against the plans and gives:
+
+| Field | Meaning |
+| --- | --- |
+| `status` | the day for every total: `taken` / `not-taken` / `unsure` |
+| `answer` | the day as shown: the same, or `some` |
+| `perMed` | `taken` / `missed` / `agreed` for each medicine |
+
+- Only `agreed` left out: the day is taken. Another medicine missed: it is not.
+- A new day that follows the plan is saved with `medication: 'taken'`, so older
+  builds count it too. If the plan is later deleted, `effective()` counts the miss.
+- ⚠️ A day with one answer for everything (an old entry, or Some with no detail)
+  can't say which medicine was left out, so no plan changes it.
+- ⚠️ Anything new that counts or shows the day's answer must read `effective()`
+  (in js/journal.js: `_medStatusOf` / `_medAnswerOf`), never `entry.medication`.
+
+**Where it shows.** The check-in, focus mode and Fill in the rest (a dashed 🤝
+chip; a tap says it was taken after all), Stats, streaks, charts, the weekly
+summary, the PDF, the Doses tab (blue part of the bar) and Before / after (the
+plan's start and end are changes to compare). `js/journal-medlink.js` keeps
+reading the raw doses: it compares days with and without the medicine. Reminders
+for a medicine not being taken pause (`dueList()` in meds-reminder.js).
+
+Strings: js/shared/i18n-medplan.js (`medPlan.*`, ten languages). Tests:
+`scripts/test-med-plan.mjs`, and the encryption in `scripts/test-med-tracking.mjs`.
+
 ## 3. Algorithm Flowcharts
 
 ### 3.1 Entry Save Flow

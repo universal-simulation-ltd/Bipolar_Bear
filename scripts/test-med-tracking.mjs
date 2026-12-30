@@ -373,4 +373,27 @@ const tick = () => new Promise(r => setTimeout(r, 3));
   assert.equal((await b.log.list('bloodPlans'))[0].low, 0.6);
   ok('next test due + the person\'s range: one plan per test, encrypted only, read back on another device, restored from a backup');
 }
+{
+  // v486: medAgreedPlans — what was agreed with the prescriber: encrypted only, merged across devices.
+  const raw = crypto.getRandomValues(new Uint8Array(32));
+  const docs = {};
+  const d1 = await makeEnv(docs, raw);
+  assert.equal(await d1.log.put('agreedPlans', { name: 'Quetiapine', mode: 'low', date: '2026-06-05' }), null, 'a lower dose needs the dose');
+  assert.equal(await d1.log.put('agreedPlans', { name: 'Quetiapine', mode: 'off', date: '2026-06-05', to: '2026-06-05' }), null, 'an end on or before the start refused');
+  assert.equal(await d1.log.put('agreedPlans', { name: ' ', mode: 'off', date: '2026-06-05' }), null, 'needs a medicine');
+  const r = await d1.log.put('agreedPlans', { name: 'Quetiapine', mode: 'off', date: '2026-06-05', was: ['Seroquel'] });
+  assert.equal(r.status, 'saved');
+  const doc = docs['userSettings/u'];
+  assert.ok(!('medAgreedPlans' in doc), 'not a plaintext field');
+  assert.ok(!/quetiapine|seroquel|2026-06-05/i.test(JSON.stringify(doc)), 'nothing readable in Firestore');
+  const d2 = await makeEnv(docs, raw);
+  await d2.S.settings('u', docs['userSettings/u']);
+  const back = (await d2.log.list('agreedPlans'))[0];
+  assert.deepEqual([back.name, back.mode, back.date, back.was], ['Quetiapine', 'off', '2026-06-05', ['Seroquel']]);
+  await d2.log.remove('agreedPlans', back.id);
+  await d1.S.settings('u', docs['userSettings/u']);
+  assert.equal((await d1.log.list('agreedPlans')).length, 0, 'a delete reaches the other device');
+  assert.ok(d1.S.SETTINGS.includes('medAgreedPlans') && d1.S.resetPatch().medAgreedPlans, 'in SETTINGS and the reset patch');
+  ok('agreed plans: encrypted only, read back on another device, a delete sticks');
+}
 console.log(`\n${pass} scenarios passed`);

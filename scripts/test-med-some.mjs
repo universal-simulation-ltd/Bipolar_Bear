@@ -26,7 +26,7 @@
 import http from 'node:http';
 import fs from 'node:fs';
 import path from 'node:path';
-import { fileURLToPath } from 'node:url';
+import { fileURLToPath, pathToFileURL } from 'node:url';
 import assert from 'node:assert/strict';
 import { webcrypto as crypto } from 'node:crypto';
 
@@ -155,7 +155,7 @@ async function openChart(page) {
 
 console.log('The pure helpers');
 {
-  const M = (await import(path.join(ROOT, 'js/journal-meds.js'))).default;
+  const M = (await import(pathToFileURL(path.join(ROOT, 'js/journal-meds.js')).href)).default;
   assert.deepEqual(M.parseDose('200 mg'), { amount: 200, unit: 'mg' });
   assert.deepEqual(M.parseDose('1,5 tablets'), { amount: 1.5, unit: 'tablets' });
   assert.deepEqual(M.parseDose('as needed'), { amount: null, unit: 'as needed' });

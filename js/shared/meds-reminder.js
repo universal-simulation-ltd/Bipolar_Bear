@@ -100,6 +100,20 @@
       .map(function (m) { return { name: String(m.name).trim(), dosage: String(m.dosage == null ? '' : m.dosage).trim() }; });
   }
 
+  /** The list without the medicines agreed not to be taken today (journal-meds.js agreedOn, v486): their times are kept, not fired. */
+  function dueList() {
+    var today = dayKey(new Date()), off = {};
+    var plans = readJson('medAgreedPlans', []);
+    var from = {};
+    (Array.isArray(plans) ? plans : []).forEach(function (p) {
+      if (!p || p.deleted || !p.name || !(p.date <= today) || (p.to && today >= p.to)) return;
+      var k = norm(p.name);
+      if (from[k] && from[k] > p.date) return;
+      from[k] = p.date; off[k] = p.mode === 'off';
+    });
+    return medList().filter(function (m) { return !off[norm(m.name)]; });
+  }
+
   function cleanTimes(arr) {
     var out = [];
     (Array.isArray(arr) ? arr : []).forEach(function (x) { x = String(x); if (HHMM.test(x) && out.indexOf(x) < 0) out.push(x); });
@@ -227,7 +241,7 @@
   }
 
   function settings() {
-    var times = readTimes(), list = medList();
+    var times = readTimes(), list = dueList();
     var slots = slotsFrom(times, list);
     return {
       enabled: enabled(),
